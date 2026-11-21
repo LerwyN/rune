@@ -259,13 +259,32 @@ app.MapControllerRoute(
 
 app.Run();
 
+
 static string NormalizePostgresConnectionString(string value)
 {
     if (!Uri.TryCreate(value, UriKind.Absolute, out var databaseUri)
         || (databaseUri.Scheme != "postgres" && databaseUri.Scheme != "postgresql"))
     {
-        return value;
+        // Host=... biçimindeki bağlantı adresleri
+        // Doğrudan kullanılır, sadece uyumsuz parametre temizlenir.
+        var connectionParts = value.Split(
+            ';',
+            StringSplitOptions.RemoveEmptyEntries);
+
+        var filteredParts = connectionParts
+            .Where(part =>
+            {
+                var key = part.Split('=', 2)[0].Trim()
+                    .Replace('_', ' ');
+
+                return !key.Equals(
+                    "channel binding",
+                    StringComparison.OrdinalIgnoreCase);
+            });
+
+        return string.Join(";", filteredParts);
     }
+
     var connectionBuilder = new NpgsqlConnectionStringBuilder
     {
         Host = databaseUri.Host,
@@ -275,21 +294,36 @@ static string NormalizePostgresConnectionString(string value)
         Database = Uri.UnescapeDataString(
             databaseUri.AbsolutePath.TrimStart('/'))
     };
+
     var userInfo = databaseUri.UserInfo.Split(':', 2);
+
     if (userInfo.Length > 0 && !string.IsNullOrEmpty(userInfo[0]))
     {
-        connectionBuilder.Username = Uri.UnescapeDataString(userInfo[0]);
+        connectionBuilder.Username =
+            Uri.UnescapeDataString(userInfo[0]);
     }
+
     if (userInfo.Length > 1)
     {
-        connectionBuilder.Password = Uri.UnescapeDataString(userInfo[1]);
+        connectionBuilder.Password =
+            Uri.UnescapeDataString(userInfo[1]);
     }
 
     foreach (var parameter in databaseUri.Query.TrimStart('?')
         .Split('&', StringSplitOptions.RemoveEmptyEntries))
     {
         var parts = parameter.Split('=', 2);
-        var key = Uri.UnescapeDataString(parts[0].Replace('+', ' '));
+
+        var key = Uri.UnescapeDataString(
+            parts[0].Replace('+', ' '));
+
+        if (key.Replace('_', ' ').Equals(
+            "channel binding",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            continue;
+        }
+
         var parameterValue = parts.Length > 1
             ? Uri.UnescapeDataString(parts[1].Replace('+', ' '))
             : string.Empty;

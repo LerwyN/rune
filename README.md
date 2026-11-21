@@ -41,6 +41,10 @@ Rune is being developed with a modular architecture, focusing on maintainability
 
 Rune is currently under active development. New features, improvements, and updates are being introduced as the project evolves.
 
+## Image uploads
+
+Production image uploads use Neon Object Storage so uploaded files survive Render restarts. See [NEON_STORAGE_SETUP.md](NEON_STORAGE_SETUP.md) for bucket and Render environment setup. Local development stores uploads under `wwwroot/uploads`.
+
 ## Developer
 
 Developed by **Vault Games**.

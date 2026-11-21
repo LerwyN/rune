@@ -1,14 +1,38 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Amazon.Runtime;
+using Amazon.S3;
 using Npgsql;
 using RUNE.Data;
 using RUNE.Models;
 using RUNE.Models.Entities;
 using RUNE.Services.Identity;
+using RUNE.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+
+var objectStorageEndpoint = builder.Configuration["AWS_ENDPOINT_URL_S3"];
+var objectStorageAccessKey = builder.Configuration["AWS_ACCESS_KEY_ID"];
+var objectStorageSecretKey = builder.Configuration["AWS_SECRET_ACCESS_KEY"];
+var objectStorageRegion = builder.Configuration["AWS_REGION"] ?? "us-east-2";
+
+if (!string.IsNullOrWhiteSpace(objectStorageEndpoint)
+    && !string.IsNullOrWhiteSpace(objectStorageAccessKey)
+    && !string.IsNullOrWhiteSpace(objectStorageSecretKey))
+{
+    builder.Services.AddSingleton<IAmazonS3>(_ => new AmazonS3Client(
+        new BasicAWSCredentials(objectStorageAccessKey, objectStorageSecretKey),
+        new AmazonS3Config
+        {
+            ServiceURL = objectStorageEndpoint,
+            AuthenticationRegion = objectStorageRegion,
+            ForcePathStyle = true
+        }));
+}
+
+builder.Services.AddScoped<IImageStorageService, ImageStorageService>();
 
 var versionFile = Path.Combine(builder.Environment.ContentRootPath, "Version.txt");
 var versionLine = File.ReadLines(versionFile)

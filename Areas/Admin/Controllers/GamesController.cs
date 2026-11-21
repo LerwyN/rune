@@ -5,6 +5,7 @@ using RUNE.Data;
 using RUNE.Models.Entities;
 using RUNE.Models;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using RUNE.Services;
 
 namespace RUNE.Areas.Admin.Controllers
 {
@@ -13,10 +14,12 @@ namespace RUNE.Areas.Admin.Controllers
     public class GamesController : Controller
     {
         private readonly ApplicationDbContext _applicationDbContext;
+        private readonly IImageStorageService _imageStorage;
 
-        public GamesController(ApplicationDbContext applicationDbContext)
+        public GamesController(ApplicationDbContext applicationDbContext, IImageStorageService imageStorage)
         {
             _applicationDbContext = applicationDbContext;
+            _imageStorage = imageStorage;
         }
 
         public async Task<ActionResult> Index()
@@ -38,27 +41,58 @@ namespace RUNE.Areas.Admin.Controllers
                 "Name"
             );
 
-            var tags = await _applicationDbContext.Tags
-                .OrderBy(t => t.Name)
-                .ToListAsync();
-
-            ViewBag.Tags = new MultiSelectList(
-                "Id",
-                "Name"
-            );
+            var tags = await _applicationDbContext.Tags.OrderBy(t => t.Name).ToListAsync();
+            ViewBag.Tags = new MultiSelectList(tags, "Id", "Name");
             return View();
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(Game game)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(
+            Game game,
+            List<int> genreIds,
+            List<int> tagIds,
+            IFormFile? CoverImageFile,
+            IFormFile? BannerImageFile,
+            List<IFormFile>? GalleryImages,
+            string? GalleryImageUrls,
+            CancellationToken cancellationToken)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                await _applicationDbContext.Games.AddAsync(game);
-                await _applicationDbContext.SaveChangesAsync();
-                return RedirectToAction("Index");
+                await PopulatePickListsAsync();
+                return View(game);
             }
-            return View(game);
+
+            try
+            {
+                if (CoverImageFile is { Length: > 0 })
+                    game.CoverImagePath = await _imageStorage.StoreAsync(CoverImageFile, cancellationToken);
+                else if (!string.IsNullOrWhiteSpace(game.CoverImagePath))
+                    game.CoverImagePath = NormalizeImageUrl(game.CoverImagePath);
+
+                if (BannerImageFile is { Length: > 0 })
+                    game.BannerImagePath = await _imageStorage.StoreAsync(BannerImageFile, cancellationToken);
+                else if (!string.IsNullOrWhiteSpace(game.BannerImagePath))
+                    game.BannerImagePath = NormalizeImageUrl(game.BannerImagePath);
+
+                game.Genre = await _applicationDbContext.Genres.Where(g => genreIds.Contains(g.Id)).ToListAsync(cancellationToken);
+                game.Tag = await _applicationDbContext.Tags.Where(t => tagIds.Contains(t.Id)).ToListAsync(cancellationToken);
+                await _applicationDbContext.Games.AddAsync(game, cancellationToken);
+
+                var galleryItems = await StoreGalleryAsync(game, GalleryImages, GalleryImageUrls, cancellationToken);
+                if (galleryItems.Count > 0)
+                    game.Images = galleryItems;
+
+                await _applicationDbContext.SaveChangesAsync(cancellationToken);
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex) when (ex is InvalidDataException or ImageStorageNotConfiguredException or ArgumentException)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+                await PopulatePickListsAsync();
+                return View(game);
+            }
         }
 
         [HttpGet]
@@ -106,7 +140,16 @@ namespace RUNE.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Game game, List<int> genreIds, List<int> tagIds)
+        public async Task<IActionResult> Edit(
+            int id,
+            Game game,
+            List<int> genreIds,
+            List<int> tagIds,
+            IFormFile? CoverImageFile,
+            IFormFile? BannerImageFile,
+            List<IFormFile>? GalleryImages,
+            string? GalleryImageUrls,
+            CancellationToken cancellationToken)
         {
             var existingGame = await _applicationDbContext.Games
                 .Include(g => g.SystemRequirement)
@@ -129,8 +172,7 @@ namespace RUNE.Areas.Admin.Controllers
                 existingGame.IsPublished = game.IsPublished;
 
                 var selectedGenres = await _applicationDbContext.Genres
-                    .Where(genre => genreIds.Contains(genre.Id))
-                    .ToListAsync();
+                    .Where(genre => genreIds.Contains(genre.Id)).ToListAsync(cancellationToken);
 
                 existingGame.Genre.Clear();
 
@@ -151,6 +193,29 @@ namespace RUNE.Areas.Admin.Controllers
                 foreach (var tag in selectedTags)
                 {
                     existingGame.Tag.Add(tag);
+                }
+
+                try
+                {
+                    if (CoverImageFile is { Length: > 0 })
+                        existingGame.CoverImagePath = await _imageStorage.StoreAsync(CoverImageFile, cancellationToken);
+                    else if (!string.IsNullOrWhiteSpace(game.CoverImagePath))
+                        existingGame.CoverImagePath = NormalizeImageUrl(game.CoverImagePath);
+
+                    if (BannerImageFile is { Length: > 0 })
+                        existingGame.BannerImagePath = await _imageStorage.StoreAsync(BannerImageFile, cancellationToken);
+                    else if (!string.IsNullOrWhiteSpace(game.BannerImagePath))
+                        existingGame.BannerImagePath = NormalizeImageUrl(game.BannerImagePath);
+
+                    var galleryItems = await StoreGalleryAsync(existingGame, GalleryImages, GalleryImageUrls, cancellationToken);
+                    foreach (var image in galleryItems)
+                        existingGame.Images.Add(image);
+                }
+                catch (Exception ex) when (ex is InvalidDataException or ImageStorageNotConfiguredException or ArgumentException)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                    await PopulatePickListsAsync(existingGame);
+                    return View(existingGame);
                 }
 
                 if (game.SystemRequirement != null)
@@ -182,11 +247,68 @@ namespace RUNE.Areas.Admin.Controllers
                         game.SystemRequirement.RecommendedStorage;
                 }
 
-                await _applicationDbContext.SaveChangesAsync();
+                await _applicationDbContext.SaveChangesAsync(cancellationToken);
                 return RedirectToAction("Index");
             }
 
+            await PopulatePickListsAsync(existingGame);
             return View(game);
+        }
+
+        private async Task<List<GameImage>> StoreGalleryAsync(
+            Game game,
+            List<IFormFile>? uploads,
+            string? urls,
+            CancellationToken cancellationToken)
+        {
+            var images = new List<GameImage>();
+            var displayOrder = game.Images.Count;
+
+            foreach (var upload in uploads ?? [])
+            {
+                if (upload.Length == 0) continue;
+                var url = await _imageStorage.StoreAsync(upload, cancellationToken);
+                images.Add(NewGameImage(game, url, displayOrder++));
+            }
+
+            foreach (var line in (urls ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var url = NormalizeImageUrl(line.TrimEnd('\r'));
+                images.Add(NewGameImage(game, url, displayOrder++));
+            }
+
+            return images;
+        }
+
+        private static GameImage NewGameImage(Game game, string url, int displayOrder) => new()
+        {
+            Game = game,
+            ImageUrl = url,
+            ImageType = "Screenshot",
+            MediaSource = url.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase) ? "Upload" : "URL",
+            DisplayOrder = displayOrder
+        };
+
+        private static string NormalizeImageUrl(string value)
+        {
+            var url = value.Trim();
+            if (Uri.TryCreate(url, UriKind.Absolute, out var absolute)
+                && (absolute.Scheme == Uri.UriSchemeHttps || absolute.Scheme == Uri.UriSchemeHttp))
+                return absolute.ToString();
+
+            if (url.StartsWith("/images/", StringComparison.Ordinal)
+                && !url.Contains("..", StringComparison.Ordinal))
+                return url;
+
+            throw new ArgumentException("Görsel URL'si https:// veya http:// ile başlamalı ya da /images/ altında olmalı.");
+        }
+
+        private async Task PopulatePickListsAsync(Game? game = null)
+        {
+            var genres = await _applicationDbContext.Genres.OrderBy(g => g.Name).ToListAsync();
+            var tags = await _applicationDbContext.Tags.OrderBy(t => t.Name).ToListAsync();
+            ViewBag.Genres = new MultiSelectList(genres, "Id", "Name", game?.Genre.Select(g => g.Id));
+            ViewBag.Tags = new MultiSelectList(tags, "Id", "Name", game?.Tag.Select(t => t.Id));
         }
 
         [HttpPost]

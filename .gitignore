@@ -7,3 +7,4 @@ TestResults/
 *.suo
 *.cache
 appsettings.*.local.json
+App_Data/

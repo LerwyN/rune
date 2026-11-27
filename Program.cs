@@ -47,23 +47,41 @@ if (string.IsNullOrWhiteSpace(versionNumber))
 
 var currentVersion = "v" + versionNumber;
 
-var connectionString = builder.Configuration.GetConnectionString("DATABASE_URL");
+var useDevelopmentSqlite = builder.Environment.IsDevelopment()
+    && string.Equals(
+        builder.Configuration["Database:Provider"],
+        "Sqlite",
+        StringComparison.OrdinalIgnoreCase);
 
-if (string.IsNullOrWhiteSpace(connectionString))
+if (useDevelopmentSqlite)
 {
-    connectionString = builder.Configuration["DATABASE_URL"];
-}
+    var localDataDirectory = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
+    Directory.CreateDirectory(localDataDirectory);
+    var localDatabasePath = Path.Combine(localDataDirectory, "rune-dev.db");
 
-if (string.IsNullOrWhiteSpace(connectionString))
+    builder.Services.AddDbContext<ApplicationDbContext>(
+        options => options.UseSqlite($"Data Source={localDatabasePath}"));
+}
+else
 {
-    throw new InvalidOperationException(
-        "PostgreSQL connection string is missing. Set ConnectionStrings:DATABASE_URL or DATABASE_URL.");
+    var connectionString = builder.Configuration.GetConnectionString("DATABASE_URL");
+
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        connectionString = builder.Configuration["DATABASE_URL"];
+    }
+
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        throw new InvalidOperationException(
+            "PostgreSQL connection string is missing. Set ConnectionStrings:DATABASE_URL or DATABASE_URL.");
+    }
+
+    connectionString = NormalizePostgresConnectionString(connectionString);
+
+    builder.Services.AddDbContext<ApplicationDbContext>(
+        options => options.UseNpgsql(connectionString));
 }
-
-connectionString = NormalizePostgresConnectionString(connectionString);
-
-builder.Services.AddDbContext<ApplicationDbContext>(
-    options => options.UseNpgsql(connectionString));
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -81,16 +99,27 @@ using (var scope = app.Services.CreateScope())
     const long startupLockId = 0x52554E4553544F52;
     var startupLockAcquired = false;
 
-    await context.Database.OpenConnectionAsync();
+    if (!useDevelopmentSqlite)
+    {
+        await context.Database.OpenConnectionAsync();
+    }
 
     try
     {
-        await context.Database.ExecuteSqlRawAsync(
-            "SELECT pg_advisory_lock({0})", startupLockId);
+        if (useDevelopmentSqlite)
+        {
+            // Local development creates a SQLite schema; production uses PostgreSQL migrations.
+            await context.Database.EnsureCreatedAsync();
+        }
+        else
+        {
+            await context.Database.ExecuteSqlRawAsync(
+                "SELECT pg_advisory_lock({0})", startupLockId);
 
-        startupLockAcquired = true;
+            startupLockAcquired = true;
 
-        await context.Database.MigrateAsync();
+            await context.Database.MigrateAsync();
+        }
 
         // Rolleri oluştur.
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
@@ -253,7 +282,10 @@ using (var scope = app.Services.CreateScope())
         }
         finally
         {
-            await context.Database.CloseConnectionAsync();
+            if (!useDevelopmentSqlite)
+            {
+                await context.Database.CloseConnectionAsync();
+            }
         }
     }
 }

@@ -243,6 +243,10 @@ using (var scope = app.Services.CreateScope())
         }
         await context.SaveChangesAsync();
 
+        // Yerel SQLite geliştirme veritabanı GitHub'a gönderilmediğinden,
+        // kaynak koddaki yayınlanmış katalog üretim veritabanına da eklenir.
+        await GameCatalogSeeder.SeedAsync(context);
+
         // Belirlenen yönetici hesabına Admin rolü ata.
         var adminEmail = builder.Configuration["RUNE_ADMIN_EMAIL"];
 

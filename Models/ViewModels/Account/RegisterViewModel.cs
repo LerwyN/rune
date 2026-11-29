@@ -22,3 +22,5 @@ public class RegisterViewModel
     [Display(Name = "Şifre Tekrar")]
     public string ConfirmPassword { get; set; }= string.Empty;
 }   
+
+

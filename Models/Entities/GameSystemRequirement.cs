@@ -1,5 +1,4 @@
 using System;
-using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 namespace RUNE.Models.Entities;
 
 public class GameSystemRequirement
@@ -8,7 +7,6 @@ public class GameSystemRequirement
 
         public int GameId { get; set; }
 
-        [ValidateNever]
         public Game Game { get; set; } = null!;
 
         // minimum gereksinimler
@@ -25,3 +23,5 @@ public class GameSystemRequirement
         public string? RecommendedGraphics { get; set; }
         public string? RecommendedStorage { get; set; }
 }
+
+

@@ -1,52 +1,26 @@
 using System.Security.Claims;
-using AspNetCoreGeneratedDocument;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using RUNE.Data;
-using RUNE.Models;
-using RUNE.Models.Entities;
+using RUNE.Services;
 
 namespace RUNE.Controllers
 {
-    [Authorize] // giriş yapmayan birisi sepete erişemez onu giriş sayfasına yönlentir
+    [Authorize]
     public class CartController : Controller
     {
-        private readonly ApplicationDbContext  _applicationDbContext;
-        private string UserId => (User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        
-        public CartController(ApplicationDbContext applicationDbContext)
-        {
-            _applicationDbContext = applicationDbContext;
-        }
+        private readonly ICartService _cart;
+        private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+        public CartController(ICartService cart) => _cart = cart;
 
         [HttpGet]
-        public async Task<IActionResult> Index()
-        {
-            var items = await _applicationDbContext.CartItems
-                .Where(c => c.UserId == UserId)
-                .Include(c => c.Game)
-                .ToListAsync();
-            return View(items);
-        }
+        public async Task<IActionResult> Index() => View(await _cart.GetItemsAsync(UserId));
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(int gameId)
         {
-            var gameExists = await _applicationDbContext.Games.AnyAsync(g => g.Id == gameId);
-            var inCart = await _applicationDbContext.CartItems.AnyAsync(c => c.UserId == UserId && c.GameId == gameId);
-
-            if (gameExists && !inCart)
-            {
-                var cartItem = new CartItem
-                {
-                    UserId = UserId,
-                    GameId = gameId
-                };
-                _applicationDbContext.Add(cartItem);
-                await _applicationDbContext.SaveChangesAsync();
-            }
+            await _cart.AddAsync(UserId, gameId);
             return RedirectToAction(nameof(Index));
         }
 
@@ -54,15 +28,9 @@ namespace RUNE.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Remove(int gameId)
         {
-            var item = await _applicationDbContext.CartItems
-                .FirstOrDefaultAsync(c => c.UserId == UserId && c.GameId == gameId);
-
-            if (item != null)
-            {
-                _applicationDbContext.CartItems.Remove(item);
-                await _applicationDbContext.SaveChangesAsync();
-            }
+            await _cart.RemoveAsync(UserId, gameId);
             return RedirectToAction(nameof(Index));
         }
     }
 }
+

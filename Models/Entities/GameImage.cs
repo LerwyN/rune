@@ -12,3 +12,5 @@ public class GameImage
     public string MediaSource { get; set; } = string.Empty;
     public int DisplayOrder { get; set; }
 }
+
+

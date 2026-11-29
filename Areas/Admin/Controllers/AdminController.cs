@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using RUNE.Data;
+using RUNE.Services;
 using RUNE.Models.ViewModels;
 
 namespace RUNE.Areas.Admin.Controllers
@@ -10,42 +9,27 @@ namespace RUNE.Areas.Admin.Controllers
     [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
-        private readonly ApplicationDbContext _applicationDbContext;
+        private readonly IAdminDashboardService _dashboard;
 
-        public AdminController(ApplicationDbContext applicationDbContext)
-        {
-            _applicationDbContext = applicationDbContext;
-        }
+        public AdminController(IAdminDashboardService dashboard) => _dashboard = dashboard;
 
         public async Task<IActionResult> Index()
         {
-            var games = await _applicationDbContext.Games
-            .AsNoTracking()
-            .Include(game => game.Genre)
-            .OrderByDescending(game => game.Id)
-            .ToListAsync();
-
-        var genres = await _applicationDbContext.Genres
-            .AsNoTracking()
-            .Include(genre => genre.Games)
-            .OrderBy(genre => genre.Name)
-            .ToListAsync();
-
-        var model = new AdminDashboardViewModel
-        {
-            Games = games,
-            Genres = genres,
-            TotalGames = games.Count,
-            PublishedGames = games.Count(game => game.IsPublished),
-            TotalGenres = genres.Count
-        };
+            var games = await _dashboard.GetGamesAsync();
+            var genres = await _dashboard.GetGenresAsync();
+            var model = new AdminDashboardViewModel
+            {
+                Games = games.ToList(),
+                Genres = genres.ToList(),
+                TotalGames = games.Count,
+                PublishedGames = games.Count(game => game.IsPublished),
+                TotalGenres = genres.Count
+            };
 
             return View(model);
         }
 
-        public IActionResult Create()
-        {
-            return View();
-        }
+        public IActionResult Create() => View();
     }
 }
+

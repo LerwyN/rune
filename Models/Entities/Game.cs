@@ -22,3 +22,5 @@ public class Game
     public ICollection<GameVideo> Videos { get; set; } = [];
     public GameSystemRequirement? SystemRequirement { get; set; }
 }
+
+

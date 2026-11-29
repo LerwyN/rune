@@ -1,8 +1,11 @@
+
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var releaseNotes = ViewData["ReleaseNotes"] as List<RUNE.Models.ReleaseNotes.ReleaseNote> ?? new
     List<RUNE.Models.ReleaseNotes.ReleaseNote>();
     var runeVersion = releaseNotes.FirstOrDefault()?.Version ?? "Rune";
+
+
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -514,3 +517,7 @@
     </body>
 
 </html>
+
+
+
+

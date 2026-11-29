@@ -1,37 +1,19 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using RUNE.Models;
-using RUNE.Data;
+using RUNE.Services;
 
 namespace RUNE.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IHomeCatalogService _catalog;
 
-    public HomeController(ApplicationDbContext context)
-    {
-        _context = context;
-    }
+    public HomeController(IHomeCatalogService catalog) => _catalog = catalog;
 
     public async Task<IActionResult> Index(string searchTerm)
     {
-        
-        var games = await _context.Games
-            .AsNoTracking()
-            .Where(game => game.IsPublished)
-            .OrderBy(game => game.DisplayOrder)
-            .ToListAsync();
-
-        ViewData["ReleaseNotes"] = await _context.Notes
-            .AsNoTracking()
-            .OrderByDescending(note => note.ReleaseDate)
-            .ThenBy(note => note.DisplayOrder)
-            .ToListAsync();
-
+        var games = await _catalog.GetPublishedGamesAsync();
+        ViewData["ReleaseNotes"] = await _catalog.GetReleaseNotesAsync();
         return View(games);
     }
-
-
 }
+

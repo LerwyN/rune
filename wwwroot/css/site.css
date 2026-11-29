@@ -832,6 +832,7 @@ body>.container {
   overflow: hidden;
   border-radius: 20px;
   box-sizing: border-box;
+  cursor: pointer;
 }
 
 .featured-showcase {
@@ -901,6 +902,7 @@ body>.container {
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  
 }
 
 .banner {
@@ -1060,7 +1062,8 @@ body>.container {
   font-size: 16px;
 }
 
-.banner-buttons .banner-wishlist-button {
+.banner-buttons 
+.banner-wishlist-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1073,7 +1076,8 @@ body>.container {
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-.banner-buttons .banner-wishlist-button:hover {
+.banner-buttons 
+.banner-wishlist-button:hover {
   background-color: rgba(255, 255, 255, 0.22);
   color: #fff;
   border-color: rgba(255, 255, 255, 0.16);
@@ -4230,4 +4234,27 @@ body:has(#accountModal.show) .modal-backdrop.show {
   .cart-item-actions {
     flex-wrap: wrap;
   }
+}
+
+
+/* sepet sayacı */
+.cart-link {
+    position: relative;
+    display: inline-flex;
+}
+
+.cart-count-badge {
+    position: absolute;
+    top: -7px;
+    right: -9px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #fff;
+    color: #111;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
 }

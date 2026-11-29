@@ -10,3 +10,5 @@ public class CartItem
     public Game Game { get; set; } = null!;
     public DateTime AddedAt { get; set; } = DateTime.UtcNow;
 }
+
+

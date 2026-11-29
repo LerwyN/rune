@@ -9,3 +9,5 @@ public class Genre
     public ICollection<Game> Games { get; set; } = [];
 
 }
+
+

@@ -1,4 +1,3 @@
-@using RUNE.Data
 @model IEnumerable<RUNE.Models.Game>
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
@@ -196,7 +195,7 @@
                                 <a class="catalog-game-details-link" asp-controller="Games" asp-action="Details"
                                    asp-route-id="@game.Id">
                                     <img class="catalog-game-banner" src="@game.BannerImagePath" alt="@game.Title oyun görseli"
-                                         loading="lazy" />
+                                        loading="lazy" />
                                 </a>
                                 <button type="button" class="catalog-game-wishlist-button" data-wishlist-toggle
                                         data-game-id="@game.Id" data-game-title="@game.Title" data-game-image="@game.CoverImagePath"
@@ -229,3 +228,5 @@
                 </section>
             </main>
         </div>
+
+

@@ -9,11 +9,13 @@
         <a href="/" class="go-back fw-bold" style="text-decoration: none; color: #fff; width: auto; height: 20px"
            title="Geri dön">❮</a>
         <a class="rune-auth-brand" aria-label="Rune mağazasına dön">
-            <img src="~/images/icons/RuneStore.png" alt="Rune Games" />
+            <img src="~/images/Icons/RuneGamesStore.png" alt="Rune Games" asp-append-version="true" />
         </a>
         <h5 class="d-flex justify-content-center" id="runeLoginTitle">Rune'e giriş yap</h5>
         <form asp-controller="Account" asp-action="Login" method="post" class="rune-auth-form">
-            <div asp-validation-summary="ModelOnly" class="rune-auth-validation"></div>
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div class="rune-auth-primary">
+                <div asp-validation-summary="ModelOnly" class="rune-auth-validation"></div>
 
             <div class="rune-auth-field">
                 <label asp-for="UserName" class="rune-auth-label"></label>
@@ -32,8 +34,10 @@
                 <span asp-validation-for="Password" class="rune-auth-error"></span>
             </div>
 
-            <button type="submit" class="rune-auth-submit">Giriş Yap</button>
+                <button type="submit" class="rune-auth-submit">Giriş Yap</button>
+            </div>
 
+            <div class="rune-auth-alternatives">
             <div class="rune-auth-divider"><span>Diğer giriş yöntemleri</span></div>
             <div class="rune-auth-provider-grid" aria-label="Diğer giriş yöntemleri">
                 <button type="button" class="rune-auth-provider-btn" aria-label="Google ile giriş">
@@ -77,8 +81,10 @@
 
             <button type="button" class="rune-auth-link rune-auth-help-button">Giriş yaparken sorun mu
                 yaşıyorsun?</button>
+            </div>
             </form>
             <a asp-controller="Home" asp-action="Privacy" class="rune-auth-page-privacy">Gizlilik Politikası</a>
         </section>
     </main>
+
 

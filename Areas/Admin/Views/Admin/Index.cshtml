@@ -1,4 +1,5 @@
 @model RUNE.Models.ViewModels.AdminDashboardViewModel
+@{ var trCulture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR"); }
 @{
     ViewData["Title"] = "Genel Bakış";
 }
@@ -455,7 +456,7 @@
 
                                 <td>
                                     <span class="game-price">
-                                        @game.Price.ToString("N2") ₺
+                                        @game.Price.ToString("N2", trCulture) ₺
                                     </span>
                                 </td>
 
@@ -533,3 +534,4 @@
         });
     });
 </script>
+

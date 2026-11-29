@@ -14,7 +14,10 @@ public class LoginViewModel
     [Display(Name = "Şifre")]
     public string Password { get; set; } = string.Empty;
 
+    public string? ReturnUrl { get; set; }
+
 
 }
+
 
 

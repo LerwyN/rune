@@ -26,6 +26,7 @@ builder.Services.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
 builder.Services.AddScoped<IGameRepository, GameRepository>();
 builder.Services.AddScoped<ICatalogRepository, CatalogRepository>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<IWishlistRepository, WishlistRepository>();
 
 // Service
 builder.Services.AddScoped<IAccountService, AccountService>();
@@ -34,6 +35,7 @@ builder.Services.AddScoped<IGameQueryService, GameQueryService>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddScoped<IAdminGameService, AdminGameService>();
 builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IWishlistService, WishlistService>();
 builder.Services.AddScoped<IImageStorageService, ImageStorageService>();
 
 var endpoint = builder.Configuration["AWS_ENDPOINT_URL_S3"];
@@ -53,11 +55,6 @@ if (!string.IsNullOrWhiteSpace(endpoint)
         }));
 }
 
-var versionFile = Path.Combine(builder.Environment.ContentRootPath, "Version.txt");
-var versionLine = File.ReadLines(versionFile)
-    .FirstOrDefault(line => line.StartsWith("Version:", StringComparison.OrdinalIgnoreCase));
-if (string.IsNullOrWhiteSpace(versionLine?.Split(':', 2).Last().Trim()))
-    throw new InvalidDataException("Version.txt must contain a 'Version:' line.");
 
 var app = builder.Build();
 await app.Services.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
@@ -76,6 +73,7 @@ app.MapStaticAssets();
 app.MapControllerRoute(name: "areas", pattern: "{area:exists}/{controller=Admin}/{action=Index}/{id?}");
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
 app.Run();
+
 
 
 

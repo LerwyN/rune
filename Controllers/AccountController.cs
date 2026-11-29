@@ -8,7 +8,10 @@ namespace RUNE.Controllers;
 public class AccountController(IAccountService account) : Controller
 {
     [HttpGet]
-    public IActionResult Login() => View(new LoginViewModel());
+    public IActionResult Login(string? returnUrl) => View(new LoginViewModel
+    {
+        ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null
+    });
 
     [HttpPost]
     public async Task<IActionResult> Login(LoginViewModel model)
@@ -21,7 +24,9 @@ public class AccountController(IAccountService account) : Controller
         {
             TempData["SuccessTitle"] = "Başarılı";
             TempData["SuccessMessage"] = "Giriş yapıldı.";
-            return RedirectToAction("Index", "Home");
+            return Url.IsLocalUrl(model.ReturnUrl)
+                ? LocalRedirect(model.ReturnUrl!)
+                : RedirectToAction("Index", "Home");
         }
 
         ModelState.AddModelError(string.Empty, "Kullanıcı adı veya şifre hatalı.");
@@ -64,3 +69,5 @@ public class AccountController(IAccountService account) : Controller
     [AllowAnonymous]
     public IActionResult AccessDenied() => View();
 }
+
+

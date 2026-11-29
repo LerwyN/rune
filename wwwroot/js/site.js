@@ -1,7 +1,17 @@
 "use strict";
 
 const mobileMenuToggle = document.querySelector("#mobileMenuToggle");
+const mobileProfileToggle = document.querySelector("#mobileProfileToggle");
 const mobileMenu = document.querySelector("#mobileMenu");
+const mobileMenuClose = document.querySelector("#mobileMenuClose");
+const mobileMenuBackdrop = document.querySelector("#mobileMenuBackdrop");
+const mobileAccountSheet = document.querySelector("#mobileAccountSheet");
+const mobileAccountScrim = document.querySelector("#mobileAccountScrim");
+const mobileAccountClose = document.querySelector("#mobileAccountClose");
+const mobileHelpToggle = document.querySelector("#mobileHelpToggle");
+const mobileHelpLinks = document.querySelector("#mobileHelpLinks");
+let setMobileMenuOpen = () => {};
+let setMobileAccountOpen = () => {};
 const siteHeader = document.querySelector(".site-header");
 function readStoredValue(key, fallback = null) {
   try {
@@ -67,74 +77,169 @@ carouselButtonsByScroller.forEach((buttons, scroller) => {
 });
 
 const storeSearch = document.querySelector("#storeSearch");
+const storeSearchButton = document.querySelector("#storeSearchButton");
 const catalogCards = Array.from(document.querySelectorAll(".catalog-game-card"));
 const storeSearchEmpty = document.querySelector("#storeSearchEmpty");
 
-if (storeSearch) {
-  storeSearch.addEventListener("input", () => {
-    const query = storeSearch.value.trim().toLocaleLowerCase("tr-TR");
-    let visibleCount = 0;
+function filterStoreGames() {
+  if (!storeSearch) return;
 
-    catalogCards.forEach((card) => {
-      const title = card.querySelector("h3")?.textContent || "";
-      const isVisible = title.toLocaleLowerCase("tr-TR").includes(query);
-      card.hidden = !isVisible;
-      if (isVisible) visibleCount += 1;
-    });
+  const query = storeSearch.value.trim().toLocaleLowerCase("tr-TR");
+  let visibleCount = 0;
 
-    if (storeSearchEmpty) {
-      storeSearchEmpty.hidden = query.length === 0 || visibleCount > 0;
-    }
-
-    window.dispatchEvent(new Event("resize"));
+  catalogCards.forEach((card) => {
+    const title = card.querySelector("h3")?.textContent || "";
+    const isVisible = title.toLocaleLowerCase("tr-TR").includes(query);
+    card.hidden = !isVisible;
+    if (isVisible) visibleCount += 1;
   });
+
+  if (storeSearchEmpty) {
+    storeSearchEmpty.hidden = query.length === 0 || visibleCount > 0;
+  }
+
+  window.dispatchEvent(new Event("resize"));
 }
 
-document.querySelector(".search button")?.addEventListener("click", () => {
+storeSearch?.addEventListener("input", filterStoreGames);
+storeSearchButton?.addEventListener("click", () => {
+  filterStoreGames();
   storeSearch?.focus();
+  document.querySelector("#popularGamesScroller")?.scrollIntoView({
+    behavior: "smooth",
+    block: "center",
+  });
+});
+storeSearch?.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  storeSearchButton?.click();
+  if (!storeSearchButton) filterStoreGames();
 });
 
 if (siteHeader) {
-  let previousScrollY = window.scrollY;
+  const updateHeaderTransparency = () => {
+    const scrollProgress = Math.min(Math.max(window.scrollY, 0) / 220, 1);
+    const alpha = 0.92 - scrollProgress * 0.64;
 
-  window.addEventListener("mousemove", (event) => {
-    if (event.clientY <= 8 && siteHeader.classList.contains("is-hidden")) {
-      siteHeader.classList.remove("is-hidden");
-    }
-  });
+    siteHeader.style.setProperty("--navbar-background-alpha", alpha.toFixed(3));
+    siteHeader.classList.remove("is-hidden");
+  };
 
-  window.addEventListener("scroll", () => {
-    const currentScrollY = window.scrollY;
-    const scrollDifference = currentScrollY - previousScrollY;
-
-    if (currentScrollY <= 24 || scrollDifference < -6) {
-      siteHeader.classList.remove("is-hidden");
-    } else if (scrollDifference > 6) {
-      siteHeader.classList.add("is-hidden");
-    }
-
-    previousScrollY = currentScrollY;
-  }, { passive: true });
+  updateHeaderTransparency();
+  window.addEventListener("scroll", updateHeaderTransparency, { passive: true });
 }
 
-if (mobileMenuToggle && mobileMenu) {
-  mobileMenuToggle.addEventListener("click", () => {
-    const isOpen = mobileMenu.classList.toggle("show");
-    mobileMenuToggle.setAttribute("aria-expanded", String(isOpen));
+document.querySelectorAll(".profile-dropdown-language, .mobile-sheet-language").forEach((picker) => {
+  const trigger = picker.querySelector(".language-picker-trigger");
+  const options = picker.querySelector(".language-picker-options");
+  const currentLanguage = picker.querySelector(".language-picker-current");
+  if (!trigger || !options || !currentLanguage) return;
+
+  trigger.addEventListener("click", () => {
+    const shouldOpen = trigger.getAttribute("aria-expanded") !== "true";
+    document.querySelectorAll(".language-picker-trigger").forEach((otherTrigger) => {
+      otherTrigger.setAttribute("aria-expanded", "false");
+      const otherOptions = otherTrigger.parentElement?.querySelector(".language-picker-options");
+      if (otherOptions) otherOptions.hidden = true;
+    });
+    trigger.setAttribute("aria-expanded", String(shouldOpen));
+    options.hidden = !shouldOpen;
   });
-  document.addEventListener("click", (event) => {
-    if (
-      !mobileMenu.contains(event.target) &&
-      !mobileMenuToggle.contains(event.target)
-    ) {
-      mobileMenu.classList.remove("show");
-      mobileMenuToggle.setAttribute("aria-expanded", "false");
+
+  options.querySelectorAll('[role="option"]').forEach((option) => {
+    option.addEventListener("click", () => {
+      currentLanguage.textContent = option.dataset.language || option.textContent.trim();
+      options.querySelectorAll('[role="option"]').forEach((item) => {
+        item.setAttribute("aria-selected", String(item === option));
+      });
+      options.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+    });
+  });
+});
+
+document.addEventListener("click", (event) => {
+  document.querySelectorAll(".profile-dropdown-language, .mobile-sheet-language").forEach((picker) => {
+    if (picker.contains(event.target)) return;
+    picker.querySelector(".language-picker-options")?.setAttribute("hidden", "");
+    picker.querySelector(".language-picker-trigger")?.setAttribute("aria-expanded", "false");
+  });
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  document.querySelectorAll(".profile-dropdown-language, .mobile-sheet-language").forEach((picker) => {
+    picker.querySelector(".language-picker-options")?.setAttribute("hidden", "");
+    picker.querySelector(".language-picker-trigger")?.setAttribute("aria-expanded", "false");
+  });
+});
+
+if (mobileMenuToggle && mobileMenu) {
+  const menuTriggers = [mobileMenuToggle];
+
+  setMobileMenuOpen = (isOpen) => {
+    mobileMenu.classList.toggle("show", isOpen);
+    mobileMenuBackdrop?.classList.toggle("show", isOpen);
+    mobileMenu.setAttribute("aria-hidden", String(!isOpen));
+    document.body.classList.toggle("mobile-menu-open", isOpen);
+    menuTriggers.forEach((trigger) => {
+      trigger.setAttribute("aria-expanded", String(isOpen));
+      trigger.setAttribute("aria-label", isOpen ? "Menüyü kapat" : "Menüyü aç");
+    });
+  };
+
+  menuTriggers.forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      setMobileMenuOpen(!mobileMenu.classList.contains("show"));
+    });
+  });
+  mobileMenuClose?.addEventListener("click", () => setMobileMenuOpen(false));
+  mobileMenuBackdrop?.addEventListener("click", () => setMobileMenuOpen(false));
+  mobileMenu.querySelectorAll("a").forEach((link) => {
+    if (!link.matches("[data-whats-new-open]")) {
+      link.addEventListener("click", () => setMobileMenuOpen(false));
     }
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      mobileMenu.classList.remove("show");
-      mobileMenuToggle.setAttribute("aria-expanded", "false");
+    if (event.key === "Escape" && mobileMenu.classList.contains("show")) {
+      setMobileMenuOpen(false);
+      mobileMenuToggle.focus();
+    }
+  });
+}
+
+if (mobileProfileToggle && mobileAccountSheet) {
+  setMobileAccountOpen = (isOpen) => {
+    mobileAccountSheet.classList.toggle("show", isOpen);
+    mobileAccountScrim?.classList.toggle("show", isOpen);
+    mobileAccountSheet.setAttribute("aria-hidden", String(!isOpen));
+    mobileProfileToggle.setAttribute("aria-expanded", String(isOpen));
+    mobileProfileToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Hesap menüsünü kapat" : "Hesap menüsünü aç",
+    );
+    document.body.classList.toggle("mobile-account-open", isOpen);
+  };
+
+  mobileProfileToggle.addEventListener("click", () => {
+    if (mobileMenu?.classList.contains("show")) setMobileMenuOpen(false);
+    setMobileAccountOpen(!mobileAccountSheet.classList.contains("show"));
+  });
+  mobileAccountScrim?.addEventListener("click", () => setMobileAccountOpen(false));
+  mobileAccountClose?.addEventListener("click", () => setMobileAccountOpen(false));
+  mobileAccountSheet.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setMobileAccountOpen(false));
+  });
+  mobileHelpToggle?.addEventListener("click", () => {
+    const isExpanded = mobileHelpToggle.getAttribute("aria-expanded") !== "true";
+    mobileHelpToggle.setAttribute("aria-expanded", String(isExpanded));
+    if (mobileHelpLinks) mobileHelpLinks.hidden = !isExpanded;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && mobileAccountSheet.classList.contains("show")) {
+      setMobileAccountOpen(false);
+      mobileProfileToggle.focus();
     }
   });
 }
@@ -428,9 +533,7 @@ if (whatsNewOverlay && whatsNewDialog && whatsNewClose) {
       event.preventDefault();
 
       if (mobileMenu?.contains(trigger)) {
-        mobileMenu.classList.remove("show");
-        mobileMenuToggle?.setAttribute("aria-expanded", "false");
-        mobileMenuToggle?.focus();
+        setMobileMenuOpen(false);
       }
 
       openWhatsNewDialog();
@@ -455,3 +558,4 @@ featuredBanner.addEventListener("click", function (e) {
 
     window.location.href = detailsButton.href;
 });
+

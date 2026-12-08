@@ -13,6 +13,13 @@ const mobileHelpLinks = document.querySelector("#mobileHelpLinks");
 let setMobileMenuOpen = () => {};
 let setMobileAccountOpen = () => {};
 const siteHeader = document.querySelector(".site-header");
+
+document
+  .querySelectorAll(".rune-auth-simple .rune-auth-input-invalid, .rune-auth-simple .rune-auth-input.input-validation-error")
+  .forEach((input) => {
+    input.closest(".rune-auth-field")?.classList.add("auth-field-shake");
+  });
+
 function readStoredValue(key, fallback = null) {
   try {
     return window.localStorage.getItem(key) ?? fallback;
@@ -81,6 +88,103 @@ const storeSearchButton = document.querySelector("#storeSearchButton");
 const catalogCards = Array.from(document.querySelectorAll(".catalog-game-card"));
 const storeSearchEmpty = document.querySelector("#storeSearchEmpty");
 
+if (catalogCards.length) {
+  const gameHoverPreview = document.createElement("aside");
+  gameHoverPreview.className = "game-hover-preview";
+  gameHoverPreview.id = "gameHoverPreview";
+  gameHoverPreview.setAttribute("role", "tooltip");
+  document.body.appendChild(gameHoverPreview);
+
+  let activeGameCard = null;
+
+  const positionGamePreview = (card) => {
+    const rect = card.getBoundingClientRect();
+    const previewWidth = gameHoverPreview.offsetWidth;
+    const margin = 12;
+    let left = rect.right + margin;
+    if (left + previewWidth > window.innerWidth - margin) {
+      left = rect.left - previewWidth - margin;
+    }
+    left = Math.max(margin, Math.min(left, window.innerWidth - previewWidth - margin));
+    const isPreviewOnRight = left >= rect.right;
+    gameHoverPreview.classList.toggle("points-left", isPreviewOnRight);
+    gameHoverPreview.classList.toggle("points-right", !isPreviewOnRight);
+
+    const previewHeight = gameHoverPreview.offsetHeight;
+    const top = Math.max(
+      margin,
+      Math.min(rect.top, window.innerHeight - previewHeight - margin),
+    );
+    gameHoverPreview.style.left = `${left}px`;
+    gameHoverPreview.style.top = `${top}px`;
+  };
+
+  const hideGamePreview = () => {
+    activeGameCard?.removeAttribute("aria-describedby");
+    activeGameCard = null;
+    gameHoverPreview.classList.remove("is-visible");
+  };
+
+  const showGamePreview = (card) => {
+    if (activeGameCard && activeGameCard !== card) {
+      activeGameCard.removeAttribute("aria-describedby");
+    }
+    activeGameCard = card;
+    card.setAttribute("aria-describedby", gameHoverPreview.id);
+    gameHoverPreview.replaceChildren();
+
+    const title = document.createElement("h3");
+    title.textContent = card.dataset.gameTitle || "Oyun";
+    const releaseDate = document.createElement("time");
+    releaseDate.textContent = `Yayınlandı: ${card.dataset.gameReleaseDate || "Tarih açıklanmadı"}`;
+    const description = document.createElement("p");
+    description.textContent = card.dataset.gameDescription || "Bu oyun için henüz açıklama eklenmedi.";
+    const tagLabel = document.createElement("div");
+    tagLabel.className = "game-hover-preview-label";
+    tagLabel.textContent = "Etiketler:";
+    const tags = document.createElement("div");
+    tags.className = "game-hover-preview-tags";
+    (card.dataset.gameTags || "").split("|").filter(Boolean).forEach((tag) => {
+      const chip = document.createElement("span");
+      chip.textContent = tag;
+      tags.appendChild(chip);
+    });
+    const divider = document.createElement("div");
+    divider.className = "game-hover-preview-divider";
+    const genreLine = document.createElement("div");
+    genreLine.className = "game-hover-preview-genre";
+    const genreLabel = document.createElement("strong");
+    genreLabel.textContent = "Tür:";
+    const genreNames = document.createElement("span");
+    genreNames.textContent = (card.dataset.gameGenres || "").split("|").filter(Boolean).join(", ") || "Belirtilmedi";
+    genreLine.append(genreLabel, genreNames);
+
+    gameHoverPreview.append(title, releaseDate, description);
+    if (tags.childElementCount) gameHoverPreview.append(tagLabel, tags);
+    gameHoverPreview.append(divider, genreLine);
+    gameHoverPreview.classList.add("is-visible");
+    positionGamePreview(card);
+  };
+
+  catalogCards.forEach((card) => {
+    card.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "touch") showGamePreview(card);
+    });
+    card.addEventListener("pointerleave", hideGamePreview);
+    card.addEventListener("focusin", () => showGamePreview(card));
+    card.addEventListener("focusout", (event) => {
+      if (!card.contains(event.relatedTarget)) hideGamePreview();
+    });
+  });
+
+  window.addEventListener("resize", () => {
+    if (activeGameCard) positionGamePreview(activeGameCard);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hideGamePreview();
+  });
+}
+
 function filterStoreGames() {
   if (!storeSearch) return;
 
@@ -118,12 +222,23 @@ storeSearch?.addEventListener("keydown", (event) => {
 });
 
 if (siteHeader) {
+  let lastHeaderScrollY = window.scrollY;
   const updateHeaderTransparency = () => {
-    const scrollProgress = Math.min(Math.max(window.scrollY, 0) / 220, 1);
+    const currentScrollY = window.scrollY;
+    const scrollProgress = Math.min(Math.max(currentScrollY, 0) / 220, 1);
     const alpha = 0.92 - scrollProgress * 0.64;
 
     siteHeader.style.setProperty("--navbar-background-alpha", alpha.toFixed(3));
-    siteHeader.classList.remove("is-hidden");
+
+    if (currentScrollY <= 12 || document.body.classList.contains("mobile-menu-open")) {
+      siteHeader.classList.remove("is-hidden");
+    } else if (currentScrollY > lastHeaderScrollY + 4) {
+      siteHeader.classList.add("is-hidden");
+    } else if (currentScrollY < lastHeaderScrollY - 4) {
+      siteHeader.classList.remove("is-hidden");
+    }
+
+    lastHeaderScrollY = currentScrollY;
   };
 
   updateHeaderTransparency();
@@ -177,8 +292,50 @@ document.addEventListener("keydown", (event) => {
 
 if (mobileMenuToggle && mobileMenu) {
   const menuTriggers = [mobileMenuToggle];
+  const mobileMenuHome = mobileMenu.querySelector("[data-mobile-menu-home]");
+  const mobileSubmenuTriggers = mobileMenu.querySelectorAll("[data-mobile-submenu-open]");
+  const mobileSubmenus = mobileMenu.querySelectorAll("[data-mobile-submenu]");
+
+  const showMobileMenuHome = () => {
+    mobileMenuHome.hidden = false;
+    mobileSubmenus.forEach((submenu) => {
+      submenu.hidden = true;
+    });
+    mobileSubmenuTriggers.forEach((trigger) => {
+      trigger.setAttribute("aria-expanded", "false");
+    });
+  };
+
+  mobileSubmenuTriggers.forEach((trigger) => {
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.addEventListener("click", () => {
+      const submenuName = trigger.dataset.mobileSubmenuOpen;
+      const submenu = mobileMenu.querySelector(`[data-mobile-submenu="${submenuName}"]`);
+      if (!submenu || !mobileMenuHome) return;
+
+      mobileMenuHome.hidden = true;
+      mobileSubmenus.forEach((item) => {
+        item.hidden = item !== submenu;
+      });
+      mobileSubmenuTriggers.forEach((item) => {
+        item.setAttribute("aria-expanded", String(item === trigger));
+      });
+      submenu.querySelector("h2")?.focus();
+    });
+  });
+
+  mobileMenu.querySelectorAll("[data-mobile-submenu-back]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const activeSubmenu = button.closest("[data-mobile-submenu]");
+      const submenuName = activeSubmenu?.dataset.mobileSubmenu;
+      showMobileMenuHome();
+      mobileMenu.querySelector(`[data-mobile-submenu-open="${submenuName}"]`)?.focus();
+    });
+  });
 
   setMobileMenuOpen = (isOpen) => {
+    if (!isOpen) showMobileMenuHome();
+    if (isOpen) siteHeader?.classList.remove("is-hidden");
     mobileMenu.classList.toggle("show", isOpen);
     mobileMenuBackdrop?.classList.toggle("show", isOpen);
     mobileMenu.setAttribute("aria-hidden", String(!isOpen));
@@ -419,36 +576,40 @@ if (bannerSlides.length > 0 && featuredBanner) {
 }
 
 // Profil menüsü
-const profileMenuToggle = document.querySelector("#profileMenuToggle");
-const profileDropdown = document.querySelector("#profileDropdown");
+document.querySelectorAll("[data-profile-dropdown-toggle]").forEach((toggle) => {
+  const dropdown = document.getElementById(toggle.getAttribute("aria-controls"));
+  if (!dropdown) return;
 
-if (profileMenuToggle && profileDropdown) {
-  profileMenuToggle.addEventListener("click", () => {
-    const isOpen = profileDropdown.classList.toggle("show");
+  const closeDropdown = () => {
+    dropdown.classList.remove("show");
+    toggle.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+  };
 
-    profileMenuToggle.classList.toggle("open", isOpen);
-    profileMenuToggle.setAttribute("aria-expanded", String(isOpen));
+  toggle.addEventListener("click", () => {
+    const isOpen = dropdown.classList.toggle("show");
+    toggle.classList.toggle("open", isOpen);
+    toggle.setAttribute("aria-expanded", String(isOpen));
   });
 
   document.addEventListener("click", (event) => {
-    if (
-      !profileDropdown.contains(event.target) &&
-      !profileMenuToggle.contains(event.target)
-    ) {
-      profileDropdown.classList.remove("show");
-      profileMenuToggle.classList.remove("open");
-      profileMenuToggle.setAttribute("aria-expanded", "false");
+    if (!dropdown.contains(event.target) && !toggle.contains(event.target)) {
+      closeDropdown();
     }
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      profileDropdown.classList.remove("show");
-      profileMenuToggle.classList.remove("open");
-      profileMenuToggle.setAttribute("aria-expanded", "false");
-    }
+    if (event.key === "Escape") closeDropdown();
   });
-}
+});
+
+const guestHelpToggle = document.querySelector("#guestHelpToggle");
+const guestHelpLinks = document.querySelector("#guestHelpLinks");
+guestHelpToggle?.addEventListener("click", () => {
+  const isExpanded = guestHelpToggle.getAttribute("aria-expanded") !== "true";
+  guestHelpToggle.setAttribute("aria-expanded", String(isExpanded));
+  if (guestHelpLinks) guestHelpLinks.hidden = !isExpanded;
+});
 
 // Tema değiştirme
 const darkThemeBtn = document.querySelector(".dark-theme-btn");
@@ -540,7 +701,31 @@ if (whatsNewOverlay && whatsNewDialog && whatsNewClose) {
     });
   });
 
-  if (seenVersion !== releaseVersion) {
+  const historyToggle = document.querySelector("#whatsNewHistoryToggle");
+  const historyList = document.querySelector("#whatsNewHistoryList");
+  historyToggle?.addEventListener("click", () => {
+    const expanded = historyToggle.getAttribute("aria-expanded") !== "true";
+    historyToggle.setAttribute("aria-expanded", String(expanded));
+    if (historyList) historyList.hidden = !expanded;
+  });
+
+  document.querySelectorAll("[data-release-select]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const selectedRelease = document.getElementById(button.dataset.releaseTarget);
+      if (!selectedRelease) return;
+
+      document.querySelectorAll("[data-release-panel]").forEach((panel) => {
+        panel.hidden = panel !== selectedRelease;
+      });
+      document.querySelectorAll("[data-release-select]").forEach((releaseButton) => {
+        if (releaseButton === button) releaseButton.setAttribute("aria-current", "true");
+        else releaseButton.removeAttribute("aria-current");
+      });
+      document.querySelector("#whatsNewMain")?.scrollTo({ top: 0 });
+    });
+  });
+
+  if (releaseVersion && seenVersion !== releaseVersion) {
     openWhatsNewDialog();
   }
 }

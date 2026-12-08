@@ -26,7 +26,7 @@
             <button id="storeSearchButton" type="button" aria-label="Mağazada ara">
                 <img src="https://img.icons8.com/?size=100&id=TQPOC8XaUqZ0&format=png&color=ffffff" alt="">
             </button>
-            <input id="storeSearch" placeholder="Mağazada ara" aria-label="Mağazada oyun ara">
+            <input id="storeSearch" placeholder="Oyun,DLC ara" aria-label="Mağazada oyun ara">
         </div>
     </div>
     <nav class="store-subnav" aria-label="Mağaza menüsü">
@@ -153,7 +153,12 @@
                 <div class="catalog-games" id="popularGamesScroller" tabindex="0" aria-label="Popüler oyunlar">
                     @foreach (var game in catalogGames)
                     {
-                        <article class="catalog-game-card">
+                        var hoverGenres = game.Genre.Select(genre => genre.Name).Distinct().Take(6);
+                        var hoverTags = game.Tag.Select(tag => tag.Name).Distinct().Take(8);
+                        <article class="catalog-game-card" data-game-title="@game.Title"
+                                 data-game-release-date="@(game.ReleaseDate?.ToString("d MMM yyyy", trCulture) ?? "Tarih açıklanmadı")"
+                                 data-game-description="@game.Description" data-game-genres="@string.Join("|", hoverGenres)"
+                                 data-game-tags="@string.Join("|", hoverTags)">
                             <a class="catalog-game-details-link" asp-controller="Games" asp-action="Details"
                                asp-route-id="@game.Id">
                                 <img class="catalog-game-banner" src="@game.BannerImagePath" alt="@game.Title oyun görseli"
@@ -232,7 +237,12 @@
                 <div class="catalog-games" id="featuredGamesScroller" tabindex="0" aria-label="Öne Çıkanlar">
                     @foreach (var game in featuredGames)
                     {
-                        <article class="catalog-game-card">
+                        var hoverGenres = game.Genre.Select(genre => genre.Name).Distinct().Take(6);
+                        var hoverTags = game.Tag.Select(tag => tag.Name).Distinct().Take(8);
+                        <article class="catalog-game-card" data-game-title="@game.Title"
+                                 data-game-release-date="@(game.ReleaseDate?.ToString("d MMM yyyy", trCulture) ?? "Tarih açıklanmadı")"
+                                 data-game-description="@game.Description" data-game-genres="@string.Join("|", hoverGenres)"
+                                 data-game-tags="@string.Join("|", hoverTags)">
                             <a class="catalog-game-details-link" asp-controller="Games" asp-action="Details"
                                asp-route-id="@game.Id">
                                 <img class="catalog-game-banner" src="@game.BannerImagePath" alt="@game.Title oyun görseli"

@@ -2,25 +2,23 @@
 @{
     ViewData["Title"] = "Rune'e Giriş Yap";
     Layout = "/Views/Shared/_AuthLayout.cshtml";
+    var hasLoginError = ViewData.ModelState.TryGetValue(string.Empty, out var modelErrorState)
+        && modelErrorState.Errors.Count > 0;
 }
 
-<main class="rune-auth-page">
+<main class="rune-auth-page rune-auth-simple rune-login-page">
     <section class="rune-auth-page-card" aria-labelledby="runeLoginTitle">
-        <a href="/" class="go-back fw-bold" style="text-decoration: none; color: #fff; width: auto; height: 20px"
-           title="Geri dön">❮</a>
-        <a class="rune-auth-brand" aria-label="Rune mağazasına dön">
-            <img src="~/images/Icons/RuneGamesStore.png" alt="Rune Games" asp-append-version="true" />
-        </a>
-        <h5 class="d-flex justify-content-center" id="runeLoginTitle">Rune'e giriş yap</h5>
+        <a href="/" class="go-back auth-close-button" aria-label="Giriş sayfasını kapat" title="Kapat">×</a>
+        <h5 id="runeLoginTitle">Tekrar hoş geldin</h5>
+        <p class="rune-login-welcome">İlk kez mi? <a asp-controller="Account" asp-action="Register">Ücretsiz kayıt ol</a></p>
         <form asp-controller="Account" asp-action="Login" method="post" class="rune-auth-form">
             <input asp-for="ReturnUrl" type="hidden" />
             <div class="rune-auth-primary">
-                <div asp-validation-summary="ModelOnly" class="rune-auth-validation"></div>
-
             <div class="rune-auth-field">
                 <label asp-for="UserName" class="rune-auth-label"></label>
-                <input asp-for="UserName" class="rune-auth-input" autocomplete="username"
+                <input asp-for="UserName" class="rune-auth-input @(hasLoginError ? "rune-auth-input-invalid" : string.Empty)" autocomplete="username"
                        placeholder="Kullanıcı Adın" />
+                <div asp-validation-summary="ModelOnly" class="rune-auth-validation"></div>
                 <span asp-validation-for="UserName" class="rune-auth-error"></span>
             </div>
 
@@ -29,8 +27,9 @@
                     <label asp-for="Password" class="rune-auth-label"></label>
                     <a href="#forgot-password" class="rune-auth-link">Şifremi unuttum?</a>
                 </div>
-                <input asp-for="Password" class="rune-auth-input" autocomplete="current-password"
+                <input asp-for="Password" class="rune-auth-input @(hasLoginError ? "rune-auth-input-invalid" : string.Empty)" autocomplete="current-password"
                        placeholder="Şifren" />
+                <div asp-validation-summary="ModelOnly" class="rune-auth-validation"></div>
                 <span asp-validation-for="Password" class="rune-auth-error"></span>
             </div>
 

@@ -12,7 +12,6 @@ public class HomeController : Controller
     public async Task<IActionResult> Index(string searchTerm)
     {
         var games = await _catalog.GetPublishedGamesAsync();
-        ViewData["ReleaseNotes"] = await _catalog.GetReleaseNotesAsync();
         return View(games);
     }
 }

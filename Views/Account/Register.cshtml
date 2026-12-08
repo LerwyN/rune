@@ -2,30 +2,29 @@
 @{
     ViewData["Title"] = "Rune'e Kayıt Ol";
     Layout = "/Views/Shared/_AuthLayout.cshtml";
+    var hasRegistrationError = ViewData.ModelState.TryGetValue(string.Empty, out var modelErrorState)
+        && modelErrorState.Errors.Count > 0;
 }
 
-<main class="rune-auth-page">
+<main class="rune-auth-page rune-auth-simple rune-register-page">
     <section class="rune-auth-page-card" aria-labelledby="runeLoginTitle">
-        <a href="/" class="go-back fw-bold" style="text-decoration: none; color: #fff; width: auto; height: 20px"
-           title="Geri dön">❮</a>
-        <a class="rune-auth-brand" aria-label="Rune mağazasına dön">
-            <img src="~/images/Icons/RuneGamesStore.png" alt="Rune Games" asp-append-version="true" />
-        </a>
-        <h5 class="d-flex justify-content-center" id="runeLoginTitle">Rune'e Kayıt ol</h5>
+        <a href="/" class="go-back auth-close-button" aria-label="Kayıt sayfasını kapat" title="Kapat">×</a>
+        <h5 id="runeLoginTitle">Hesabını oluştur</h5>
+        <p class="rune-login-welcome">Zaten hesabın var mı? <a asp-controller="Account" asp-action="Login">Giriş yap</a></p>
         <form asp-controller="Account" asp-action="Register" method="post" class="rune-auth-form">
             <div class="rune-auth-primary">
                 <div asp-validation-summary="ModelOnly" class="rune-auth-validation"></div>
 
             <div class="rune-auth-field">
                 <label asp-for="UserName" class="rune-auth-label"></label>
-                <input asp-for="UserName" class="rune-auth-input" autocomplete="username"
+                <input asp-for="UserName" class="rune-auth-input @(hasRegistrationError ? "rune-auth-input-invalid" : string.Empty)" autocomplete="username"
                        placeholder="Kullanıcı Adın" />
                 <span asp-validation-for="UserName" class="rune-auth-error"></span>
             </div>
 
             <div class="rune-auth-field">
                 <label asp-for="Email" class="rune-auth-label"></label>
-                <input asp-for="Email" class="rune-auth-input" autocomplete="email" placeholder="E-Posta Adresi" />
+                <input asp-for="Email" class="rune-auth-input @(hasRegistrationError ? "rune-auth-input-invalid" : string.Empty)" autocomplete="email" placeholder="E-Posta Adresi" />
                 <span asp-validation-for="Email" class="rune-auth-error"></span>
             </div>
 
@@ -33,7 +32,7 @@
                 <div class="rune-auth-password-heading">
                     <label asp-for="Password" class="rune-auth-label"></label>
                 </div>
-                <input asp-for="Password" class="rune-auth-input" autocomplete="current-password"
+                <input asp-for="Password" class="rune-auth-input @(hasRegistrationError ? "rune-auth-input-invalid" : string.Empty)" autocomplete="current-password"
                        placeholder="Şifren" />
                 <span asp-validation-for="Password" class="rune-auth-error"></span>
             </div>
@@ -42,7 +41,7 @@
                 <div class="rune-auth-password-heading">
                     <label asp-for="ConfirmPassword" class="rune-auth-label"></label>
                 </div>
-                <input asp-for="ConfirmPassword" class="rune-auth-input" autocomplete="current-password"
+                <input asp-for="ConfirmPassword" class="rune-auth-input @(hasRegistrationError ? "rune-auth-input-invalid" : string.Empty)" autocomplete="current-password"
                        placeholder="Şifre Tekrarı" />
                 <span asp-validation-for="ConfirmPassword" class="rune-auth-error"></span>
             </div>
@@ -51,7 +50,7 @@
             </div>
 
             <div class="rune-auth-alternatives">
-            <div class="rune-auth-divider"><span>Diğer giriş yöntemleri</span></div>
+            <div class="rune-auth-divider"><span>Hızlı Giriş Yöntemleri</span></div>
             <div class="rune-auth-provider-grid" aria-label="Diğer giriş yöntemleri">
                 <button type="button" class="rune-auth-provider-btn" aria-label="Google ile giriş">
                     <img src="https://img.icons8.com/?size=100&id=17949&format=png&color=000000" alt="Google"

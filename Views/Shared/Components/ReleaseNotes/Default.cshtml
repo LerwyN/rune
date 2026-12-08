@@ -1,0 +1,106 @@
+@model IReadOnlyList<RUNE.Models.ReleaseNotes.ReleaseNote>
+@{
+    var releaseGroups = Model
+        .GroupBy(note => note.Version)
+        .Select(group => new
+        {
+            Version = group.Key,
+            ReleaseDate = group.Max(note => note.ReleaseDate),
+            Entries = group.OrderBy(note => note.DisplayOrder).ThenBy(note => note.Id).ToList()
+        })
+        .OrderByDescending(group => group.ReleaseDate)
+        .ToList();
+    var currentVersion = releaseGroups.FirstOrDefault()?.Version ?? string.Empty;
+    var trCulture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="whats-new-overlay" id="whatsNewOverlay" hidden>
+    <section class="whats-new-dialog" id="whatsNewDialog" role="dialog" aria-modal="true"
+             aria-labelledby="whatsNewTitle" aria-describedby="whatsNewDescription" data-release-version="@currentVersion"
+             tabindex="-1">
+        <button class="whats-new-close" id="whatsNewClose" type="button" aria-label="Sürüm notlarını kapat" title="Kapat">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12" /></svg>
+        </button>
+
+        <aside class="whats-new-sidebar" aria-label="Sürüm geçmişi">
+            <button class="whats-new-history-toggle" id="whatsNewHistoryToggle" type="button"
+                    aria-expanded="true" aria-controls="whatsNewHistoryList">
+                <span>Önceki sürümler</span>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div class="whats-new-history-list" id="whatsNewHistoryList">
+                @if (releaseGroups.Count > 1)
+                {
+                    @for (var releaseIndex = 1; releaseIndex < releaseGroups.Count; releaseIndex++)
+                    {
+                        var previousRelease = releaseGroups[releaseIndex];
+                        <button class="whats-new-version-button" type="button"
+                                data-release-select data-release-target="whatsNewRelease-@releaseIndex">
+                            <strong>@previousRelease.Version</strong>
+                            <time datetime="@previousRelease.ReleaseDate.ToString("yyyy-MM-dd")">@previousRelease.ReleaseDate.ToString("d MMM yyyy", trCulture)</time>
+                        </button>
+                    }
+                }
+                else
+                {
+                    <p class="whats-new-no-history">Henüz önceki sürüm notu yok.</p>
+                }
+            </div>
+        </aside>
+
+        <div class="whats-new-main" id="whatsNewMain">
+            <header class="whats-new-header">
+                <h2 id="whatsNewTitle">Sürüm notları</h2>
+                <p id="whatsNewDescription">Yenilikler, güncellemeler ve kaldırılanlar.</p>
+            </header>
+
+            @if (releaseGroups.Count == 0)
+            {
+                <p class="whats-new-empty-state">Henüz yayınlanmış sürüm notu yok.</p>
+            }
+            else
+            {
+                <div class="whats-new-release-panels">
+                    @for (var releaseIndex = 0; releaseIndex < releaseGroups.Count; releaseIndex++)
+                    {
+                        var release = releaseGroups[releaseIndex];
+                        <article class="whats-new-release" id="whatsNewRelease-@releaseIndex"
+                                 data-release-panel="@releaseIndex" hidden="@(releaseIndex != 0)">
+                            <header class="whats-new-release-header">
+                                <h3>Sürüm @release.Version</h3>
+                                <time datetime="@release.ReleaseDate.ToString("yyyy-MM-dd")">@release.ReleaseDate.ToString("d MMM yyyy", trCulture)</time>
+                            </header>
+                            <div class="whats-new-categories">
+                                @foreach (var category in new[]
+                                {
+                                    (Value: RUNE.Models.ReleaseNotes.ReleaseNoteCategory.New, Label: "Yenilikler", Key: "new"),
+                                    (Value: RUNE.Models.ReleaseNotes.ReleaseNoteCategory.Updated, Label: "Güncellenenler", Key: "updated"),
+                                    (Value: RUNE.Models.ReleaseNotes.ReleaseNoteCategory.Removed, Label: "Kaldırılanlar", Key: "removed")
+                                })
+                                {
+                                    var categoryEntries = release.Entries.Where(note => note.Category == category.Value).ToList();
+                                    <section class="whats-new-category" data-update-category="@category.Key">
+                                        <h4><span class="whats-new-label">@category.Label</span></h4>
+                                        @if (categoryEntries.Count > 0)
+                                        {
+                                            <ul>
+                                                @foreach (var entry in categoryEntries)
+                                                {
+                                                    <li>@entry.Description</li>
+                                                }
+                                            </ul>
+                                        }
+                                        else
+                                        {
+                                            <p class="whats-new-empty-category">Bu sürümde kayıt yok.</p>
+                                        }
+                                    </section>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+</div>

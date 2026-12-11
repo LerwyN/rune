@@ -283,6 +283,7 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
         // Yerel SQLite geliştirme veritabanı GitHub'a gönderilmediğinden,
         // kaynak koddaki yayınlanmış katalog üretim veritabanına da eklenir.
         await GameCatalogSeeder.SeedAsync(context);
+        await StorefrontContentSeeder.SeedAsync(context);
         await ReleaseNoteSeeder.SeedAsync(context, "Beta 0.1.1");
 
         // Belirlenen yönetici hesabına Admin rolü ata.

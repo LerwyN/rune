@@ -14,19 +14,19 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IConfiguration _configuration;
-    private readonly IHostEnvironment _environment;
 
-    public DatabaseInitializer(IServiceScopeFactory scopeFactory, IConfiguration configuration, IHostEnvironment environment)
+    public DatabaseInitializer(IServiceScopeFactory scopeFactory, IConfiguration configuration)
     {
         _scopeFactory = scopeFactory;
         _configuration = configuration;
-        _environment = environment;
     }
 
     public async Task InitializeAsync()
     {
-        var useDevelopmentSqlite = _environment.IsDevelopment()
-            && string.Equals(_configuration["Database:Provider"], "Sqlite", StringComparison.OrdinalIgnoreCase);
+        var useSqlite = string.Equals(
+            _configuration["Database:Provider"],
+            "Sqlite",
+            StringComparison.OrdinalIgnoreCase);
         using var scope = _scopeFactory.CreateScope();
         var services = scope.ServiceProvider;
 
@@ -35,14 +35,14 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
         const long startupLockId = 0x52554E4553544F52;
         var startupLockAcquired = false;
 
-        if (!useDevelopmentSqlite)
+        if (!useSqlite)
         {
         await context.Database.OpenConnectionAsync();
         }
 
         try
         {
-        if (useDevelopmentSqlite)
+        if (useSqlite)
         {
         await context.Database.EnsureCreatedAsync();
 
@@ -328,7 +328,7 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
         }
         finally
         {
-        if (!useDevelopmentSqlite)
+        if (!useSqlite)
         {
         await context.Database.CloseConnectionAsync();
         }

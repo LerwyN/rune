@@ -33,6 +33,10 @@ Modern ve kullanıcı odaklı bir deneyim sunmak amacıyla geliştirilen Rune, o
 
 Rune aktif olarak geliştirilmektedir. Yeni özellikler, iyileştirmeler ve hata düzeltmeleri üzerinde çalışılmaktadır.
 
+## Yayın Veritabanı
+
+Yayın ortamı varsayılan olarak SQLite kullanır. Kalıcı depolama sunan bir hosting ortamında `Database__SqlitePath` değişkenini kalıcı disk üzerindeki `rune.db` dosyasına yönlendirin. Geliştirme ortamı `App_Data/rune-dev.db`, yayın ortamı varsayılan olarak `App_Data/rune.db` kullanır.
+
 ## Geliştirici
 
 **LerwyN**

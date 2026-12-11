@@ -13,14 +13,19 @@ public static class DatabaseRegistration
         IConfiguration configuration,
         IHostEnvironment environment)
     {
-        var useDevelopmentSqlite = environment.IsDevelopment()
-            && string.Equals(configuration["Database:Provider"], "Sqlite", StringComparison.OrdinalIgnoreCase);
+        var useSqlite = string.Equals(
+            configuration["Database:Provider"],
+            "Sqlite",
+            StringComparison.OrdinalIgnoreCase);
 
-        if (useDevelopmentSqlite)
+        if (useSqlite)
         {
-            var dataDirectory = Path.Combine(environment.ContentRootPath, "App_Data");
+            var configuredPath = configuration["Database:SqlitePath"];
+            var databasePath = string.IsNullOrWhiteSpace(configuredPath)
+                ? Path.Combine(environment.ContentRootPath, "App_Data", environment.IsDevelopment() ? "rune-dev.db" : "rune.db")
+                : Path.GetFullPath(configuredPath, environment.ContentRootPath);
+            var dataDirectory = Path.GetDirectoryName(databasePath)!;
             Directory.CreateDirectory(dataDirectory);
-            var databasePath = Path.Combine(dataDirectory, "rune-dev.db");
             services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite($"Data Source={databasePath}"));
         }
         else

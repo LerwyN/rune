@@ -262,6 +262,9 @@ namespace RUNE.Migrations
                     b.Property<int>("GameId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("PurchaseOptionId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
@@ -270,7 +273,9 @@ namespace RUNE.Migrations
 
                     b.HasIndex("GameId");
 
-                    b.HasIndex("UserId", "GameId")
+                    b.HasIndex("PurchaseOptionId");
+
+                    b.HasIndex("UserId", "GameId", "PurchaseOptionId")
                         .IsUnique();
 
                     b.ToTable("CartItems");
@@ -307,6 +312,40 @@ namespace RUNE.Migrations
                     b.HasIndex("GameId");
 
                     b.ToTable("GameImages");
+                });
+
+            modelBuilder.Entity("RUNE.Models.Entities.GamePurchaseOption", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("GameId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameId");
+
+                    b.ToTable("GamePurchaseOptions");
                 });
 
             modelBuilder.Entity("RUNE.Models.Entities.GameSystemRequirement", b =>
@@ -482,8 +521,41 @@ namespace RUNE.Migrations
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("integer");
 
+                    b.Property<string>("FreeGameImagePath")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("FreeUntilUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsBestSeller")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShowInDeals")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShowInFeatured")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShowInFreeToPlay")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShowInNewReleases")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShowInPopular")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShowInUpcoming")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsFreeGame")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsPublished")
                         .HasColumnType("boolean");
+
+                    b.Property<decimal?>("OriginalPrice")
+                        .HasColumnType("numeric");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("numeric");
@@ -508,6 +580,101 @@ namespace RUNE.Migrations
                         .IsUnique();
 
                     b.ToTable("Games");
+                });
+
+            modelBuilder.Entity("RUNE.Models.Entities.StoreBannerSlide", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("GameId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ButtonText")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ImagePath")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TargetUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Position")
+                        .IsUnique();
+
+                    b.HasIndex("GameId");
+
+                    b.ToTable("StoreBannerSlides");
+                });
+
+            modelBuilder.Entity("RUNE.Models.Entities.FreeGameOffer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("GameId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ButtonText")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("FreeUntilUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ImagePath")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TargetUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Position")
+                        .IsUnique();
+
+                    b.HasIndex("GameId");
+
+                    b.ToTable("FreeGameOffers");
                 });
 
             modelBuilder.Entity("RUNE.Models.ReleaseNotes.ReleaseNote", b =>
@@ -630,12 +797,46 @@ namespace RUNE.Migrations
                         .IsRequired();
 
                     b.Navigation("Game");
+
+                    b.HasOne("RUNE.Models.Entities.GamePurchaseOption", "PurchaseOption")
+                        .WithMany()
+                        .HasForeignKey("PurchaseOptionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("PurchaseOption");
+                });
+
+            modelBuilder.Entity("RUNE.Models.Entities.StoreBannerSlide", b =>
+                {
+                    b.HasOne("RUNE.Models.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("RUNE.Models.Entities.FreeGameOffer", b =>
+                {
+                    b.HasOne("RUNE.Models.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("RUNE.Models.Entities.GameImage", b =>
                 {
                     b.HasOne("RUNE.Models.Game", "Game")
                         .WithMany("Images")
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Game");
+                });
+
+            modelBuilder.Entity("RUNE.Models.Entities.GamePurchaseOption", b =>
+                {
+                    b.HasOne("RUNE.Models.Game", "Game")
+                        .WithMany("PurchaseOptions")
                         .HasForeignKey("GameId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -685,6 +886,8 @@ namespace RUNE.Migrations
             modelBuilder.Entity("RUNE.Models.Game", b =>
                 {
                     b.Navigation("Images");
+
+                    b.Navigation("PurchaseOptions");
 
                     b.Navigation("SystemRequirement");
 

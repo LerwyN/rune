@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RUNE.Models;
+using RUNE.Models.Entities;
 
 namespace RUNE.Database;
 
@@ -22,6 +23,17 @@ public static class GameCatalogSeeder
             ReleaseDate = new DateTime(2018, 10, 18, 0, 0, 0, DateTimeKind.Utc),
             CoverImagePath = "/uploads/games/66c0d170637f42689c24941674929cc0.png",
             BannerImagePath = "/uploads/games/8697e35496934f9bb972813c9a2aec4f.jpg",
+            Videos =
+            [
+                new GameVideo
+                {
+                    VideoUrl = "/videos/rdr2-trailer-720p.mp4",
+                    VideoType = "Trailer",
+                    MediaSource = "Upload",
+                    Title = "Red Dead Redemption 2 Fragmanı",
+                    DisplayOrder = 0
+                }
+            ],
             IsPublished = true,
             DisplayOrder = 0
         },
@@ -97,11 +109,26 @@ public static class GameCatalogSeeder
     {
         foreach (var starterGame in StarterGames)
         {
-            var exists = await context.Games.AnyAsync(game =>
+            var existingGame = await context.Games.Include(game => game.Videos).FirstOrDefaultAsync(game =>
                 game.Title == starterGame.Title || game.Slug == starterGame.Slug);
 
-            if (exists)
+            if (existingGame is not null)
             {
+                foreach (var starterVideo in starterGame.Videos)
+                {
+                    if (existingGame.Videos.Any(video => video.VideoUrl == starterVideo.VideoUrl))
+                        continue;
+
+                    existingGame.Videos.Add(new GameVideo
+                    {
+                        VideoUrl = starterVideo.VideoUrl,
+                        VideoType = starterVideo.VideoType,
+                        MediaSource = starterVideo.MediaSource,
+                        Title = starterVideo.Title,
+                        DisplayOrder = starterVideo.DisplayOrder
+                    });
+                }
+
                 continue;
             }
 

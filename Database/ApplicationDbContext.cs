@@ -20,8 +20,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<GameImage> GameImages =>  Set<GameImage>();
     public DbSet<GameVideo> GameVideos => Set<GameVideo>();
+    public DbSet<GamePurchaseOption> GamePurchaseOptions => Set<GamePurchaseOption>();
     public DbSet<GameSystemRequirement> GameSystemRequirements => Set<GameSystemRequirement>();
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
+    public DbSet<StoreBannerSlide> StoreBannerSlides => Set<StoreBannerSlide>();
+    public DbSet<FreeGameOffer> FreeGameOffers => Set<FreeGameOffer>();
 
     #region 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -31,10 +34,36 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasIndex(game => game.Slug)
             .IsUnique();
 
+        modelBuilder.Entity<StoreBannerSlide>()
+            .HasIndex(slide => slide.Position)
+            .IsUnique();
+
+        modelBuilder.Entity<StoreBannerSlide>()
+            .HasOne<Game>()
+            .WithMany()
+            .HasForeignKey(slide => slide.GameId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<FreeGameOffer>()
+            .HasIndex(offer => offer.Position)
+            .IsUnique();
+
+        modelBuilder.Entity<FreeGameOffer>()
+            .HasOne<Game>()
+            .WithMany()
+            .HasForeignKey(offer => offer.GameId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         // Aynı oyun aynı kullanıcının sepetine iki kez eklenemesin
         modelBuilder.Entity<CartItem>()
-            .HasIndex(c => new { c.UserId, c.GameId })
+            .HasIndex(c => new { c.UserId, c.GameId, c.PurchaseOptionId })
             .IsUnique();
+
+        modelBuilder.Entity<CartItem>()
+            .HasOne(item => item.PurchaseOption)
+            .WithMany()
+            .HasForeignKey(item => item.PurchaseOptionId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         modelBuilder.Entity<GameImage>()
             .HasOne(image => image.Game) // Her GameImage kaydının bir tane     Game kaydı olsun
@@ -46,6 +75,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasOne(video => video.Game)
             .WithMany(game => game.Videos)
             .HasForeignKey(video => video.GameId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<GamePurchaseOption>()
+            .HasOne(option => option.Game)
+            .WithMany(game => game.PurchaseOptions)
+            .HasForeignKey(option => option.GameId)
             .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Game>()

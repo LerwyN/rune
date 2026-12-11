@@ -33,7 +33,10 @@
                 <span asp-validation-for="Password" class="rune-auth-error"></span>
             </div>
 
-                <button type="submit" class="rune-auth-submit">Giriş Yap</button>
+                <button type="submit" class="rune-auth-submit" data-loading-text="Giriş yapılıyor…">
+                    <span class="rune-auth-submit-spinner" aria-hidden="true" hidden></span>
+                    <span data-submit-label>Giriş Yap</span>
+                </button>
             </div>
 
             <div class="rune-auth-alternatives">

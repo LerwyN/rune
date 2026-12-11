@@ -76,6 +76,17 @@
         gap: 22px;
     }
 
+    .purchase-option-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 22px; }
+    .purchase-option-card { min-width: 0; padding: 18px; background: #191919; border: 1px solid #303030; border-radius: 9px; }
+    .purchase-option-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .purchase-option-heading strong { font-size: 14px; }
+    .purchase-option-enabled { display: flex; align-items: center; gap: 7px; color: #aaa; font-size: 12px; }
+    .purchase-option-enabled input { width: auto; margin: 0; padding: 0; accent-color: #27b7ef; }
+    .purchase-option-fields { display: grid; gap: 13px; }
+    .purchase-option-fields textarea { min-height: 76px; }
+
+    @@media (max-width: 800px) { .purchase-option-grid { grid-template-columns: 1fr; } }
+
     .form-group {
         display: flex;
         flex-direction: column;
@@ -462,6 +473,18 @@
             text-align: center;
         }
     }
+    .form-group.promotion-option {
+        display: flex;
+        align-items: center;
+        flex-direction: row;
+        gap: 11px;
+        padding: 12px 14px;
+        background: #191919;
+        border: 1px solid #303030;
+        border-radius: 7px;
+    }
+    .form-group.promotion-option label { margin: 0; }
+    .form-group.promotion-option input[type="checkbox"] { width: 17px; height: 17px; accent-color: #fff; }
 </style>
 
 <div class="create-page">
@@ -556,7 +579,7 @@
             <div class="form-grid">
 
                 <div class="form-group">
-                    <label for="Price">Fiyat (₺) *</label>
+                    <label for="Price">Normal fiyat (₺) *</label>
                     <input type="number"
                            id="Price"
                            name="Price"
@@ -564,6 +587,13 @@
                            min="0"
                            placeholder="0.00"
                            required />
+                </div>
+
+                <div class="form-group">
+                    <label for="DiscountPercentage">İndirim oranı (%)</label>
+                    <input type="number" id="DiscountPercentage" name="DiscountPercentage" step="1" min="0" max="100" value="0" />
+                    <small>Örneğin 20 girersen fiyat otomatik yüzde 20 düşer.</small>
+                    <output id="discountPricePreview" class="discount-price-preview">İndirimli fiyat: —</output>
                 </div>
 
                 <div class="form-group">
@@ -590,6 +620,80 @@
                     </select>
                 </div>
 
+                <div class="form-group full">
+                    <strong>Ana Sayfa Bölümleri</strong>
+                    <small>Oyunun hangi bölümlerde listeleneceğini seç. Tarih ve fiyat koşulları da ilgili bölüme uymalıdır.</small>
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label for="ShowInPopular">Popüler Oyunlar'da göster</label>
+                    <input type="checkbox" id="ShowInPopular" name="ShowInPopular" value="true" />
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label for="ShowInFeatured">Öne Çıkan Oyunlar'da göster</label>
+                    <input type="checkbox" id="ShowInFeatured" name="ShowInFeatured" value="true" />
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label for="IsBestSeller">Çok Satanlar'da göster</label>
+                    <input type="checkbox" id="IsBestSeller" name="IsBestSeller" value="true" />
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label for="ShowInUpcoming">Yakında Gelecekler'de göster</label>
+                    <input type="checkbox" id="ShowInUpcoming" name="ShowInUpcoming" value="true" />
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label for="ShowInDeals">İndirimler ve Fırsatlar'da göster</label>
+                    <input type="checkbox" id="ShowInDeals" name="ShowInDeals" value="true" />
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label for="ShowInFreeToPlay">Oynaması Ücretsiz Oyunlar'da göster</label>
+                    <input type="checkbox" id="ShowInFreeToPlay" name="ShowInFreeToPlay" value="true" />
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label for="ShowInNewReleases">Yeni Çıkan Oyunlar'da göster</label>
+                    <input type="checkbox" id="ShowInNewReleases" name="ShowInNewReleases" value="true" />
+                </div>
+
+            </div>
+
+            <div class="section-header" style="margin: 28px 0 0; padding: 20px 0 0;">
+                <h2>Satın Alma Paketleri</h2>
+                <p>Etkinleştirdiğin paketler mağaza sayfasında görünür. Paket olmayan oyunlarda normal satın alma alanı kullanılır.</p>
+            </div>
+            <div class="form-grid purchase-option-grid">
+                @for (var i = 0; i < 3; i++)
+                {
+                    var packageName = new[] { "Standart", "Ultimate", "" }[i];
+                    <div class="purchase-option-card">
+                        <div class="purchase-option-heading">
+                            <strong>Paket @(i + 1)</strong>
+                            <label class="purchase-option-enabled" for="PurchaseOptions_@(i)__IsEnabled">
+                                <input type="checkbox" id="PurchaseOptions_@(i)__IsEnabled" name="PurchaseOptions[@i].IsEnabled" value="true" />
+                                Etkin
+                            </label>
+                        </div>
+                        <div class="purchase-option-fields">
+                            <div class="form-group">
+                                <label for="PurchaseOptions_@(i)__Name">Paket adı</label>
+                                <input id="PurchaseOptions_@(i)__Name" name="PurchaseOptions[@i].Name" value="@packageName" maxlength="80" placeholder="Örn. Deluxe Paket" />
+                            </div>
+                            <div class="form-group">
+                                <label for="PurchaseOptions_@(i)__Description">Açıklama</label>
+                                <textarea id="PurchaseOptions_@(i)__Description" name="PurchaseOptions[@i].Description" maxlength="2000" placeholder="Pakette neler var?"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="PurchaseOptions_@(i)__Price">Paket fiyatı (₺)</label>
+                                <input type="number" id="PurchaseOptions_@(i)__Price" name="PurchaseOptions[@i].Price" min="0" step="0.01" value="0" />
+                            </div>
+                        </div>
+                    </div>
+                }
             </div>
         </section>
 
@@ -852,31 +956,31 @@
                         <div class="form-group">
                             <label for="MinimumOS">İşletim Sistemi</label>
                             <input type="text" id="MinimumOS"
-                                   name="MinimumOS" placeholder="Windows 10" />
+                                   name="SystemRequirement.MinimumOS" placeholder="Windows 10" />
                         </div>
 
                         <div class="form-group">
                             <label for="MinimumProcessor">İşlemci</label>
                             <input type="text" id="MinimumProcessor"
-                                   name="MinimumProcessor" placeholder="Intel Core i5..." />
+                                   name="SystemRequirement.MinimumProcessor" placeholder="Intel Core i5..." />
                         </div>
 
                         <div class="form-group">
                             <label for="MinimumMemory">Bellek</label>
                             <input type="text" id="MinimumMemory"
-                                   name="MinimumMemory" placeholder="8 GB RAM" />
+                                   name="SystemRequirement.MinimumMemory" placeholder="8 GB RAM" />
                         </div>
 
                         <div class="form-group">
                             <label for="MinimumGraphics">Ekran Kartı</label>
                             <input type="text" id="MinimumGraphics"
-                                   name="MinimumGraphics" placeholder="GTX 1060..." />
+                                   name="SystemRequirement.MinimumGraphics" placeholder="GTX 1060..." />
                         </div>
 
                         <div class="form-group">
                             <label for="MinimumStorage">Depolama</label>
                             <input type="text" id="MinimumStorage"
-                                   name="MinimumStorage" placeholder="70 GB" />
+                                   name="SystemRequirement.MinimumStorage" placeholder="70 GB" />
                         </div>
                     </div>
                 </div>
@@ -888,31 +992,31 @@
                         <div class="form-group">
                             <label for="RecommendedOS">İşletim Sistemi</label>
                             <input type="text" id="RecommendedOS"
-                                   name="RecommendedOS" placeholder="Windows 11" />
+                                   name="SystemRequirement.RecommendedOS" placeholder="Windows 11" />
                         </div>
 
                         <div class="form-group">
                             <label for="RecommendedProcessor">İşlemci</label>
                             <input type="text" id="RecommendedProcessor"
-                                   name="RecommendedProcessor" placeholder="Intel Core i7..." />
+                                   name="SystemRequirement.RecommendedProcessor" placeholder="Intel Core i7..." />
                         </div>
 
                         <div class="form-group">
                             <label for="RecommendedMemory">Bellek</label>
                             <input type="text" id="RecommendedMemory"
-                                   name="RecommendedMemory" placeholder="16 GB RAM" />
+                                   name="SystemRequirement.RecommendedMemory" placeholder="16 GB RAM" />
                         </div>
 
                         <div class="form-group">
                             <label for="RecommendedGraphics">Ekran Kartı</label>
                             <input type="text" id="RecommendedGraphics"
-                                   name="RecommendedGraphics" placeholder="RTX 3070..." />
+                                   name="SystemRequirement.RecommendedGraphics" placeholder="RTX 3070..." />
                         </div>
 
                         <div class="form-group">
                             <label for="RecommendedStorage">Depolama</label>
                             <input type="text" id="RecommendedStorage"
-                                   name="RecommendedStorage" placeholder="70 GB SSD" />
+                                   name="SystemRequirement.RecommendedStorage" placeholder="70 GB SSD" />
                         </div>
                     </div>
                 </div>
@@ -945,6 +1049,24 @@
 
 
 <script>
+    (() => {
+        const price = document.getElementById("Price");
+        const percentage = document.getElementById("DiscountPercentage");
+        const preview = document.getElementById("discountPricePreview");
+        const update = () => {
+            if (!price || !percentage || !preview) return;
+            const base = Number(price.value);
+            const rate = Math.min(100, Math.max(0, Number(percentage.value) || 0));
+            const discounted = Math.round((base * (100 - rate) / 100 + Number.EPSILON) * 100) / 100;
+            preview.textContent = Number.isFinite(base)
+                ? `İndirimli fiyat: ₺${discounted.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                : "İndirimli fiyat: —";
+        };
+        price?.addEventListener("input", update);
+        percentage?.addEventListener("input", update);
+        update();
+    })();
+
     function setupMultiPicker(config) {
         const source = document.getElementById(config.sourceId);
         const search = document.getElementById(config.searchId);

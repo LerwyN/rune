@@ -1,0 +1,38 @@
+@model RUNE.Models.ViewModels.Admin.BannerEditorViewModel
+@{
+    ViewData["Title"] = "Banner Özel";
+}
+<style>
+    .store-admin-page{max-width:1250px;margin:auto;color:#f5f5f5}.store-admin-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:24px}.store-admin-head h1{margin:0 0 7px;font-size:27px}.store-admin-head p{margin:0;color:#999}.store-admin-note{padding:13px 16px;margin-bottom:18px;color:#cfcfd4;background:#1a1a1d;border:1px solid #303035;border-radius:9px;font-size:13px}.banner-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.banner-editor-card{min-width:0;padding:19px;background:#151517;border:1px solid #303035;border-radius:12px}.banner-editor-card h2{margin:0 0 16px;font-size:17px}.store-field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}.store-field label,.banner-active{color:#ddd;font-size:12px;font-weight:650}.store-field input,.store-field textarea,.store-field select{width:100%;padding:11px 12px;color:#fff;background:#202023;border:1px solid #39393f;border-radius:7px}.store-field select option{background:#202023;color:#fff}.store-field textarea{min-height:85px;resize:vertical}.banner-image-preview{width:100%;max-height:180px;object-fit:cover;margin:0 0 12px;border-radius:8px;background:#222}.banner-active{display:flex;align-items:center;gap:9px;margin:5px 0 12px}.banner-active input{width:17px;height:17px;accent-color:#fff}.store-submit{margin-top:18px;padding:12px 18px;color:#111;background:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}.store-validation{margin:12px 0;color:#ff8e8e}.store-toast{padding:12px 14px;margin-bottom:16px;background:#1d3425;border:1px solid #31593d;border-radius:8px;color:#b8f0c7}
+    @@media(max-width:800px){.banner-editor-grid{grid-template-columns:1fr}.store-admin-head{align-items:flex-start;flex-direction:column}}
+</style>
+<div class="store-admin-page">
+    <header class="store-admin-head"><div><h1>Banner Özel</h1><p>Ana sayfa bannerındaki altı slaytı ve her slaydın içeriğini yönet.</p></div></header>
+    @if (TempData["StorefrontMessage"] is string message) { <div class="store-toast">@message</div> }
+    <div class="store-admin-note">Her bannerı katalogda olmayan kendi oyununla da oluşturabilirsin. Oyun bağlantısı isteğe bağlıdır; görsel, başlık, açıklama, buton yazısı (ör. Ön Sipariş Ver / İncele / Satın Al) ve hedef adresi bağımsızdır. Etkin banner için hedef, site içi bir yol veya HTTPS adresi olmalıdır.</div>
+    <form asp-area="Admin" asp-controller="Storefront" asp-action="SaveBanner" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="store-validation"></div>
+        <div class="banner-editor-grid">
+            @for (var i = 0; i < Model.Slides.Count; i++)
+            {
+                var slide = Model.Slides[i];
+                <section class="banner-editor-card">
+                    <input type="hidden" name="Slides[@i].Position" value="@slide.Position" />
+                    <h2>Banner @slide.Position</h2>
+                    <div class="store-field"><label for="slide-game-@i">Katalog oyunu (isteğe bağlı)</label><select id="slide-game-@i" name="Slides[@i].GameId"><option value="">Katalog dışı / bağımsız içerik</option>@foreach (var game in Model.Games) { <option value="@game.Id" selected="@(slide.GameId == game.Id ? "selected" : null)">@game.Title @(game.IsPublished ? "" : "(Taslak)")</option> }</select></div>
+                    @if (!string.IsNullOrWhiteSpace(slide.ImagePath)) { <img class="banner-image-preview" src="@slide.ImagePath" alt="Banner @slide.Position görseli" /> }
+                    <input type="hidden" name="Slides[@i].ImagePath" value="@slide.ImagePath" />
+                    <div class="store-field"><label for="slide-title-@i">Oyun / başlık</label><input id="slide-title-@i" name="Slides[@i].Title" value="@slide.Title" maxlength="120" /></div>
+                    <div class="store-field"><label for="slide-description-@i">Açıklama</label><textarea id="slide-description-@i" name="Slides[@i].Description" maxlength="1000">@slide.Description</textarea></div>
+                    <div class="store-field"><label for="slide-image-@i">Banner görseli</label><input id="slide-image-@i" type="file" name="Slides[@i].ImageFile" accept="image/jpeg,image/png,image/webp" /><small>Yeni görsel yüklemezsen mevcut görsel korunur.</small></div>
+                    <div class="store-field"><label for="slide-button-@i">Düğme yazısı</label><input id="slide-button-@i" name="Slides[@i].ButtonText" value="@slide.ButtonText" maxlength="40" /></div>
+                    <div class="store-field"><label for="slide-target-@i">Düğme hedefi</label><input id="slide-target-@i" name="Slides[@i].TargetUrl" value="@slide.TargetUrl" placeholder="/Games/Details/1" maxlength="500" /></div>
+                    <label class="banner-active"><input type="checkbox" name="Slides[@i].IsActive" value="true" checked="@(slide.IsActive ? "checked" : null)" /> Ana sayfada göster</label>
+                    <input type="hidden" name="Slides[@i].IsActive" value="false" />
+                </section>
+            }
+        </div>
+        <button class="store-submit" type="submit">Bannerları Kaydet</button>
+    </form>
+</div>

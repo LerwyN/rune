@@ -18,17 +18,17 @@ namespace RUNE.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Add(int gameId)
+        public async Task<IActionResult> Add(int gameId, int? purchaseOptionId)
         {
-            await _cart.AddAsync(UserId, gameId);
+            await _cart.AddAsync(UserId, gameId, purchaseOptionId);
             return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Remove(int gameId)
+        public async Task<IActionResult> Remove(int gameId, int? purchaseOptionId)
         {
-            await _cart.RemoveAsync(UserId, gameId);
+            await _cart.RemoveAsync(UserId, gameId, purchaseOptionId);
             return RedirectToAction(nameof(Index));
         }
     }

@@ -1,308 +1,154 @@
-@model IEnumerable<RUNE.Models.Game>
+@model RUNE.Models.ViewModels.HomePageViewModel
 @{
     var trCulture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
-    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-    ViewData["Title"] = "Rune'ye Hoş Geldiniz";
-    var allGames = Model.ToList();
-    var featuredGames = allGames
-        .OrderBy(game => game.Slug == "grand-theft-auto-v" ? 0 : 1)
-        .ThenBy(game => game.DisplayOrder)
-        .Take(6)
-        .ToList();
-    var catalogGames = allGames.Take(30).ToList();
-    var initialFeaturedGame = featuredGames.FirstOrDefault();
-    var initialBannerImage = initialFeaturedGame is null
-        ? string.Empty
-        : string.IsNullOrWhiteSpace(initialFeaturedGame.BannerImagePath)
-            ? initialFeaturedGame.CoverImagePath
-            : initialFeaturedGame.BannerImagePath;
+    ViewData["Title"] = "Rune Oyun Mağazası";
+    var allGames = Model.Games.ToList();
+    var today = DateTime.Today;
+    var popularGames = allGames.Where(game => game.ShowInPopular).OrderBy(game => game.DisplayOrder).Take(6).ToList();
+    var featuredGames = allGames.Where(game => game.ShowInFeatured).OrderBy(game => game.Slug == "grand-theft-auto-v" ? 0 : 1).ThenBy(game => game.DisplayOrder).Take(6).ToList();
+    var bestSellers = allGames.Where(game => game.IsBestSeller).OrderBy(game => game.DisplayOrder).Take(30).ToList();
+    var upcomingGames = allGames.Where(game => game.ShowInUpcoming && game.ReleaseDate.HasValue && game.ReleaseDate.Value.Date > today).OrderBy(game => game.ReleaseDate).Take(30).ToList();
+    var nowUtc = DateTimeOffset.UtcNow;
+    var freeGames = Model.FreeGameOffers.Where(offer => offer.IsActive && (!offer.FreeUntilUtc.HasValue || offer.FreeUntilUtc.Value > nowUtc)).OrderBy(offer => offer.Position).ToList();
+    var deals = allGames.Where(game => game.ShowInDeals && game.OriginalPrice.HasValue && game.OriginalPrice.Value > game.Price && game.Price > 0)
+        .OrderByDescending(game => (game.OriginalPrice!.Value - game.Price) / game.OriginalPrice.Value).Take(30).ToList();
+    var freeToPlayGames = allGames.Where(game => game.ShowInFreeToPlay && game.Price == 0 && !game.IsFreeGame)
+        .OrderBy(game => game.DisplayOrder).Take(30).ToList();
+    var newReleases = allGames.Where(game => game.ShowInNewReleases && game.ReleaseDate.HasValue && game.ReleaseDate.Value.Date <= today && game.ReleaseDate.Value.Date >= today.AddDays(-90))
+        .OrderByDescending(game => game.ReleaseDate).Take(30).ToList();
+    var bannerSlides = Model.BannerSlides.Where(slide => slide.IsActive).OrderBy(slide => slide.Position).ToList();
+    if (bannerSlides.Count == 0)
+    {
+        bannerSlides = featuredGames.Select((game, index) => new RUNE.Models.Entities.StoreBannerSlide
+        {
+            Id = game.Id,
+            Position = index + 1,
+            Title = game.Title,
+            Description = game.Description,
+            GameId = game.Id,
+            ButtonText = "İncele",
+            TargetUrl = Url.Action("Details", "Games", new { id = game.Id }) ?? "/",
+            ImagePath = string.IsNullOrWhiteSpace(game.BannerImagePath) ? game.CoverImagePath : game.BannerImagePath,
+            IsActive = true
+        }).ToList();
+    }
+    var initialBannerSlide = bannerSlides.FirstOrDefault();
+    var initialBannerImage = initialBannerSlide?.ImagePath ?? string.Empty;
 }
 
-
-@* mağaza araması ve alt menü *@
 <div class="search-filter-row">
     <div class="search-container">
         <div class="search">
             <button id="storeSearchButton" type="button" aria-label="Mağazada ara">
-                <img src="https://img.icons8.com/?size=100&id=TQPOC8XaUqZ0&format=png&color=ffffff" alt="">
+                <img src="https://img.icons8.com/?size=100&id=TQPOC8XaUqZ0&format=png&color=ffffff" alt="" />
             </button>
-            <input id="storeSearch" placeholder="Oyun,DLC ara" aria-label="Mağazada oyun ara">
+            <input id="storeSearch" placeholder="Oyun, DLC ara" aria-label="Mağazada oyun ara" />
         </div>
     </div>
     <nav class="store-subnav" aria-label="Mağaza menüsü">
         <a href="#featuredBanner" class="active">Ana Sayfa</a>
-        <a href="#all-games-heading">Kategoriler</a>
-        <a href="#">Arkadaşlarım</a>
-        <a href="#">Sorun Bildir</a>
+        <a href="#bestSellersScrollerHeading">Çok Satanlar</a>
+        <a href="#upcomingGamesScroller">Yakında</a>
+        <a href="#free-games-heading">Ücretsiz</a>
+        <a asp-controller="Home" asp-action="Browse">Göz At</a>
     </nav>
 </div>
 
-
-@* oyun banner yer aldı alan ve sağ taraf *@
 <div class="store-layout">
     <main class="store-main">
-        @if (initialFeaturedGame is not null)
+        @if (initialBannerSlide is not null)
         {
             <div class="featured-showcase">
                 <div class="featured-game">
                     <div class="banner" id="featuredBanner"
-                         data-details-url="@Url.Action("Details", "Games", new { id = initialFeaturedGame.Id })""
-                         style=" --banner-image: linear-gradient(to right, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.35)
-                        50%, rgba(0, 0, 0, 0) 100%), url('@initialBannerImage');">
+                         data-details-url="@initialBannerSlide.TargetUrl"
+                         style="--banner-image: linear-gradient(to right, rgba(0,0,0,.78) 0%, rgba(0,0,0,.38) 52%, rgba(0,0,0,0) 100%), url('@initialBannerImage');">
                         <div class="banner-content">
-                            <h1 id="bannerTitle">@initialFeaturedGame.Title</h1>
-                            <p id="bannerDescription">@initialFeaturedGame.Description</p>
+                            <h1 id="bannerTitle">@initialBannerSlide.Title</h1>
+                            <p id="bannerDescription">@initialBannerSlide.Description</p>
                             <div class="banner-buttons">
-                                <a id="detailsButton"
-                                   href="@Url.Action("Details", "Games", new { id = initialFeaturedGame.Id })">İncele</a>
-                                @if (User.Identity?.IsAuthenticated == true)
+                                <a id="detailsButton" href="@initialBannerSlide.TargetUrl">@initialBannerSlide.ButtonText</a>
+                                @if (bannerSlides.Any(slide => slide.GameId.HasValue) && User.Identity?.IsAuthenticated == true)
                                 {
-                                    <form asp-controller="Wishlist" asp-action="Add" method="post" class="wishlist-action-form">
-                                        <input type="hidden" name="gameId" value="@initialFeaturedGame.Id" />
-                                        <input type="hidden" name="returnUrl"
-                                               value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
-                                        <button type="submit" id="bannerWishlistButton" class="banner-wishlist-button"
-                                                aria-label="İstek listesine ekle: @initialFeaturedGame.Title">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                                 fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"
-                                                 stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4" />
-                                            </svg>
+                                    <form asp-controller="Wishlist" asp-action="Add" method="post" class="wishlist-action-form" id="bannerWishlistAction" style="@(initialBannerSlide.GameId.HasValue ? null : "display:none")">
+                                        <input type="hidden" name="gameId" value="@(initialBannerSlide.GameId?.ToString() ?? string.Empty)" />
+                                        <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+                                        <button type="submit" id="bannerWishlistButton" class="banner-wishlist-button" aria-label="İstek listesine ekle: @initialBannerSlide.Title">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 21l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4z"/></svg>
                                         </button>
                                     </form>
                                 }
-                                else
+                                else if (bannerSlides.Any(slide => slide.GameId.HasValue))
                                 {
-                                    <a id="bannerWishlistButton" class="banner-wishlist-button" asp-controller="Account"
-                                       asp-action="Login"
-                                       asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
-                                       aria-label="İstek listesine eklemek için giriş yap">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                             fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"
-                                             stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4" />
-                                        </svg>
+                                    <a id="bannerWishlistButton" class="banner-wishlist-button" style="@(initialBannerSlide.GameId.HasValue ? null : "display:none")" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" aria-label="İstek listesine eklemek için giriş yap">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 21l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4z"/></svg>
                                     </a>
                                 }
-                                <button type="button" class="banner-wishlist-button">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                         fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round"
-                                         stroke-linejoin="round"
-                                         class="icon icon-tabler icons-tabler-outline icon-tabler-gift">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path
-                                        d="M3 9a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -2" />
-                                        <path d="M12 8l0 13" />
-                                        <path d="M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7" />
-                                        <path
-                                        d="M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5" />
-                                    </svg>
+                                <button type="button" class="banner-wishlist-button" aria-label="Hediye et">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 1 1 0-5c2.4 0 4.5 5 4.5 5s2.1-5 4.5-5a2.5 2.5 0 1 1 0 5z"/></svg>
                                 </button>
                             </div>
-                            <div class="banner-progress">
-                                <div class="banner-progress-fill"></div>
-                            </div>
+                            <div class="banner-progress"><div class="banner-progress-fill"></div></div>
                         </div>
                     </div>
                 </div>
-
                 <aside class="featured-game-list" aria-label="Öne çıkan oyunlar">
-                    @for (var index = 0; index < featuredGames.Count; index++)
+                    @for (var index = 0; index < bannerSlides.Count; index++)
                     {
-                        var game = featuredGames[index];
+                        var slide = bannerSlides[index];
                         var isActive = index == 0;
-                        var thumbnailPath = string.IsNullOrWhiteSpace(game.CoverImagePath)
-                            ? game.BannerImagePath
-                            : game.CoverImagePath;
-
                         <button type="button" class="featured-game-option @(isActive ? "active" : string.Empty)"
-                                data-featured-id="@game.Id" data-featured-title="@game.Title"
-                                data-featured-description="@game.Description"
-                                data-featured-image="@(string.IsNullOrWhiteSpace(game.BannerImagePath) ? thumbnailPath : game.BannerImagePath)"
-                                aria-pressed="@(isActive ? "true" : "false")">
-                            <img src="@thumbnailPath" alt="" loading="lazy" />
-                            <span class="featured-game-option-title">@game.Title</span>
+                                data-featured-id="@slide.Id" data-featured-game-id="@slide.GameId" data-featured-url="@slide.TargetUrl" data-featured-button="@slide.ButtonText"
+                                data-featured-title="@slide.Title" data-featured-description="@slide.Description"
+                                data-featured-image="@slide.ImagePath" aria-pressed="@(isActive ? "true" : "false")">
+                            @if (!string.IsNullOrWhiteSpace(slide.ImagePath)) { <img src="@slide.ImagePath" alt="" loading="lazy" /> }
+                            <span class="featured-game-option-title">@slide.Title</span>
                         </button>
                     }
                 </aside>
             </div>
         }
-        <section class="catalog-section" aria-labelledby="all-games-heading">
-            <div class="catalog-heading-row">
-                <h2 id="all-games-heading">Popüler Oyunlar</h2>
-                @if (catalogGames.Count > 1)
-                {
-                    <div class="catalog-carousel-controls" aria-label="Popüler oyunlarda gezin">
-                        <button type="button" class="catalog-scroll-button" data-catalog-scroll="-1"
-                                aria-label="Önceki oyunlar" aria-controls="popularGamesScroller" disabled>
-                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <path d="m15 18-6-6 6-6" />
-                            </svg>
-                        </button>
-                        <button type="button" class="catalog-scroll-button" data-catalog-scroll="1"
-                                aria-label="Sonraki oyunlar" aria-controls="popularGamesScroller">
-                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <path d="m9 18 6-6-6-6" />
-                            </svg>
-                        </button>
-                    </div>
-                }
-            </div>
-            @if (catalogGames.Any())
-            {
-                <div class="catalog-games" id="popularGamesScroller" tabindex="0" aria-label="Popüler oyunlar">
-                    @foreach (var game in catalogGames)
-                    {
-                        var hoverGenres = game.Genre.Select(genre => genre.Name).Distinct().Take(6);
-                        var hoverTags = game.Tag.Select(tag => tag.Name).Distinct().Take(8);
-                        <article class="catalog-game-card" data-game-title="@game.Title"
-                                 data-game-release-date="@(game.ReleaseDate?.ToString("d MMM yyyy", trCulture) ?? "Tarih açıklanmadı")"
-                                 data-game-description="@game.Description" data-game-genres="@string.Join("|", hoverGenres)"
-                                 data-game-tags="@string.Join("|", hoverTags)">
-                            <a class="catalog-game-details-link" asp-controller="Games" asp-action="Details"
-                               asp-route-id="@game.Id">
-                                <img class="catalog-game-banner" src="@game.BannerImagePath" alt="@game.Title oyun görseli"
-                                     loading="lazy" />
-                            </a>
-                            @if (User.Identity?.IsAuthenticated == true)
-                            {
-                                <form asp-controller="Wishlist" asp-action="Add" method="post" class="wishlist-action-form">
-                                    <input type="hidden" name="gameId" value="@game.Id" />
-                                    <input type="hidden" name="returnUrl"
-                                           value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
-                                    <button type="submit" class="catalog-game-wishlist-button"
-                                            aria-label="İstek listesine ekle: @game.Title" title="İstek listesine ekle">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                             fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"
-                                             stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4" />
-                                        </svg>
-                                    </button>
-                                </form>
-                            }
-                            else
-                            {
-                                <a class="catalog-game-wishlist-button" asp-controller="Account" asp-action="Login"
-                                   asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
-                                   aria-label="İstek listesine eklemek için giriş yap"
-                                   title="İstek listesine eklemek için giriş yap">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                         stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"
-                                         aria-hidden="true">
-                                        <path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4" />
-                                    </svg>
-                                </a>
-                            }
-                            <div class="catalog-game-info fw-bold">
-                                <h3>@game.Title</h3>
-                                @if (game.Price > 0)
-                                {
-                                    @(game.Price == 0 ? "Ücretsiz" : game.Price.ToString("C0", trCulture))
-                                }
-                                else
-                                {
-                                    <span class="catalog-game-price catalog-game-price-pending">Fiyat yakında</span>
-                                }
-                            </div>
-                        </article>
-                    }
-                </div>
-            }
-            else
-            {
-                <p class="catalog-empty">Mağazada henüz yayımlanmış oyun yok.</p>
-            }
-            <div class="catalog-heading-row mt-3">
-                <h2 id="featured-games-heading">Öne Çıkan Oyunlar</h2>
-                @if (featuredGames.Count > 1)
-                {
-                    <div class="catalog-carousel-controls" aria-label="Öne çıkan oyunlarda gezin">
-                        <button type="button" class="catalog-scroll-button" data-catalog-scroll="-1"
-                                aria-label="Önceki oyunlar" aria-controls="featuredGamesScroller" disabled>
-                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <path d="m15 18-6-6 6-6" />
-                            </svg>
-                        </button>
-                        <button type="button" class="catalog-scroll-button" data-catalog-scroll="1"
-                                aria-label="Sonraki oyunlar" aria-controls="featuredGamesScroller">
-                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <path d="m9 18 6-6-6-6" />
-                            </svg>
-                        </button>
-                    </div>
-                }
-            </div>
-            @if (featuredGames.Any())
-            {
-                <div class="catalog-games" id="featuredGamesScroller" tabindex="0" aria-label="Öne Çıkanlar">
-                    @foreach (var game in featuredGames)
-                    {
-                        var hoverGenres = game.Genre.Select(genre => genre.Name).Distinct().Take(6);
-                        var hoverTags = game.Tag.Select(tag => tag.Name).Distinct().Take(8);
-                        <article class="catalog-game-card" data-game-title="@game.Title"
-                                 data-game-release-date="@(game.ReleaseDate?.ToString("d MMM yyyy", trCulture) ?? "Tarih açıklanmadı")"
-                                 data-game-description="@game.Description" data-game-genres="@string.Join("|", hoverGenres)"
-                                 data-game-tags="@string.Join("|", hoverTags)">
-                            <a class="catalog-game-details-link" asp-controller="Games" asp-action="Details"
-                               asp-route-id="@game.Id">
-                                <img class="catalog-game-banner" src="@game.BannerImagePath" alt="@game.Title oyun görseli"
-                                     loading="lazy" />
-                            </a>
-                            @if (User.Identity?.IsAuthenticated == true)
-                            {
-                                <form asp-controller="Wishlist" asp-action="Add" method="post" class="wishlist-action-form">
-                                    <input type="hidden" name="gameId" value="@game.Id" />
-                                    <input type="hidden" name="returnUrl"
-                                           value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
-                                    <button type="submit" class="catalog-game-wishlist-button"
-                                            aria-label="İstek listesine ekle: @game.Title" title="İstek listesine ekle">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                             fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"
-                                             stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4" />
-                                        </svg>
-                                    </button>
-                                </form>
-                            }
-                            else
-                            {
-                                <a class="catalog-game-wishlist-button" asp-controller="Account" asp-action="Login"
-                                   asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
-                                   aria-label="İstek listesine eklemek için giriş yap"
-                                   title="İstek listesine eklemek için giriş yap">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                         stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"
-                                         aria-hidden="true">
-                                        <path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4" />
-                                    </svg>
-                                </a>
-                            }
-                            <div class="catalog-game-info fw-bold"">
-                                <h3>@game.Title</h3>
-                                @if (game.Price > 0)
-                                {
-                                    @(game.Price == 0 ? "Ücretsiz" : game.Price.ToString("C0", trCulture))
-                                }
-                                else
-                                {
-                                    <span class=" catalog-game-price catalog-game-price-pending">Fiyat
-                                        yakında</span>
-                                    }
-                                </div>
-                            </article>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <p class="catalog-empty">Mağazada henüz yayımlanmış oyun yok.</p>
-                }
-                <p id="storeSearchEmpty" class="catalog-empty" aria-live="polite" hidden>Aramana uygun oyun bulunamadı.</p>
-            </section>
-        </main>
-    </div>
+        else
+        {
+            <p class="catalog-empty">Mağazada henüz yayımlanmış oyun yok.</p>
+        }
 
-
-
-
-
+        @await Html.PartialAsync("_GameCarousel", new RUNE.Models.ViewModels.GameCarouselViewModel
+        {
+            Title = "Popüler Oyunlar", ScrollerId = "popularGamesScroller", Games = popularGames,
+            EmptyMessage = "Popüler oyun bulunmuyor."
+        })
+        @await Html.PartialAsync("_GameCarousel", new RUNE.Models.ViewModels.GameCarouselViewModel
+        {
+            Title = "Öne Çıkan Oyunlar", ScrollerId = "featuredGamesScroller", Games = featuredGames,
+            EmptyMessage = "Öne çıkan oyun bulunmuyor."
+        })
+        @await Html.PartialAsync("_GameCarousel", new RUNE.Models.ViewModels.GameCarouselViewModel
+        {
+            Title = "Çok Satanlar", ScrollerId = "bestSellersScroller", Games = bestSellers,
+            EmptyMessage = "Çok satanlar bölümü henüz hazırlanıyor."
+        })
+        @await Html.PartialAsync("_GameCarousel", new RUNE.Models.ViewModels.GameCarouselViewModel
+        {
+            Title = "Yakında Gelecekler", ScrollerId = "upcomingGamesScroller", Games = upcomingGames,
+            EmptyMessage = "Yakında çıkacak oyun bulunmuyor."
+        })
+        @await Html.PartialAsync("_FreeGamesSection", (IReadOnlyList<RUNE.Models.Entities.FreeGameOffer>)freeGames)
+        @await Html.PartialAsync("_GameCarousel", new RUNE.Models.ViewModels.GameCarouselViewModel
+        {
+            Title = "İndirimler ve Fırsatlar", ScrollerId = "dealsGamesScroller", Games = deals,
+            EmptyMessage = "Şu anda indirimli oyun bulunmuyor."
+        })
+        @await Html.PartialAsync("_GameCarousel", new RUNE.Models.ViewModels.GameCarouselViewModel
+        {
+            Title = "Oynaması Ücretsiz Oyunlar", ScrollerId = "freeToPlayGamesScroller", Games = freeToPlayGames,
+            EmptyMessage = "Oynaması ücretsiz oyun bulunmuyor."
+        })
+        @await Html.PartialAsync("_GameCarousel", new RUNE.Models.ViewModels.GameCarouselViewModel
+        {
+            Title = "Yeni Çıkan Oyunlar", ScrollerId = "newReleasesGamesScroller", Games = newReleases,
+            EmptyMessage = "Son 90 günde çıkan oyun bulunmuyor."
+        })
+        <p id="storeSearchEmpty" class="catalog-empty" aria-live="polite" hidden>Aramana uygun oyun bulunamadı.</p>
+    </main>
+</div>

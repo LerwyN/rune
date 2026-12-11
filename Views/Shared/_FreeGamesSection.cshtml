@@ -1,0 +1,53 @@
+@model IReadOnlyList<RUNE.Models.Entities.FreeGameOffer>
+@{
+    var topOffer = Model.OrderBy(offer => offer.Position).FirstOrDefault();
+    var countdownOffer = Model.OrderBy(offer => offer.Position).FirstOrDefault(offer => offer.FreeUntilUtc.HasValue);
+}
+<section class="free-games-section" aria-labelledby="free-games-heading">
+    <header class="free-games-heading-row">
+        <div class="free-games-title-group">
+            <svg class="free-games-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 1 1 0-5c2.4 0 4.5 5 4.5 5s2.1-5 4.5-5a2.5 2.5 0 1 1 0 5z"/></svg>
+            <h2 id="free-games-heading">Ücretsiz Oyunlar</h2>
+        </div>
+        <div class="free-games-heading-actions">
+            @if (countdownOffer?.FreeUntilUtc is DateTimeOffset freeUntil)
+            {
+                var countdownIso = freeUntil.ToString("O");
+                <time class="free-game-countdown" datetime="@countdownIso" data-free-game-countdown="@countdownIso" data-free-game-position="@countdownOffer.Position"></time>
+            }
+            @if (Model.Count > 2)
+            {
+                <button class="free-games-more-button" type="button" data-free-games-toggle aria-expanded="false">Daha Fazlası</button>
+            }
+            else if (topOffer is not null)
+            {
+                <a class="free-games-more-button" href="@topOffer.TargetUrl">Daha Fazlası</a>
+            }
+        </div>
+    </header>
+    @if (Model.Count > 0)
+    {
+        <div class="free-games-grid">
+            @for (var index = 0; index < Model.Count; index++)
+            {
+                var offer = Model[index];
+                <article class="free-game-card" data-free-game-position="@offer.Position" data-free-game-card="@(index >= 2 ? "extra" : "featured")" hidden="@(index >= 2 ? "hidden" : null)">
+                    <div class="free-game-art">
+                        @if (!string.IsNullOrWhiteSpace(offer.ImagePath)) { <img src="@offer.ImagePath" alt="@offer.Title oyun görseli" loading="lazy" /> }
+                        else { <span>@offer.Title</span> }
+                        <span class="free-game-ribbon">ŞİMDİ ÜCRETSİZ</span>
+                    </div>
+                    @if (offer.FreeUntilUtc.HasValue)
+                    {
+                        var untilIstanbul = offer.FreeUntilUtc.Value.ToOffset(TimeSpan.FromHours(3));
+                        <div class="free-game-info"><p class="free-game-until">@untilIstanbul.ToString("d MMMM HH:mm", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) tarihine kadar ücretsiz</p></div>
+                    }
+                </article>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="free-games-empty"><div><strong>Sıradaki ücretsiz oyunu bekle</strong><p>Ücretsiz oyunlar burada duyurulacak.</p></div></div>
+    }
+</section>

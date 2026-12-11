@@ -27,6 +27,7 @@ builder.Services.AddScoped<IGameRepository, GameRepository>();
 builder.Services.AddScoped<ICatalogRepository, CatalogRepository>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<IWishlistRepository, WishlistRepository>();
+builder.Services.AddScoped<IStorefrontRepository, StorefrontRepository>();
 
 // Service
 builder.Services.AddScoped<IAccountService, AccountService>();
@@ -34,9 +35,11 @@ builder.Services.AddScoped<IHomeCatalogService, HomeCatalogService>();
 builder.Services.AddScoped<IGameQueryService, GameQueryService>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddScoped<IAdminGameService, AdminGameService>();
+builder.Services.AddScoped<IAdminHomeContentService, AdminHomeContentService>();
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IWishlistService, WishlistService>();
 builder.Services.AddScoped<IImageStorageService, ImageStorageService>();
+builder.Services.AddScoped<IVideoStorageService, VideoStorageService>();
 
 var endpoint = builder.Configuration["AWS_ENDPOINT_URL_S3"];
 var accessKey = builder.Configuration["AWS_ACCESS_KEY_ID"];
@@ -66,6 +69,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

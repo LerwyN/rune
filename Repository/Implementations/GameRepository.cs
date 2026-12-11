@@ -8,11 +8,14 @@ namespace RUNE.Repository;
 public sealed class GameRepository(ApplicationDbContext db) : IGameRepository
 {
     public async Task<IReadOnlyList<Game>> GetPublishedAsync(CancellationToken cancellationToken = default) =>
-        await db.Games.AsNoTracking().Where(game => game.IsPublished)
+        await db.Games.AsNoTracking().Include(game => game.Genre).Include(game => game.Tag)
+            .Where(game => game.IsPublished)
             .OrderBy(game => game.DisplayOrder).ToListAsync(cancellationToken);
 
     public Task<Game?> GetPublishedByIdAsync(int id, CancellationToken cancellationToken = default) =>
         db.Games.AsNoTracking().Include(game => game.Genre).Include(game => game.Tag)
+            .Include(game => game.Images).Include(game => game.Videos).Include(game => game.PurchaseOptions)
+            .Include(game => game.SystemRequirement)
             .FirstOrDefaultAsync(game => game.Id == id && game.IsPublished, cancellationToken);
 
     public async Task<IReadOnlyList<Game>> GetAllForDashboardAsync(CancellationToken cancellationToken = default) =>
@@ -25,11 +28,14 @@ public sealed class GameRepository(ApplicationDbContext db) : IGameRepository
     public Task<Game?> GetForEditAsync(int id, CancellationToken cancellationToken = default) =>
         db.Games.Include(game => game.SystemRequirement).Include(game => game.Genre)
             .Include(game => game.Tag).Include(game => game.Images).Include(game => game.Videos)
+            .Include(game => game.PurchaseOptions)
             .FirstOrDefaultAsync(game => game.Id == id, cancellationToken);
 
     public Task<Game?> GetForUpdateAsync(int id, CancellationToken cancellationToken = default) =>
         db.Games.Include(game => game.SystemRequirement).Include(game => game.Genre)
-            .Include(game => game.Tag).FirstOrDefaultAsync(game => game.Id == id, cancellationToken);
+            .Include(game => game.Tag).Include(game => game.Images).Include(game => game.Videos)
+            .Include(game => game.PurchaseOptions)
+            .FirstOrDefaultAsync(game => game.Id == id, cancellationToken);
 
     public Task<bool> ExistsAsync(int id, CancellationToken cancellationToken = default) =>
         db.Games.AnyAsync(game => game.Id == id, cancellationToken);

@@ -46,6 +46,94 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
         {
         await context.Database.EnsureCreatedAsync();
 
+        var gameColumns = await context.Database.SqlQueryRaw<string>(
+            "SELECT name AS \"Value\" FROM pragma_table_info('Games')"
+        ).ToListAsync();
+        var existingGameColumns = new HashSet<string>(gameColumns, StringComparer.OrdinalIgnoreCase);
+        foreach (var column in new[]
+        {
+            "ShowInPopular", "ShowInFeatured", "ShowInUpcoming", "ShowInDeals",
+            "ShowInFreeToPlay", "ShowInNewReleases"
+        })
+        {
+            if (!existingGameColumns.Contains(column))
+            {
+                await context.Database.ExecuteSqlRawAsync(
+                    $"ALTER TABLE \"Games\" ADD COLUMN \"{column}\" INTEGER NOT NULL DEFAULT 1");
+            }
+        }
+        if (!existingGameColumns.Contains("IsBestSeller"))
+            await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"IsBestSeller\" INTEGER NOT NULL DEFAULT 0");
+        if (!existingGameColumns.Contains("IsFreeGame"))
+            await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"IsFreeGame\" INTEGER NOT NULL DEFAULT 0");
+        if (!existingGameColumns.Contains("OriginalPrice"))
+            await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"OriginalPrice\" NUMERIC NULL");
+        if (!existingGameColumns.Contains("FreeGameImagePath"))
+            await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"FreeGameImagePath\" TEXT NULL");
+        if (!existingGameColumns.Contains("FreeUntilUtc"))
+            await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"FreeUntilUtc\" TEXT NULL");
+        var cartColumns = await context.Database.SqlQueryRaw<string>(
+            "SELECT name AS \"Value\" FROM pragma_table_info('CartItems')"
+        ).ToListAsync();
+        if (!cartColumns.Contains("PurchaseOptionId", StringComparer.OrdinalIgnoreCase))
+            await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"CartItems\" ADD COLUMN \"PurchaseOptionId\" INTEGER NULL");
+        await context.Database.ExecuteSqlRawAsync("DROP INDEX IF EXISTS \"IX_CartItems_UserId_GameId\"");
+        await context.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS \"IX_CartItems_PurchaseOptionId\" ON \"CartItems\" (\"PurchaseOptionId\")");
+        await context.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS \"IX_CartItems_UserId_GameId_PurchaseOptionId\" ON \"CartItems\" (\"UserId\", \"GameId\", \"PurchaseOptionId\")");
+        await context.Database.ExecuteSqlRawAsync("""
+        CREATE TABLE IF NOT EXISTS "StoreBannerSlides" (
+            "Id" INTEGER NOT NULL CONSTRAINT "PK_StoreBannerSlides" PRIMARY KEY AUTOINCREMENT,
+            "Position" INTEGER NOT NULL,
+            "GameId" INTEGER NULL CONSTRAINT "FK_StoreBannerSlides_Games_GameId" REFERENCES "Games" ("Id") ON DELETE SET NULL,
+            "Title" TEXT NOT NULL,
+            "Description" TEXT NOT NULL,
+            "ButtonText" TEXT NOT NULL,
+            "TargetUrl" TEXT NOT NULL,
+            "ImagePath" TEXT NULL,
+            "IsActive" INTEGER NOT NULL
+        )
+        """);
+        await context.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS \"IX_StoreBannerSlides_Position\" ON \"StoreBannerSlides\" (\"Position\")");
+        await context.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS \"IX_StoreBannerSlides_GameId\" ON \"StoreBannerSlides\" (\"GameId\")");
+        await context.Database.ExecuteSqlRawAsync("""
+        CREATE TABLE IF NOT EXISTS "FreeGameOffers" (
+            "Id" INTEGER NOT NULL CONSTRAINT "PK_FreeGameOffers" PRIMARY KEY AUTOINCREMENT,
+            "Position" INTEGER NOT NULL,
+            "GameId" INTEGER NULL CONSTRAINT "FK_FreeGameOffers_Games_GameId" REFERENCES "Games" ("Id") ON DELETE SET NULL,
+            "Title" TEXT NOT NULL,
+            "Description" TEXT NOT NULL,
+            "ImagePath" TEXT NULL,
+            "ButtonText" TEXT NOT NULL,
+            "TargetUrl" TEXT NOT NULL,
+            "FreeUntilUtc" TEXT NULL,
+            "IsActive" INTEGER NOT NULL
+        )
+        """);
+        await context.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS \"IX_FreeGameOffers_Position\" ON \"FreeGameOffers\" (\"Position\")");
+        await context.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS \"IX_FreeGameOffers_GameId\" ON \"FreeGameOffers\" (\"GameId\")");
+        await context.Database.ExecuteSqlRawAsync("""
+        CREATE TABLE IF NOT EXISTS "GamePurchaseOptions" (
+            "Id" INTEGER NOT NULL CONSTRAINT "PK_GamePurchaseOptions" PRIMARY KEY AUTOINCREMENT,
+            "GameId" INTEGER NOT NULL CONSTRAINT "FK_GamePurchaseOptions_Games_GameId" REFERENCES "Games" ("Id") ON DELETE CASCADE,
+            "Name" TEXT NOT NULL,
+            "Description" TEXT NULL,
+            "Price" NUMERIC NOT NULL,
+            "DisplayOrder" INTEGER NOT NULL,
+            "IsEnabled" INTEGER NOT NULL
+        )
+        """);
+        await context.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS \"IX_GamePurchaseOptions_GameId\" ON \"GamePurchaseOptions\" (\"GameId\")");
+        await context.Database.ExecuteSqlRawAsync("""
+        INSERT INTO "FreeGameOffers" ("Position", "GameId", "Title", "Description", "ImagePath", "ButtonText", "TargetUrl", "FreeUntilUtc", "IsActive")
+        SELECT ROW_NUMBER() OVER (ORDER BY g."DisplayOrder", g."Id"), g."Id", g."Title", g."Description",
+               COALESCE(g."FreeGameImagePath", g."BannerImagePath", g."CoverImagePath"), 'Oyunu İncele',
+               '/Games/Details/' || g."Id", g."FreeUntilUtc", 1
+        FROM "Games" AS g
+        WHERE g."IsFreeGame" = 1 AND NOT EXISTS (SELECT 1 FROM "FreeGameOffers")
+        ORDER BY g."DisplayOrder", g."Id"
+        LIMIT 6
+        """);
+
         var existingTableNames = await context.Database.SqlQueryRaw<string>(
         "SELECT name AS \"Value\" FROM sqlite_master WHERE type = 'table'"
         ).ToListAsync();
@@ -195,7 +283,7 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
         // Yerel SQLite geliştirme veritabanı GitHub'a gönderilmediğinden,
         // kaynak koddaki yayınlanmış katalog üretim veritabanına da eklenir.
         await GameCatalogSeeder.SeedAsync(context);
-        await ReleaseNoteSeeder.SeedAsync(context, "Beta 0.1.0");
+        await ReleaseNoteSeeder.SeedAsync(context, "Beta 0.1.1");
 
         // Belirlenen yönetici hesabına Admin rolü ata.
         var adminEmail = _configuration["RUNE_ADMIN_EMAIL"];

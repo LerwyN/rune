@@ -1,0 +1,73 @@
+@model RUNE.Models.Game
+@{
+    var trCulture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var imagePath = string.IsNullOrWhiteSpace(Model.BannerImagePath) ? Model.CoverImagePath : Model.BannerImagePath;
+    var isFree = Model.Price == 0 || (Model.IsFreeGame && (!Model.FreeUntilUtc.HasValue || Model.FreeUntilUtc.Value > DateTimeOffset.UtcNow));
+    var hasDiscount = Model.OriginalPrice is > 0 && Model.OriginalPrice.Value > Model.Price && Model.Price >= 0;
+    var discountPercentage = hasDiscount
+        ? (int)Math.Round((Model.OriginalPrice!.Value - Model.Price) / Model.OriginalPrice.Value * 100m, MidpointRounding.AwayFromZero)
+        : 0;
+    var hoverGenres = Model.Genre.Select(genre => genre.Name).Distinct().Take(6);
+    var hoverTags = Model.Tag.Select(tag => tag.Name).Distinct().Take(8);
+}
+<article class="catalog-game-card" data-game-title="@Model.Title"
+         data-game-release-date="@(Model.ReleaseDate?.ToString("d MMM yyyy", trCulture) ?? "Tarih açıklanmadı")"
+         data-game-description="@Model.Description" data-game-genres="@string.Join("|", hoverGenres)"
+         data-game-tags="@string.Join("|", hoverTags)">
+    <a class="catalog-game-details-link" asp-controller="Games" asp-action="Details" asp-route-id="@Model.Id">
+        @if (!string.IsNullOrWhiteSpace(imagePath))
+        {
+            <img class="catalog-game-banner" src="@imagePath" alt="@Model.Title oyun görseli" loading="lazy" />
+        }
+        else
+        {
+            <div class="catalog-game-banner catalog-game-banner-placeholder" aria-label="Oyun görseli bulunmuyor">@Model.Title</div>
+        }
+        @if (hasDiscount)
+        {
+            <span class="catalog-game-discount-badge" aria-label="Yüzde @discountPercentage indirim">-%@discountPercentage</span>
+        }
+    </a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form asp-controller="Wishlist" asp-action="Add" method="post" class="wishlist-action-form">
+            <input type="hidden" name="gameId" value="@Model.Id" />
+            <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+            <button type="submit" class="catalog-game-wishlist-button" aria-label="İstek listesine ekle: @Model.Title" title="İstek listesine ekle">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" /></svg>
+            </button>
+        </form>
+    }
+    else
+    {
+        <a class="catalog-game-wishlist-button" asp-controller="Account" asp-action="Login"
+           asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
+           aria-label="İstek listesine eklemek için giriş yap" title="İstek listesine eklemek için giriş yap">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" /></svg>
+        </a>
+    }
+    <div class="catalog-game-info">
+        <div class="catalog-game-title-block">
+            <h3>@Model.Title</h3>
+        </div>
+        <span class="catalog-game-pricing">
+            @if (isFree)
+            {
+                <strong class="catalog-game-free-price">Ücretsiz</strong>
+            }
+            else if (hasDiscount)
+            {
+                <span class="catalog-game-original-price">@Model.OriginalPrice!.Value.ToString("C0", trCulture)</span>
+                <strong>@Model.Price.ToString("C0", trCulture)</strong>
+            }
+            else if (Model.Price > 0)
+            {
+                <strong>@Model.Price.ToString("C0", trCulture)</strong>
+            }
+            else
+            {
+                <span class="catalog-game-price catalog-game-price-pending">Fiyat yakında</span>
+            }
+        </span>
+    </div>
+</article>

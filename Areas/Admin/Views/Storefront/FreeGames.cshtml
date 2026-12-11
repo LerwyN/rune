@@ -1,0 +1,43 @@
+@* This view is kept in the Storefront area so the Admin StorefrontController can resolve it. *@
+@model RUNE.Models.ViewModels.Admin.FreeGameEditorViewModel
+@{
+    ViewData["Title"] = "Ücretsiz Oyunlar";
+}
+<style>
+    .store-admin-page{max-width:1250px;margin:auto;color:#f5f5f5}.store-admin-head{margin-bottom:22px}.store-admin-head h1{margin:0 0 7px;font-size:27px}.store-admin-head p{margin:0;color:#999}.store-admin-note{padding:13px 16px;margin-bottom:18px;color:#cfcfd4;background:#1a1a1d;border:1px solid #303035;border-radius:9px;font-size:13px}.free-admin-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.free-admin-card{min-width:0;padding:18px;background:#151517;border:1px solid #303035;border-radius:11px}.free-admin-card h2{margin:0 0 14px;font-size:17px}.free-admin-card img{width:100%;height:150px;object-fit:cover;margin-bottom:14px;background:#242427;border-radius:7px}.free-admin-field{display:flex;flex-direction:column;gap:7px;margin:0 0 13px;color:#bbb;font-size:12px}.free-admin-field input,.free-admin-field textarea,.free-admin-field select{width:100%;min-width:0;padding:10px;color:#fff;background:#202023;border:1px solid #39393f;border-radius:7px}.free-admin-field textarea{min-height:78px;resize:vertical}.free-admin-field input[type=file]{font-size:11px}.free-admin-field select option{background:#202023}.free-admin-toggle{display:flex;align-items:center;gap:9px;color:#ddd;font-size:12px}.free-admin-toggle input{width:18px;height:18px;accent-color:#fff}.store-submit{margin-top:18px;padding:12px 18px;color:#111;background:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}.store-validation{margin:12px 0;color:#ff8e8e}.store-toast{padding:12px 14px;margin-bottom:16px;background:#1d3425;border:1px solid #31593d;border-radius:8px;color:#b8f0c7}
+    @@media(max-width:800px){.free-admin-list{grid-template-columns:1fr}.free-admin-card img{height:190px}}
+</style>
+<div class="store-admin-page">
+    <header class="store-admin-head"><h1>Ücretsiz Oyunlar</h1><p>Stok kataloğundan bağımsız ücretsiz oyun kampanyaları oluştur.</p></header>
+    @if (TempData["StorefrontMessage"] is string message) { <div class="store-toast">@message</div> }
+    <div class="store-admin-note">Kampanyaya katalogda olmayan bir oyunu da ekleyebilirsin. Görsel, ad, açıklama, buton ve hedef adresini kendin belirle. Katalog bağlantısı isteğe bağlıdır. Bitiş tarihi Türkiye saatine göredir; süre dolunca kampanya ana sayfadan otomatik kalkar.</div>
+    <form asp-area="Admin" asp-controller="Storefront" asp-action="SaveFreeGames" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="store-validation"></div>
+        <div class="free-admin-list">
+            @for (var i = 0; i < Model.Offers.Count; i++)
+            {
+                var offer = Model.Offers[i];
+                var until = offer.FreeUntilLocal?.ToString("yyyy-MM-ddTHH:mm");
+                <section class="free-admin-card">
+                    <input type="hidden" name="Offers[@i].Position" value="@offer.Position" />
+                    <input type="hidden" name="Offers[@i].ImagePath" value="@offer.ImagePath" />
+                    <h2>Kampanya @offer.Position</h2>
+                    @if (!string.IsNullOrWhiteSpace(offer.ImagePath)) { <img src="@offer.ImagePath" alt="Kampanya @offer.Position görsel önizlemesi" /> }
+                    <label class="free-admin-field">Katalog oyunu (isteğe bağlı)
+                        <select name="Offers[@i].GameId"><option value="">Katalog dışı / bağımsız oyun</option>@foreach (var game in Model.Games) { <option value="@game.Id" selected="@(offer.GameId == game.Id ? "selected" : null)">@game.Title @(game.IsPublished ? "" : "(Taslak)")</option> }</select>
+                    </label>
+                    <label class="free-admin-field">Oyun adı<input name="Offers[@i].Title" value="@offer.Title" maxlength="160" /></label>
+                    <label class="free-admin-field">Açıklama<textarea name="Offers[@i].Description" maxlength="1000">@offer.Description</textarea></label>
+                    <label class="free-admin-field">Kampanya görseli<input type="file" name="Offers[@i].ImageFile" accept="image/jpeg,image/png,image/webp" /><small>Yeni görsel seçmezsen kayıtlı görsel korunur.</small></label>
+                    <label class="free-admin-field">Buton yazısı<input name="Offers[@i].ButtonText" value="@offer.ButtonText" maxlength="40" placeholder="Oyunu İncele" /></label>
+                    <label class="free-admin-field">Buton hedefi<input name="Offers[@i].TargetUrl" value="@offer.TargetUrl" maxlength="500" placeholder="/Games/Details/1 veya https://..." /><small>Katalog oyunu seçip boş bırakırsan oyun detayına gider.</small></label>
+                    <label class="free-admin-field">Ücretsiz olacağı son tarih (Türkiye saati)<input type="datetime-local" name="Offers[@i].FreeUntilLocal" value="@until" /></label>
+                    <label class="free-admin-toggle"><input type="checkbox" name="Offers[@i].IsActive" value="true" checked="@(offer.IsActive ? "checked" : null)" /> Ana sayfada yayınla</label>
+                    <input type="hidden" name="Offers[@i].IsActive" value="false" />
+                </section>
+            }
+        </div>
+        <button class="store-submit" type="submit">Ücretsiz Kampanyaları Kaydet</button>
+    </form>
+</div>

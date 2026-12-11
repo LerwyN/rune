@@ -14,6 +14,208 @@ let setMobileMenuOpen = () => {};
 let setMobileAccountOpen = () => {};
 const siteHeader = document.querySelector(".site-header");
 
+document.querySelectorAll(".rune-login-page .rune-auth-form").forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    if (!form.checkValidity()) return;
+
+    const button = event.submitter || form.querySelector('button[type="submit"]');
+    if (!button || button.disabled) {
+      event.preventDefault();
+      return;
+    }
+
+    button.disabled = true;
+    button.classList.add("is-loading");
+    button.querySelector(".rune-auth-submit-spinner")?.removeAttribute("hidden");
+    const label = button.querySelector("[data-submit-label]");
+    if (label) label.textContent = button.dataset.loadingText || "Bekleyin…";
+  });
+});
+
+const gameGalleryStage = document.querySelector(".game-gallery-stage");
+if (gameGalleryStage) {
+  const galleryImage = gameGalleryStage.querySelector("[data-gallery-main-image]");
+  const galleryVideo = gameGalleryStage.querySelector("[data-gallery-main-video]");
+  const galleryVideoControls = gameGalleryStage.querySelector("[data-gallery-video-controls]");
+  const galleryVideoPlay = gameGalleryStage.querySelector("[data-gallery-video-play]");
+  const galleryVideoProgress = gameGalleryStage.querySelector("[data-gallery-video-progress]");
+  const galleryVideoCurrent = gameGalleryStage.querySelector("[data-gallery-video-current]");
+  const galleryVideoDuration = gameGalleryStage.querySelector("[data-gallery-video-duration]");
+  const galleryVideoMute = gameGalleryStage.querySelector("[data-gallery-video-mute]");
+  const galleryVideoFullscreen = gameGalleryStage.querySelector("[data-gallery-video-fullscreen]");
+  const galleryThumbnails = Array.from(document.querySelectorAll("[data-gallery-select]"));
+  const previousGalleryButton = gameGalleryStage.querySelector("[data-gallery-prev]");
+  const nextGalleryButton = gameGalleryStage.querySelector("[data-gallery-next]");
+  let activeGalleryIndex = Math.max(
+    0,
+    galleryThumbnails.findIndex((thumbnail) => thumbnail.getAttribute("aria-pressed") === "true"),
+  );
+  let galleryPointerStart = null;
+  let galleryArrowHideTimeout = null;
+  let galleryVideoControlsHideTimeout = null;
+
+  const revealGalleryArrows = () => {
+    gameGalleryStage.classList.remove("is-arrows-hidden");
+    window.clearTimeout(galleryArrowHideTimeout);
+    galleryArrowHideTimeout = window.setTimeout(() => {
+      gameGalleryStage.classList.add("is-arrows-hidden");
+    }, 2000);
+  };
+
+  const revealGalleryVideoControls = () => {
+    gameGalleryStage.classList.remove("is-video-controls-hidden");
+    window.clearTimeout(galleryVideoControlsHideTimeout);
+    if (galleryVideo && !galleryVideo.paused && !galleryVideo.ended) {
+      galleryVideoControlsHideTimeout = window.setTimeout(() => {
+        if (!galleryVideo.paused && !galleryVideo.ended)
+          gameGalleryStage.classList.add("is-video-controls-hidden");
+      }, 2000);
+    }
+  };
+
+  const formatVideoTime = (time) => {
+    if (!Number.isFinite(time)) return "0:00";
+    const minutes = Math.floor(time / 60);
+    const seconds = Math.floor(time % 60).toString().padStart(2, "0");
+    return `${minutes}:${seconds}`;
+  };
+
+  const syncVideoControls = () => {
+    if (!galleryVideo) return;
+    const isPlaying = !galleryVideo.paused && !galleryVideo.ended;
+    const playIcon = galleryVideoPlay?.querySelector("[data-video-play-icon]");
+    const pauseIcon = galleryVideoPlay?.querySelector("[data-video-pause-icon]");
+    if (playIcon) playIcon.hidden = isPlaying;
+    if (pauseIcon) pauseIcon.hidden = !isPlaying;
+    galleryVideoPlay?.setAttribute("aria-label", isPlaying ? "Duraklat" : "Oynat");
+    if (galleryVideoCurrent) galleryVideoCurrent.textContent = formatVideoTime(galleryVideo.currentTime);
+    if (galleryVideoDuration) galleryVideoDuration.textContent = formatVideoTime(galleryVideo.duration);
+    if (galleryVideoProgress) {
+      galleryVideoProgress.value = String(galleryVideo.duration ? Math.round((galleryVideo.currentTime / galleryVideo.duration) * 1000) : 0);
+      galleryVideoProgress.style.setProperty("--video-progress", `${galleryVideoProgress.value / 10}%`);
+    }
+    galleryVideoMute?.setAttribute("aria-label", galleryVideo.muted ? "Sesi aç" : "Sesi kapat");
+  };
+
+  const showGalleryImage = (index) => {
+    if (galleryThumbnails.length < 2) return;
+    revealGalleryArrows();
+
+    activeGalleryIndex = (index + galleryThumbnails.length) % galleryThumbnails.length;
+    const activeThumbnail = galleryThumbnails[activeGalleryIndex];
+    if (activeThumbnail.dataset.galleryType === "video" && galleryVideo) {
+      if (galleryImage) galleryImage.hidden = true;
+      galleryVideo.hidden = false;
+      galleryVideo.src = activeThumbnail.dataset.galleryImage;
+      galleryVideo.setAttribute("aria-label", activeThumbnail.dataset.galleryAlt || "Oyun fragmanı");
+      if (galleryVideoControls) galleryVideoControls.hidden = false;
+      galleryVideo.load();
+      galleryVideo.play().catch(() => {});
+    } else if (galleryImage) {
+      galleryVideo?.pause();
+      window.clearTimeout(galleryVideoControlsHideTimeout);
+      gameGalleryStage.classList.remove("is-video-controls-hidden");
+      if (galleryVideoControls) galleryVideoControls.hidden = true;
+      if (galleryVideo) {
+        galleryVideo.hidden = true;
+        galleryVideo.removeAttribute("src");
+        galleryVideo.load();
+      }
+      galleryImage.hidden = false;
+      galleryImage.src = activeThumbnail.dataset.galleryImage;
+      galleryImage.alt = activeThumbnail.dataset.galleryAlt || "Oyun görseli";
+    }
+
+    galleryThumbnails.forEach((thumbnail, thumbnailIndex) => {
+      const isActive = thumbnailIndex === activeGalleryIndex;
+      thumbnail.classList.toggle("active", isActive);
+      thumbnail.setAttribute("aria-pressed", String(isActive));
+    });
+  };
+
+  galleryThumbnails.forEach((thumbnail, index) => {
+    thumbnail.addEventListener("click", () => showGalleryImage(index));
+  });
+  gameGalleryStage.addEventListener("pointermove", revealGalleryArrows);
+  gameGalleryStage.addEventListener("pointerdown", revealGalleryArrows);
+  gameGalleryStage.addEventListener("focusin", revealGalleryArrows);
+  gameGalleryStage.addEventListener("pointermove", revealGalleryVideoControls);
+  gameGalleryStage.addEventListener("pointerdown", revealGalleryVideoControls);
+  gameGalleryStage.addEventListener("focusin", revealGalleryVideoControls);
+  revealGalleryArrows();
+  galleryVideoPlay?.addEventListener("click", () => {
+    if (!galleryVideo) return;
+    if (galleryVideo.paused) galleryVideo.play().catch(() => {});
+    else galleryVideo.pause();
+  });
+  galleryVideo?.addEventListener("play", () => {
+    syncVideoControls();
+    revealGalleryVideoControls();
+  });
+  galleryVideo?.addEventListener("pause", () => {
+    window.clearTimeout(galleryVideoControlsHideTimeout);
+    gameGalleryStage.classList.remove("is-video-controls-hidden");
+    syncVideoControls();
+  });
+  galleryVideo?.addEventListener("ended", () => {
+    window.clearTimeout(galleryVideoControlsHideTimeout);
+    gameGalleryStage.classList.remove("is-video-controls-hidden");
+    syncVideoControls();
+  });
+  galleryVideo?.addEventListener("timeupdate", syncVideoControls);
+  galleryVideo?.addEventListener("loadedmetadata", syncVideoControls);
+  galleryVideoProgress?.addEventListener("input", () => {
+    if (galleryVideo?.duration) galleryVideo.currentTime = (Number(galleryVideoProgress.value) / 1000) * galleryVideo.duration;
+  });
+  galleryVideoMute?.addEventListener("click", () => {
+    if (!galleryVideo) return;
+    galleryVideo.muted = !galleryVideo.muted;
+    syncVideoControls();
+  });
+  galleryVideoFullscreen?.addEventListener("click", () => {
+    if (!galleryVideo) return;
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else gameGalleryStage.requestFullscreen?.();
+  });
+  previousGalleryButton?.addEventListener("click", () => showGalleryImage(activeGalleryIndex - 1));
+  nextGalleryButton?.addEventListener("click", () => showGalleryImage(activeGalleryIndex + 1));
+
+  gameGalleryStage.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if (event.target.closest("button, video, input")) return;
+
+    galleryPointerStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+    gameGalleryStage.setPointerCapture?.(event.pointerId);
+  });
+
+  gameGalleryStage.addEventListener("pointerup", (event) => {
+    if (!galleryPointerStart || galleryPointerStart.pointerId !== event.pointerId) return;
+
+    const deltaX = event.clientX - galleryPointerStart.x;
+    const deltaY = event.clientY - galleryPointerStart.y;
+    galleryPointerStart = null;
+
+    if (Math.abs(deltaX) < 44 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
+    showGalleryImage(activeGalleryIndex + (deltaX < 0 ? 1 : -1));
+  });
+
+  gameGalleryStage.addEventListener("pointercancel", () => {
+    galleryPointerStart = null;
+  });
+
+  gameGalleryStage.addEventListener("dragstart", (event) => event.preventDefault());
+  gameGalleryStage.addEventListener("keydown", (event) => {
+    revealGalleryArrows();
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      showGalleryImage(activeGalleryIndex - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      showGalleryImage(activeGalleryIndex + 1);
+    }
+  });
+}
+
 document
   .querySelectorAll(".rune-auth-simple .rune-auth-input-invalid, .rune-auth-simple .rune-auth-input.input-validation-error")
   .forEach((input) => {
@@ -209,7 +411,7 @@ storeSearch?.addEventListener("input", filterStoreGames);
 storeSearchButton?.addEventListener("click", () => {
   filterStoreGames();
   storeSearch?.focus();
-  document.querySelector("#popularGamesScroller")?.scrollIntoView({
+  document.querySelector("#featuredGamesScroller")?.scrollIntoView({
     behavior: "smooth",
     block: "center",
   });
@@ -220,6 +422,42 @@ storeSearch?.addEventListener("keydown", (event) => {
   storeSearchButton?.click();
   if (!storeSearchButton) filterStoreGames();
 });
+
+document.querySelectorAll("[data-free-games-toggle]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const expanded = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(expanded));
+    document.querySelectorAll('[data-free-game-card="extra"]').forEach((card) => {
+      card.hidden = !expanded;
+    });
+    button.textContent = expanded ? "Daha Az Göster" : "Daha Fazlası";
+  });
+});
+
+const updateFreeGameCountdowns = () => {
+  document.querySelectorAll("[data-free-game-countdown]").forEach((timer) => {
+    const remaining = new Date(timer.dataset.freeGameCountdown).getTime() - Date.now();
+    if (!Number.isFinite(remaining) || remaining <= 0) {
+      timer.textContent = "Süre doldu";
+      const card = timer.closest(".free-game-card") || (timer.dataset.freeGamePosition
+        ? document.querySelector(`.free-game-card[data-free-game-position="${timer.dataset.freeGamePosition}"]`)
+        : null);
+      card?.setAttribute("hidden", "hidden");
+      if (!timer.closest(".free-game-card")) timer.hidden = true;
+      return;
+    }
+    const totalSeconds = Math.floor(remaining / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    timer.textContent = `Kalan: ${days ? `${days}g ` : ""}${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  });
+};
+updateFreeGameCountdowns();
+if (document.querySelector("[data-free-game-countdown]")) {
+  window.setInterval(updateFreeGameCountdowns, 1000);
+}
 
 if (siteHeader) {
   let lastHeaderScrollY = window.scrollY;
@@ -462,6 +700,9 @@ const featuredOptions = Array.from(
 );
 const featuredGames = featuredOptions.map((option) => ({
   id: Number(option.dataset.featuredId),
+  gameId: option.dataset.featuredGameId ? Number(option.dataset.featuredGameId) : null,
+  url: option.dataset.featuredUrl || "",
+  buttonText: option.dataset.featuredButton || "İncele",
   title: option.dataset.featuredTitle || "",
   description: option.dataset.featuredDescription || "",
   image: option.dataset.featuredImage || "",
@@ -500,14 +741,26 @@ function showFeaturedGame() {
     option.setAttribute("aria-pressed", String(isActive));
   });
 
-  const detailsUrl = new URL(featuredBanner.dataset.detailsUrl, window.location.origin);
-  detailsUrl.searchParams.set("id", String(game.id));
+  const detailsUrl = game.url || (game.gameId ? `/Games/Details/${game.gameId}` : "/");
 
   if (detailsButton) {
-    detailsButton.textContent = "İncele";
-    detailsButton.href = detailsUrl.pathname + detailsUrl.search;
-    featuredBanner.dataset.detailsUrl = detailsUrl.pathname + detailsUrl.search;
+    detailsButton.textContent = game.buttonText;
+    detailsButton.href = detailsUrl;
+    featuredBanner.dataset.detailsUrl = detailsUrl;
   }
+
+  const wishlistButton = document.querySelector("#bannerWishlistButton");
+  if (wishlistButton) {
+    const wishlistContainer = wishlistButton.closest(".wishlist-action-form") || wishlistButton;
+    wishlistContainer.style.display = game.gameId ? "" : "none";
+    if (game.gameId && wishlistButton.tagName === "A") {
+      const returnUrl = `${window.location.pathname}${window.location.search}`;
+      wishlistButton.href = `/Account/Login?returnUrl=${encodeURIComponent(returnUrl)}`;
+    }
+  }
+  const wishlistGameId = wishlistButton?.closest("form")?.querySelector('input[name="gameId"]');
+  if (wishlistGameId && game.gameId) wishlistGameId.value = String(game.gameId);
+  if (wishlistButton) wishlistButton.setAttribute("aria-label", `İstek listesine ekle: ${game.title}`);
   
 clearTimeout(bannerTransitionTimeout);
   featuredBanner.classList.add("banner-entering");
@@ -738,9 +991,11 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-featuredBanner.addEventListener("click", function (e) {
+if (featuredBanner && detailsButton) {
+  featuredBanner.addEventListener("click", function (e) {
     if (e.target.closest("a, button")) return;
 
     window.location.href = detailsButton.href;
-});
+  });
+}
 

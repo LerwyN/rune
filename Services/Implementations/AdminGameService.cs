@@ -10,12 +10,14 @@ public sealed class AdminGameService : IAdminGameService
     private readonly IGameRepository _games;
     private readonly ICatalogRepository _catalog;
     private readonly IImageStorageService _imageStorage;
+    private readonly IVideoStorageService _videoStorage;
 
-    public AdminGameService(IGameRepository games, ICatalogRepository catalog, IImageStorageService imageStorage)
+    public AdminGameService(IGameRepository games, ICatalogRepository catalog, IImageStorageService imageStorage, IVideoStorageService videoStorage)
     {
         _games = games;
         _catalog = catalog;
         _imageStorage = imageStorage;
+        _videoStorage = videoStorage;
     }
 
     public Task<IReadOnlyList<Game>> GetAllAsync(CancellationToken cancellationToken = default) =>
@@ -37,6 +39,9 @@ public sealed class AdminGameService : IAdminGameService
         Game game, List<int> genreIds, List<int> tagIds, IFormFile? cover, IFormFile? banner,
         List<IFormFile>? gallery, string? galleryUrls, CancellationToken cancellationToken = default)
     {
+        ApplyDiscount(game, game.Price, game.DiscountPercentage);
+        game.PurchaseOptions = PreparePurchaseOptions(game.PurchaseOptions);
+
         if (cover is { Length: > 0 })
             game.CoverImagePath = await _imageStorage.StoreAsync(cover, cancellationToken);
         else if (!string.IsNullOrWhiteSpace(game.CoverImagePath))
@@ -61,10 +66,12 @@ public sealed class AdminGameService : IAdminGameService
     public async Task UpdateAsync(
         Game existingGame, Game submittedGame, List<int> genreIds, List<int> tagIds,
         IFormFile? cover, IFormFile? banner, List<IFormFile>? gallery, string? galleryUrls,
+        List<int>? removeGalleryImageIds, List<int>? removeGameVideoIds,
+        List<IFormFile>? trailerFiles, string? trailerUrls,
         CancellationToken cancellationToken = default)
     {
         existingGame.Title = submittedGame.Title;
-        existingGame.Price = submittedGame.Price;
+        ApplyDiscount(existingGame, submittedGame.Price, submittedGame.DiscountPercentage);
         existingGame.Description = submittedGame.Description;
         existingGame.Developer = submittedGame.Developer;
         existingGame.Publisher = submittedGame.Publisher;
@@ -72,6 +79,16 @@ public sealed class AdminGameService : IAdminGameService
         existingGame.ReleaseDate = submittedGame.ReleaseDate;
         existingGame.DisplayOrder = submittedGame.DisplayOrder;
         existingGame.IsPublished = submittedGame.IsPublished;
+        existingGame.ShowInPopular = submittedGame.ShowInPopular;
+        existingGame.ShowInFeatured = submittedGame.ShowInFeatured;
+        existingGame.IsBestSeller = submittedGame.IsBestSeller;
+        existingGame.ShowInUpcoming = submittedGame.ShowInUpcoming;
+        existingGame.ShowInDeals = submittedGame.ShowInDeals;
+        existingGame.ShowInFreeToPlay = submittedGame.ShowInFreeToPlay;
+        existingGame.ShowInNewReleases = submittedGame.ShowInNewReleases;
+        existingGame.PurchaseOptions.Clear();
+        foreach (var option in PreparePurchaseOptions(submittedGame.PurchaseOptions))
+            existingGame.PurchaseOptions.Add(option);
 
         var selectedGenres = await _catalog.GetGenresByIdsAsync(genreIds, cancellationToken);
         existingGame.Genre.Clear();
@@ -93,9 +110,51 @@ public sealed class AdminGameService : IAdminGameService
         else if (!string.IsNullOrWhiteSpace(submittedGame.BannerImagePath))
             existingGame.BannerImagePath = NormalizeImageUrl(submittedGame.BannerImagePath);
 
+        if (removeGalleryImageIds is { Count: > 0 })
+        {
+            foreach (var image in existingGame.Images.Where(image => removeGalleryImageIds.Contains(image.Id)).ToList())
+                existingGame.Images.Remove(image);
+        }
+
         var galleryItems = await StoreGalleryAsync(existingGame, gallery, galleryUrls, cancellationToken);
         foreach (var image in galleryItems)
             existingGame.Images.Add(image);
+
+        if (removeGameVideoIds is { Count: > 0 })
+        {
+            foreach (var video in existingGame.Videos.Where(video => removeGameVideoIds.Contains(video.Id)).ToList())
+                existingGame.Videos.Remove(video);
+        }
+
+        var videoOrder = existingGame.Videos.Count == 0 ? 0 : existingGame.Videos.Max(video => video.DisplayOrder) + 1;
+        foreach (var file in trailerFiles ?? [])
+        {
+            if (file.Length == 0)
+                continue;
+
+            existingGame.Videos.Add(new GameVideo
+            {
+                VideoUrl = await _videoStorage.StoreAsync(file, cancellationToken),
+                VideoType = "Trailer",
+                MediaSource = "Upload",
+                Title = "Oyun fragmanı",
+                DisplayOrder = videoOrder++
+            });
+        }
+
+        foreach (var line in (trailerUrls ?? string.Empty).Split(
+            '\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var videoUrl = NormalizeVideoUrl(line.TrimEnd('\r'));
+            existingGame.Videos.Add(new GameVideo
+            {
+                VideoUrl = videoUrl,
+                VideoType = "Trailer",
+                MediaSource = "URL",
+                Title = "Oyun fragmanı",
+                DisplayOrder = videoOrder++
+            });
+        }
 
         if (submittedGame.SystemRequirement is not null)
         {
@@ -130,7 +189,7 @@ public sealed class AdminGameService : IAdminGameService
         Game game, List<IFormFile>? uploads, string? urls, CancellationToken cancellationToken)
     {
         var images = new List<GameImage>();
-        var displayOrder = game.Images.Count;
+        var displayOrder = game.Images.Count == 0 ? 0 : game.Images.Max(image => image.DisplayOrder) + 1;
         foreach (var upload in uploads ?? [])
         {
             if (upload.Length == 0)
@@ -156,6 +215,30 @@ public sealed class AdminGameService : IAdminGameService
         DisplayOrder = displayOrder
     };
 
+    private static void ApplyDiscount(Game game, decimal basePrice, int percentage)
+    {
+        var discount = Math.Clamp(percentage, 0, 100);
+        game.DiscountPercentage = discount;
+        game.OriginalPrice = discount > 0 && basePrice > 0 ? basePrice : null;
+        game.Price = Math.Round(basePrice * (100m - discount) / 100m, 2, MidpointRounding.AwayFromZero);
+    }
+
+    private static ICollection<GamePurchaseOption> PreparePurchaseOptions(ICollection<GamePurchaseOption>? submittedOptions)
+    {
+        return (submittedOptions ?? [])
+            .Where(option => option.IsEnabled && !string.IsNullOrWhiteSpace(option.Name))
+            .Take(3)
+            .Select((option, index) => new GamePurchaseOption
+            {
+                Name = option.Name.Trim(),
+                Description = string.IsNullOrWhiteSpace(option.Description) ? null : option.Description.Trim(),
+                Price = Math.Max(0m, option.Price),
+                DisplayOrder = index,
+                IsEnabled = true
+            })
+            .ToList();
+    }
+
     private static string NormalizeImageUrl(string value)
     {
         var url = value.Trim();
@@ -165,6 +248,17 @@ public sealed class AdminGameService : IAdminGameService
         if (url.StartsWith("/images/", StringComparison.Ordinal) && !url.Contains("..", StringComparison.Ordinal))
             return url;
         throw new ArgumentException("Görsel URL'si https:// veya http:// ile başlamalı ya da /images/ altında olmalı.");
+    }
+
+    private static string NormalizeVideoUrl(string value)
+    {
+        var url = value.Trim();
+        if (Uri.TryCreate(url, UriKind.Absolute, out var absolute)
+            && (absolute.Scheme == Uri.UriSchemeHttps || absolute.Scheme == Uri.UriSchemeHttp))
+            return absolute.ToString();
+        if (url.StartsWith("/videos/", StringComparison.Ordinal) && !url.Contains("..", StringComparison.Ordinal))
+            return url;
+        throw new ArgumentException("Video adresi https:// veya http:// ile başlamalı ya da /videos/ altında olmalı.");
     }
 }
 

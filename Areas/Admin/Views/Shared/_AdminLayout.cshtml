@@ -271,6 +271,22 @@
                 </a>
 
                 <a asp-area="Admin"
+                   asp-controller="Storefront"
+                   asp-action="Banner"
+                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Storefront" && ViewContext.RouteData.Values["action"]?.ToString() == "Banner" ? "active" : "")">
+                    <span class="sidebar-icon"></span>
+                    <span class="link-text">Banner Özel</span>
+                </a>
+
+                <a asp-area="Admin"
+                   asp-controller="Storefront"
+                   asp-action="FreeGames"
+                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Storefront" && ViewContext.RouteData.Values["action"]?.ToString() == "FreeGames" ? "active" : "")">
+                    <span class="sidebar-icon"></span>
+                    <span class="link-text">Ücretsiz Oyunlar</span>
+                </a>
+
+                <a asp-area="Admin"
                    asp-controller="Games"
                    asp-action="Index"
                    class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "" ? "active" : "")">

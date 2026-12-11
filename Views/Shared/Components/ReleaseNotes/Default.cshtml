@@ -9,6 +9,7 @@
             Entries = group.OrderBy(note => note.DisplayOrder).ThenBy(note => note.Id).ToList()
         })
         .OrderByDescending(group => group.ReleaseDate)
+        .ThenByDescending(group => group.Version)
         .ToList();
     var currentVersion = releaseGroups.FirstOrDefault()?.Version ?? string.Empty;
     var trCulture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
@@ -25,25 +26,30 @@
         <aside class="whats-new-sidebar" aria-label="Sürüm geçmişi">
             <button class="whats-new-history-toggle" id="whatsNewHistoryToggle" type="button"
                     aria-expanded="true" aria-controls="whatsNewHistoryList">
-                <span>Önceki sürümler</span>
+                <span>Sürümler</span>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
             </button>
             <div class="whats-new-history-list" id="whatsNewHistoryList">
-                @if (releaseGroups.Count > 1)
+                @if (releaseGroups.Count > 0)
                 {
-                    @for (var releaseIndex = 1; releaseIndex < releaseGroups.Count; releaseIndex++)
+                    @for (var releaseIndex = 0; releaseIndex < releaseGroups.Count; releaseIndex++)
                     {
-                        var previousRelease = releaseGroups[releaseIndex];
-                        <button class="whats-new-version-button" type="button"
-                                data-release-select data-release-target="whatsNewRelease-@releaseIndex">
-                            <strong>@previousRelease.Version</strong>
-                            <time datetime="@previousRelease.ReleaseDate.ToString("yyyy-MM-dd")">@previousRelease.ReleaseDate.ToString("d MMM yyyy", trCulture)</time>
+                        var listedRelease = releaseGroups[releaseIndex];
+                        var isCurrentRelease = releaseIndex == 0;
+                        <button class="whats-new-version-button @(isCurrentRelease ? "is-current" : string.Empty)" type="button"
+                                data-release-select data-release-target="whatsNewRelease-@releaseIndex"
+                                aria-current="@(isCurrentRelease ? "true" : null)">
+                            <span class="whats-new-version-copy">
+                                <strong>@listedRelease.Version</strong>
+                                <time datetime="@listedRelease.ReleaseDate.ToString("yyyy-MM-dd")">@listedRelease.ReleaseDate.ToString("d MMM yyyy", trCulture)</time>
+                            </span>
+                            @if (isCurrentRelease) { <span class="whats-new-current-label">Güncel Sürüm</span> }
                         </button>
                     }
                 }
                 else
                 {
-                    <p class="whats-new-no-history">Henüz önceki sürüm notu yok.</p>
+                    <p class="whats-new-no-history">Henüz sürüm notu yok.</p>
                 }
             </div>
         </aside>

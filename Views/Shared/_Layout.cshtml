@@ -42,7 +42,7 @@
             </div>
             <nav class="navbar-middle" aria-label="Ana gezinme">
                 <div class="nav-dropdown">
-                    <a asp-controller="Home" asp-action="Index" class="@(currentController == "Home" ? "active" : "")">Mağaza</a>
+                    <a asp-controller="Home" asp-action="Index" class="@(currentController == "Home" ? "active" : "")">MAĞAZA</a>
                     <div class="nav-dropdown-menu">
                         <a href="/">Ana Sayfa</a><a href="#">Tüm Oyunlar</a><a href="#">Kategoriler</a>
                         <a href="#">Sıralamalar</a><a href="#">Yakında Çıkacaklar</a>
@@ -50,35 +50,29 @@
                     </div>
                 </div>
                 <div class="nav-dropdown">
-                    <a asp-controller="WorkShop" asp-action="Index" class="@(currentController == "WorkShop" ? "active" : "")">Atölye</a>
+                    <a asp-controller="WorkShop" asp-action="Index" class="@(currentController == "WorkShop" ? "active" : "")">ATÖLYE</a>
                     <div class="nav-dropdown-menu">
                         <a href="/">Ana Sayfa</a><a href="#">Popüler Modlar</a><a href="#">Yeni Modlar</a>
                         <a href="#">Koleksiyonlar</a><a href="#">İçerik Yükle</a><a href="#">Takip Edilenler</a>
                     </div>
                 </div>
                 <div class="nav-dropdown">
-                    <a asp-controller="Community" asp-action="Index" class="@(currentController == "Community" ? "active" : "")">Topluluk</a>
+                    <a asp-controller="Community" asp-action="Index" class="@(currentController == "Community" ? "active" : "")">TOPLULUK</a>
                     <div class="nav-dropdown-menu">
                         <a href="/">Ana Sayfa</a><a href="#">Tartışmalar</a><a href="#">Pazar</a>
                         <a href="#">Yayınlar</a><a href="#">Gruplar</a><a href="#">Etkinlikler</a><a href="#">Arkadaşlarım</a>
                     </div>
                 </div>
-                <a asp-controller="News" asp-action="Index" class="@(currentController == "News" ? "active" : "")">Haberler</a>
-                <a asp-controller="Support" asp-action="Index" class="@(currentController == "Support" ? "active" : "")">Destek</a>
+                <a asp-controller="News" asp-action="Index" class="@(currentController == "News" ? "active" : "")">HABERLER</a>
+                <a asp-controller="Support" asp-action="Index" class="@(currentController == "Support" ? "active" : "")">DESTEK</a>
                 @if (User.IsInRole("Admin"))
                 {
-                    <a asp-area="Admin" asp-controller="Admin" asp-action="Index">Admin</a>
+                    <a asp-area="Admin" asp-controller="Admin" asp-action="Index">ADMİN</a>
                 }
                 <span class="nav-active-pill"></span>
             </nav>
             <div class="navbar-right">
                 <a class="navbar-download-action" href="#" title="Rune Launcher">Rune Launcher</a>
-                <a class="navbar-search-action" href="/#storeSearch" aria-label="Mağazada ara" title="Ara">
-                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <circle cx="10.8" cy="10.8" r="6.8" />
-                        <path d="m16 16 4.2 4.2" />
-                    </svg>
-                </a>
                 
                 @if (User.Identity?.IsAuthenticated == true)
                 {
@@ -115,7 +109,7 @@
                             </div>
                             <div class="profile-dropdown-option-list">
                                 <a href="#" class="profile-dropdown-item">Profilim</a>
-                                <a href="#" class="profile-dropdown-item">Ayarlar</a>
+                                <label for="settingsWindowToggle" class="profile-dropdown-item settings-window-open">Ayarlar</label>
                                 <form asp-controller="Account" asp-action="Logout" method="post">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="profile-dropdown-item profile-dropdown-logout">Çıkış Yap</button>
@@ -126,6 +120,7 @@
                                 <a class="profile-dropdown-item whats-new-trigger" href="#whatsNewOverlay" data-whats-new-open
                                    aria-haspopup="dialog" aria-controls="whatsNewOverlay"
                                    title="Rune'de neler değişti haberdar ol">
+                                    <span class="whats-new-trigger-dot" aria-hidden="true"></span>
                                     <span>Sürüm Notları</span>
                                 </a>
                             </div>
@@ -232,16 +227,23 @@
                         <div class="mobile-menu-divider"></div>
                         <section class="mobile-menu-section" aria-label="Hesap menüsü">
                             <h2 class="mobile-menu-section-title">HESABIM</h2>
-                            <a asp-controller="Wishlist" asp-action="Index">İstek Listem</a>
+                            <a class="mobile-menu-count-link" asp-controller="Wishlist" asp-action="Index">
+                                <span>İstek Listem</span>
+                                @await Component.InvokeAsync("WishlistCount")
+                            </a>
                             <a href="#">Hediye Et</a>
-                            <a asp-controller="Cart" asp-action="Index">Sepet</a>
+                            <a class="mobile-menu-count-link" asp-controller="Cart" asp-action="Index">
+                                <span>Sepet</span>
+                                @await Component.InvokeAsync("CartCount")
+                            </a>
                             <a href="#">Profilim</a>
-                            <a href="#">Ayarlar</a>
+                            <label for="settingsWindowToggle" class="settings-window-open">Ayarlar</label>
                         </section>
                     }
                     <div class="mobile-menu-divider mobile-menu-whats-new-divider" aria-hidden="true"></div>
+                     <h2 class="mobile-menu-section-title">GÜNCELLEMELER VE YOL HARİTASI</h2>
                     <a class="whats-new-trigger mobile-menu-whats-new" href="#whatsNewOverlay" data-whats-new-open
-                       aria-controls="whatsNewOverlay">Sürüm Notları</a>
+                       aria-controls="whatsNewOverlay"><span class="whats-new-trigger-dot" aria-hidden="true"></span>Sürüm Notları</a>
                 </div>
 
                 <section class="mobile-menu-subview" id="mobileSubmenuStore" data-mobile-submenu="store" aria-label="Mağaza menüsü" hidden>
@@ -299,7 +301,7 @@
                 </div>
                 <div class="mobile-sheet-option-list">
                     <a href="#">Profilim</a>
-                    <a href="#">Ayarlar</a>
+                    <label for="settingsWindowToggle" class="settings-window-open">Ayarlar</label>
                 </div>
             }
             else
@@ -337,6 +339,106 @@
         </section>
     </header>
 
+    <input class="settings-window-toggle" id="settingsWindowToggle" type="checkbox" aria-label="Ayarlar penceresini aç">
+    <div class="settings-window-overlay">
+        <label class="settings-window-scrim" for="settingsWindowToggle" aria-label="Ayarları kapat"></label>
+        <section class="settings-window" role="dialog" aria-modal="true" aria-labelledby="settingsWindowTitle">
+            <aside class="settings-window-sidebar">
+                <div class="settings-window-sidebar-heading">
+                    <span id="settingsWindowTitle">Ayarlar</span>
+                </div>
+                <div class="settings-window-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Ayarları ara...</span></div>
+                <span class="settings-window-group-title">KİŞİSEL</span>
+                <div class="settings-window-nav-item active"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><span>Profil</span></div>
+                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Bildirimler</span></div>
+                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l3-3a4 4 0 0 1 5.7 0M14 10.5 15.5 9a4 4 0 0 1 5.7 5.7l-3 3a4 4 0 0 1-5.7 0M8 12h8"/></svg><span>Bağlantılar</span></div>
+                <span class="settings-window-group-title">GENEL AYARLAR</span>
+                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg><span>Ses ve Görüntü</span></div>
+                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="5"/></svg><span>Görünüm</span></div>
+                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="8" r="1"/><path d="M12 11v5m-3 0h6"/></svg><span>Erişilebilirlik</span></div>
+                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h2m3 0h2m3 0h1M7 13h1m3 0h2m3 0h1"/></svg><span>Sistem</span></div>
+                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7m-7 5h5m-5 5h7m-7 4h5M15 5l5 14m-7-4h6"/></svg><span>Dil ve Zaman</span></div>
+                <span class="settings-window-group-title">OYUNLAR VE UYGULAMALAR</span>
+                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 3.8 5l-1 3a2 2 0 0 1-3.2 1l-2.4-2H8.8l-2.4 2a2 2 0 0 1-3.2-1l-1-3A4 4 0 0 1 6 9Z"/><path d="M7 12v4m-2-2h4m7-1h.01M18 15h.01"/></svg><span>Kayıtlı Oyunlar</span></div>
+                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0M18 4v4m-2-2h4"/></svg><span>Etkinlik Gizliliği</span></div>
+                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M9 20h6m-3-4v4"/></svg><span>Oyun Arayüzü</span></div>
+                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l3-3a4 4 0 0 1 5.7 0M14 10.5 15.5 9a4 4 0 0 1 5.7 5.7l-3 3a4 4 0 0 1-5.7 0M8 12h8"/></svg><span>Bağlı Uygulamalar</span></div>
+                <div class="settings-window-divider"></div>
+                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5-7 7 7 7m8-14 7 7-7 7"/></svg><span>Geliştirici</span></div>
+                <div class="settings-window-nav-item settings-window-logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Çıkış Yap</span></div>
+            </aside>
+            <label for="settingsWindowToggle" class="settings-window-close" aria-label="Kapat">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </label>
+            <div class="settings-window-content">
+                <div class="settings-window-content-heading">Profil</div>
+                <div class="settings-window-form">
+                    <div class="settings-window-field">
+                        <span>Görünen kullanıcı adı</span><div class="settings-window-placeholder">Görünen kullanıcı adınız</div>
+                    </div>
+                    <div class="settings-window-field">
+                        <span>Kullanıcı adı</span><div class="settings-window-placeholder">Kullanıcı adınız</div>
+                    </div>
+                    <div class="settings-window-field">
+                        <span>E-posta</span><div class="settings-window-placeholder">E-posta adresiniz</div>
+                    </div>
+                    <h3>Dil ve Bölge</h3>
+                    <div class="settings-window-field">
+                        <span>Dil</span><div>Türkçe <span>⌄</span></div>
+                    </div>
+                    <h3>Güvenlik ayarları</h3>
+                    <div class="settings-window-security-row">
+                        <div><strong>Şifre</strong><span>Oturum açma şifresi</span></div>
+                        <span class="settings-window-static-button">Şifreyi değiştir</span>
+                    </div>
+                    <div class="settings-window-security-row">
+                        <div><strong>İki aşamalı doğrulama</strong><span>Hesabına ek koruma sağlar</span></div>
+                        <span class="settings-window-static-switch" aria-hidden="true"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="settings-mobile-view">
+                <div class="settings-mobile-header">
+                    <label for="settingsWindowToggle" class="settings-mobile-back" aria-label="Ayarları kapat">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    </label>
+                    <strong>Ayarlar</strong>
+                    <svg class="settings-mobile-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+                </div>
+                <div class="settings-mobile-groups">
+                    <section class="settings-mobile-group">
+                        <h3>Kişisel</h3>
+                        <div class="settings-mobile-card">
+                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><span>Profil</span><b>›</b></div>
+                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Bildirimler</span><b>›</b></div>
+                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l3-3a4 4 0 0 1 5.7 0M14 10.5 15.5 9a4 4 0 0 1 5.7 5.7l-3 3a4 4 0 0 1-5.7 0M8 12h8"/></svg><span>Bağlantılar</span><b>›</b></div>
+                        </div>
+                    </section>
+                    <section class="settings-mobile-group">
+                        <h3>Genel Ayarlar</h3>
+                        <div class="settings-mobile-card">
+                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg><span>Ses ve Görüntü</span><b>›</b></div>
+                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="5"/></svg><span>Görünüm</span><b>›</b></div>
+                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="8" r="1"/><path d="M12 11v5m-3 0h6"/></svg><span>Erişilebilirlik</span><b>›</b></div>
+                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h2m3 0h2m3 0h1M7 13h1m3 0h2m3 0h1"/></svg><span>Sistem</span><b>›</b></div>
+                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7m-7 5h5m-5 5h7m-7 4h5M15 5l5 14m-7-4h6"/></svg><span>Dil ve Zaman</span><b>›</b></div>
+                        </div>
+                    </section>
+                    <section class="settings-mobile-group">
+                        <h3>Oyunlar ve uygulamalar</h3>
+                        <div class="settings-mobile-card">
+                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 3.8 5l-1 3a2 2 0 0 1-3.2 1l-2.4-2H8.8l-2.4 2a2 2 0 0 1-3.2-1l-1-3A4 4 0 0 1 6 9Z"/><path d="M7 12v4m-2-2h4m7-1h.01M18 15h.01"/></svg><span>Kayıtlı Oyunlar</span><b>›</b></div>
+                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Etkinlik Gizliliği</span><b>›</b></div>
+                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M9 20h6m-3-4v4"/></svg><span>Oyun Arayüzü</span><b>›</b></div>
+                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l3-3a4 4 0 0 1 5.7 0M14 10.5 15.5 9a4 4 0 0 1 5.7 5.7l-3 3a4 4 0 0 1-5.7 0M8 12h8"/></svg><span>Bağlı Uygulamalar</span><b>›</b></div>
+                        </div>
+                    </section>
+                    <div class="settings-mobile-row settings-mobile-logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Çıkış Yap</span><b>›</b></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
 
     <div class="container">
         <main role="main" class="pb-3">
@@ -366,7 +468,7 @@
                               stroke-width="1"></path>
                     </svg>
                 </a>
-                <a href="https://x.com/RuneStoreG" aria-label="X" title="X">
+                <a href="https://x.com/RuneGamesStore" aria-label="X" title="X">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                          stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"
                          class="icon icon-tabler icons-tabler-outline icon-tabler-brand-x">
@@ -424,7 +526,7 @@
             <div class="rune-footer-column">
                 <h3>Rune hakkında</h3>
                 <a asp-controller="Support" asp-action="Index">Destek Merkezi</a>
-                <a href="#">Sunucu Durumu (Status)</a>
+                <a href="#">Sunucu Durumu</a>
                 <a href="#">Güvenlik & Hile Bildirimi</a>
                 <a href="#">Hakkımızda</a>
                 <a href="#">Kariyer</a>

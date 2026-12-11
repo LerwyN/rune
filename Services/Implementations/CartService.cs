@@ -11,19 +11,31 @@ public sealed class CartService(ICartRepository cart, IGameRepository games) : I
     public Task<int> GetCountAsync(string userId, CancellationToken cancellationToken = default) =>
         cart.CountAsync(userId, cancellationToken);
 
-    public async Task AddAsync(string userId, int gameId, CancellationToken cancellationToken = default)
+    public async Task AddAsync(string userId, int gameId, int? purchaseOptionId = null, CancellationToken cancellationToken = default)
     {
-        if (!await games.ExistsAsync(gameId, cancellationToken)
-            || await cart.ContainsAsync(userId, gameId, cancellationToken))
+        var game = await games.GetPublishedByIdAsync(gameId, cancellationToken);
+        if (game is null)
             return;
 
-        await cart.AddAsync(new CartItem { UserId = userId, GameId = gameId }, cancellationToken);
+        var purchaseOption = purchaseOptionId.HasValue
+            ? game.PurchaseOptions.FirstOrDefault(option => option.Id == purchaseOptionId.Value && option.IsEnabled)
+            : null;
+        if ((purchaseOptionId.HasValue && purchaseOption is null)
+            || await cart.ContainsAsync(userId, gameId, purchaseOptionId, cancellationToken))
+            return;
+
+        await cart.AddAsync(new CartItem
+        {
+            UserId = userId,
+            GameId = gameId,
+            PurchaseOptionId = purchaseOption?.Id
+        }, cancellationToken);
         await cart.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task RemoveAsync(string userId, int gameId, CancellationToken cancellationToken = default)
+    public async Task RemoveAsync(string userId, int gameId, int? purchaseOptionId = null, CancellationToken cancellationToken = default)
     {
-        var item = await cart.FindAsync(userId, gameId, cancellationToken);
+        var item = await cart.FindAsync(userId, gameId, purchaseOptionId, cancellationToken);
         if (item is null)
             return;
 

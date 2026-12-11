@@ -1,0 +1,30 @@
+@model RUNE.Models.ViewModels.GameCarouselViewModel
+<section class="catalog-section" aria-labelledby="@($"{Model.ScrollerId}Heading")">
+    <div class="catalog-heading-row">
+        <h2 id="@($"{Model.ScrollerId}Heading")">@Model.Title</h2>
+        @if (Model.Games.Count > 1)
+        {
+            <div class="catalog-carousel-controls" aria-label="@Model.Title bölümünde gezin">
+                <button type="button" class="catalog-scroll-button" data-catalog-scroll="-1" aria-label="Önceki oyunlar" aria-controls="@Model.ScrollerId" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                </button>
+                <button type="button" class="catalog-scroll-button" data-catalog-scroll="1" aria-label="Sonraki oyunlar" aria-controls="@Model.ScrollerId">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                </button>
+            </div>
+        }
+    </div>
+    @if (Model.Games.Count > 0)
+    {
+        <div class="catalog-games" id="@Model.ScrollerId" tabindex="0" aria-label="@Model.Title">
+            @foreach (var game in Model.Games)
+            {
+                @await Html.PartialAsync("_CatalogGameCard", game)
+            }
+        </div>
+    }
+    else
+    {
+        <p class="catalog-empty">@Model.EmptyMessage</p>
+    }
+</section>

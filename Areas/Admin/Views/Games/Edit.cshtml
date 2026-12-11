@@ -1,6 +1,15 @@
 @model RUNE.Models.Game
 @{
     ViewData["Title"] = "Oyunu Düzenle";
+    var basePrice = Model.OriginalPrice ?? Model.Price;
+    var discountPercentage = Model.DiscountPercentage > 0
+        ? Model.DiscountPercentage
+        : Model.OriginalPrice is > 0 && Model.OriginalPrice.Value > Model.Price
+        ? (int)Math.Round((Model.OriginalPrice.Value - Model.Price) / Model.OriginalPrice.Value * 100m, MidpointRounding.AwayFromZero)
+        : 0;
+    var savedPurchaseOptions = Model.PurchaseOptions.OrderBy(option => option.DisplayOrder).ToList();
+    var packageDefaults = new[] { "Standart", "Ultimate", "" };
+    var purchaseOptions = savedPurchaseOptions.Take(3).ToList();
 }
 
 <style>
@@ -65,6 +74,17 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 22px;
     }
+
+    .purchase-option-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 22px; }
+    .purchase-option-card { min-width: 0; padding: 18px; background: #191919; border: 1px solid #303030; border-radius: 9px; }
+    .purchase-option-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .purchase-option-heading strong { font-size: 14px; }
+    .purchase-option-enabled { display: flex; align-items: center; gap: 7px; color: #aaa; font-size: 12px; }
+    .purchase-option-enabled input { width: auto; margin: 0; padding: 0; accent-color: #27b7ef; }
+    .purchase-option-fields { display: grid; gap: 13px; }
+    .purchase-option-fields textarea { min-height: 76px; }
+
+    @@media (max-width: 800px) { .purchase-option-grid { grid-template-columns: 1fr; } }
 
     .form-group {
         display: flex;
@@ -163,6 +183,20 @@
         color: #aaa;
         font-size: 10px;
         overflow-wrap: anywhere;
+    }
+
+    .gallery-item-remove {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        color: #f2a0a0;
+        font-size: 11px;
+        cursor: pointer;
+    }
+
+    .gallery-item-remove input {
+        accent-color: #e34b4b;
     }
 
     .media-input {
@@ -506,6 +540,18 @@
         font-size: 11px;
         padding: 5px 2px;
     }
+    .form-group.promotion-option {
+        display: flex;
+        align-items: center;
+        flex-direction: row;
+        gap: 11px;
+        padding: 12px 14px;
+        background: #191919;
+        border: 1px solid #303030;
+        border-radius: 7px;
+    }
+    .form-group.promotion-option label { margin: 0; }
+    .form-group.promotion-option input[type="checkbox"] { width: 17px; height: 17px; accent-color: #fff; }
 </style>
 
 <div class="create-page">
@@ -576,8 +622,15 @@
             <div class="form-grid">
 
                 <div class="form-group">
-                    <label asp-for="Price">Fiyat (₺)</label>
-                    <input asp-for="Price" type="number" step="0.01" min="0" />
+                    <label for="Price">Normal fiyat (₺)</label>
+                    <input type="number" id="Price" name="Price" value="@basePrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="0.01" min="0" />
+                </div>
+
+                <div class="form-group">
+                    <label for="DiscountPercentage">İndirim oranı (%)</label>
+                    <input type="number" id="DiscountPercentage" name="DiscountPercentage" value="@discountPercentage" step="1" min="0" max="100" />
+                    <small>Örneğin 20 girersen fiyat otomatik yüzde 20 düşer.</small>
+                    <output id="discountPricePreview" class="discount-price-preview">İndirimli fiyat: —</output>
                 </div>
 
                 <div class="form-group">
@@ -598,6 +651,80 @@
                     </select>
                 </div>
 
+                <div class="form-group full">
+                    <strong>Ana Sayfa Bölümleri</strong>
+                    <small>Oyunun hangi bölümlerde listeleneceğini seç. Tarih ve fiyat koşulları da ilgili bölüme uymalıdır.</small>
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label asp-for="ShowInPopular">Popüler Oyunlar'da göster</label>
+                    <input asp-for="ShowInPopular" type="checkbox" />
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label asp-for="ShowInFeatured">Öne Çıkan Oyunlar'da göster</label>
+                    <input asp-for="ShowInFeatured" type="checkbox" />
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label asp-for="IsBestSeller">Çok Satanlar'da göster</label>
+                    <input asp-for="IsBestSeller" type="checkbox" />
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label asp-for="ShowInUpcoming">Yakında Gelecekler'de göster</label>
+                    <input asp-for="ShowInUpcoming" type="checkbox" />
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label asp-for="ShowInDeals">İndirimler ve Fırsatlar'da göster</label>
+                    <input asp-for="ShowInDeals" type="checkbox" />
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label asp-for="ShowInFreeToPlay">Oynaması Ücretsiz Oyunlar'da göster</label>
+                    <input asp-for="ShowInFreeToPlay" type="checkbox" />
+                </div>
+
+                <div class="form-group promotion-option">
+                    <label asp-for="ShowInNewReleases">Yeni Çıkan Oyunlar'da göster</label>
+                    <input asp-for="ShowInNewReleases" type="checkbox" />
+                </div>
+
+            </div>
+
+            <div class="section-header" style="margin: 28px 0 0; padding: 20px 0 0;">
+                <h2>Satın Alma Paketleri</h2>
+                <p>Etkinleştirdiğin paketler mağaza sayfasında görünür. Paket olmayan oyunlarda normal satın alma alanı kullanılır.</p>
+            </div>
+            <div class="form-grid purchase-option-grid">
+                @for (var i = 0; i < 3; i++)
+                {
+                    var option = purchaseOptions.ElementAtOrDefault(i);
+                    <div class="purchase-option-card">
+                        <div class="purchase-option-heading">
+                            <strong>Paket @(i + 1)</strong>
+                            <label class="purchase-option-enabled" for="PurchaseOptions_@(i)__IsEnabled">
+                                <input type="checkbox" id="PurchaseOptions_@(i)__IsEnabled" name="PurchaseOptions[@i].IsEnabled" value="true" checked="@(option?.IsEnabled == true ? "checked" : null)" />
+                                Etkin
+                            </label>
+                        </div>
+                        <div class="purchase-option-fields">
+                            <div class="form-group">
+                                <label for="PurchaseOptions_@(i)__Name">Paket adı</label>
+                                <input id="PurchaseOptions_@(i)__Name" name="PurchaseOptions[@i].Name" value="@(option?.Name ?? packageDefaults[i])" maxlength="80" placeholder="Örn. Deluxe Paket" />
+                            </div>
+                            <div class="form-group">
+                                <label for="PurchaseOptions_@(i)__Description">Açıklama</label>
+                                <textarea id="PurchaseOptions_@(i)__Description" name="PurchaseOptions[@i].Description" maxlength="2000" placeholder="Pakette neler var?">@option?.Description</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="PurchaseOptions_@(i)__Price">Paket fiyatı (₺)</label>
+                                <input type="number" id="PurchaseOptions_@(i)__Price" name="PurchaseOptions[@i].Price" min="0" step="0.01" value="@((option?.Price ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+                            </div>
+                        </div>
+                    </div>
+                }
             </div>
         </section>
 
@@ -730,6 +857,10 @@
                         <div class="gallery-item">
                             <img src="@image.ImageUrl" alt="Oyun ekran görüntüsü" />
                             <span>@image.ImageType</span>
+                            <label class="gallery-item-remove">
+                                <input type="checkbox" name="RemoveGalleryImageIds" value="@image.Id" />
+                                <span>Bu görseli sil</span>
+                            </label>
                         </div>
                     }
                 </div>
@@ -772,6 +903,10 @@
                         <a href="@video.VideoUrl" target="_blank" rel="noopener noreferrer" style="color:#aaa;font-size:12px;">
                             Videoyu görüntüle
                         </a>
+                        <label class="gallery-item-remove">
+                            <input type="checkbox" name="RemoveGameVideoIds" value="@video.Id" />
+                            <span>Bu fragmanı sil</span>
+                        </label>
                     </div>
                 }
             }
@@ -786,7 +921,8 @@
 
                 <div class="media-card">
                     <h3>Yeni Video Dosyaları</h3>
-                    <input type="file" name="TrailerFiles" accept="video/mp4,video/webm" multiple />
+                    <input type="file" name="TrailerFiles" accept="video/mp4,video/webm,.mp4,.webm" multiple />
+                    <p style="color:#888;font-size:12px;margin-top:8px;">MP4 veya WEBM • Her video en fazla 100 MB</p>
                 </div>
 
                 <div class="media-card">
@@ -900,6 +1036,24 @@
 </div>
 
 <script>
+    (() => {
+        const price = document.getElementById("Price");
+        const percentage = document.getElementById("DiscountPercentage");
+        const preview = document.getElementById("discountPricePreview");
+        const update = () => {
+            if (!price || !percentage || !preview) return;
+            const base = Number(price.value);
+            const rate = Math.min(100, Math.max(0, Number(percentage.value) || 0));
+            const discounted = Math.round((base * (100 - rate) / 100 + Number.EPSILON) * 100) / 100;
+            preview.textContent = Number.isFinite(base)
+                ? `İndirimli fiyat: ₺${discounted.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                : "İndirimli fiyat: —";
+        };
+        price?.addEventListener("input", update);
+        percentage?.addEventListener("input", update);
+        update();
+    })();
+
     function setupMultiPicker(config) {
         const source = document.getElementById(config.sourceId);
         const search = document.getElementById(config.searchId);

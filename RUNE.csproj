@@ -6,6 +6,7 @@
     <UserSecretsId>ee90c1cf-2b01-4472-94be-4d60386e708b</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Database/SeedData/development-storefront.json" />
     <PackageReference Include="AWSSDK.S3" Version="4.0.14.2" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.12" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">

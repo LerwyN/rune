@@ -1,0 +1,516 @@
+{
+  "Version": 1,
+  "Games": [
+    {
+      "Title": "Red Dead Redemption II",
+      "Description": "1899 yılında Amerika'nın vahşi batısında geçen oyun, Arthur Morgan ve Van der Linde çetesinin hayatta kalma mücadelesini konu alır. Değişen dünyada özgürlük, sadakat ve geçmişle yüzleşme üzerine unutulmaz bir hikâye sunar.",
+      "Price": "612.6",
+      "Slug": null,
+      "Developer": "Rockstar Games",
+      "Publisher": "Rockstar Games",
+      "ReleaseDate": "2018-10-18 03:00:00",
+      "CoverImagePath": "/uploads/games/66c0d170637f42689c24941674929cc0.png",
+      "BannerImagePath": "/uploads/games/7b89537d26b4474ab14c16b5a8a6569b.jpg",
+      "IsPublished": true,
+      "IsBestSeller": true,
+      "IsFreeGame": false,
+      "OriginalPrice": 3063,
+      "FreeGameImagePath": null,
+      "FreeUntilUtc": null,
+      "ShowInPopular": true,
+      "ShowInFeatured": true,
+      "ShowInUpcoming": true,
+      "ShowInDeals": true,
+      "ShowInFreeToPlay": true,
+      "ShowInNewReleases": true,
+      "DisplayOrder": 0,
+      "Genres": [
+        "Aksiyon",
+        "Açık Dünya",
+        "Macera"
+      ],
+      "Tags": [
+        "Tek Oyunculu",
+        "Hikâye Odaklı",
+        "Serbest Keşif"
+      ],
+      "Images": [
+        {
+          "DisplayOrder": 0,
+          "ImageType": "Screenshot",
+          "ImageUrl": "/uploads/games/0f8ab546930b4a1e801ed7f447215a3a.jpg",
+          "MediaSource": "Upload"
+        },
+        {
+          "DisplayOrder": 0,
+          "ImageType": "Screenshot",
+          "ImageUrl": "/uploads/games/fb2ca4db23194391b761f030197d38e4.jpg",
+          "MediaSource": "Upload"
+        },
+        {
+          "DisplayOrder": 0,
+          "ImageType": "Screenshot",
+          "ImageUrl": "/uploads/games/b88dd67cd6514ddea536cccb76305d01.jpg",
+          "MediaSource": "Upload"
+        },
+        {
+          "DisplayOrder": 1,
+          "ImageType": "Screenshot",
+          "ImageUrl": "/uploads/games/9eae559f71e042c69b33d5b480934ff3.jpg",
+          "MediaSource": "Upload"
+        },
+        {
+          "DisplayOrder": 4,
+          "ImageType": "Screenshot",
+          "ImageUrl": "/uploads/games/00154ea6af6a4562ab036bab34d6946f.jpg",
+          "MediaSource": "Upload"
+        }
+      ],
+      "Videos": [
+        {
+          "DisplayOrder": 0,
+          "VideoType": "Trailer",
+          "VideoUrl": "/videos/rdr2-trailer-720p.mp4",
+          "Title": "Red Dead Redemption 2 Fragmanı",
+          "MediaSource": "Upload"
+        }
+      ],
+      "PurchaseOptions": [],
+      "SystemRequirements": {
+        "MinimumOS": null,
+        "MinimumProcessor": null,
+        "MinimumMemory": null,
+        "MinimumGraphics": null,
+        "MinimumStorage": null,
+        "RecommendedOS": null,
+        "RecommendedProcessor": null,
+        "RecommendedMemory": null,
+        "RecommendedGraphics": null,
+        "RecommendedStorage": null
+      }
+    },
+    {
+      "Title": "Grand Theft Auto VI",
+      "Description": "Leonida'nın güneşli sokaklarında geçen oyun, Jason Duval ve Lucia Caminos'un suç, para ve özgürlük dolu hikâyesini konu alır. Vice City'den başlayarak geniş bir dünyada geçen macera, suç dünyasının karanlık yüzünü keşfetmenizi sağlar.",
+      "Price": "3999.0",
+      "Slug": "grand-theft-auto-vi",
+      "Developer": "Rockstar Games",
+      "Publisher": "Rockstar Games",
+      "ReleaseDate": "2026-11-19 03:00:00",
+      "CoverImagePath": "/uploads/games/f0f2eacb3c774fa2b6cf67d5e97fb6ef.png",
+      "BannerImagePath": "/uploads/games/128c16a303164861b947c255dadb06d2.jpg",
+      "IsPublished": true,
+      "IsBestSeller": true,
+      "IsFreeGame": false,
+      "OriginalPrice": null,
+      "FreeGameImagePath": null,
+      "FreeUntilUtc": null,
+      "ShowInPopular": true,
+      "ShowInFeatured": true,
+      "ShowInUpcoming": true,
+      "ShowInDeals": true,
+      "ShowInFreeToPlay": true,
+      "ShowInNewReleases": true,
+      "DisplayOrder": 0,
+      "Genres": [
+        "Aksiyon",
+        "Açık Dünya",
+        "Macera"
+      ],
+      "Tags": [
+        "Tek Oyunculu",
+        "Hikâye Odaklı",
+        "Serbest Keşif",
+        "Kontrolcü Desteği"
+      ],
+      "Images": [
+        {
+          "DisplayOrder": 0,
+          "ImageType": "Screenshot",
+          "ImageUrl": "/uploads/games/a8f80c32aabe46689985e70ca0a18a48.jpg",
+          "MediaSource": "Upload"
+        },
+        {
+          "DisplayOrder": 1,
+          "ImageType": "Screenshot",
+          "ImageUrl": "/uploads/games/30e8544f4d6341379ecd18f3dc906b34.jpg",
+          "MediaSource": "Upload"
+        },
+        {
+          "DisplayOrder": 2,
+          "ImageType": "Screenshot",
+          "ImageUrl": "/uploads/games/cfcba3e2f2764b5e912101d49475d786.jpg",
+          "MediaSource": "Upload"
+        },
+        {
+          "DisplayOrder": 3,
+          "ImageType": "Screenshot",
+          "ImageUrl": "/uploads/games/ac1a4da30efd46fd9ed64fe265f7615f.jpg",
+          "MediaSource": "Upload"
+        },
+        {
+          "DisplayOrder": 4,
+          "ImageType": "Screenshot",
+          "ImageUrl": "/uploads/games/dcf79d3a3a8f463eb5b0358934505550.jpg",
+          "MediaSource": "Upload"
+        },
+        {
+          "DisplayOrder": 5,
+          "ImageType": "Screenshot",
+          "ImageUrl": "/uploads/games/1a387fec9f204fa3ad93dc0286b9418e.jpg",
+          "MediaSource": "Upload"
+        }
+      ],
+      "Videos": [],
+      "PurchaseOptions": [
+        {
+          "Name": "Grand Theft Auto VI: Standart Edition Satın Al",
+          "Description": "Standart Edition ile suç, ihanet ve tutku dolu yepyeni bir maceraya adım at. Neon ışıklı Vice City sokaklarından Leonida eyaletinin uçsuz bucaksız bataklıklarına uzanan devasa açık dünyada Jason ve Lucia'nın nefes kesen hikâyesine ortak ol. Şimdiye kadarki en sürükleyici ve dinamik Grand Theft Auto",
+          "Price": 3999,
+          "DisplayOrder": 0,
+          "IsEnabled": true
+        },
+        {
+          "Name": "Grand Theft Auto VI: Ultimate Edition Satın Al",
+          "Description": "Ultimate Edition ile Leonida eyaletindeki deneyimini zirveye taşı. Ana oyuna ek olarak; özel spor ve arazi araçları, kişiselleştirilmiş gravürlü silahlar, 2 özel yan görev, karakterlere özel kıyafet paketleri ve yalnızca Ultimate sahiplerine açık 5 özel modifiye, giyim ve dövme mağazasıyla Vice City",
+          "Price": 4999,
+          "DisplayOrder": 1,
+          "IsEnabled": true
+        }
+      ],
+      "SystemRequirements": {
+        "MinimumOS": null,
+        "MinimumProcessor": null,
+        "MinimumMemory": null,
+        "MinimumGraphics": null,
+        "MinimumStorage": null,
+        "RecommendedOS": null,
+        "RecommendedProcessor": null,
+        "RecommendedMemory": null,
+        "RecommendedGraphics": null,
+        "RecommendedStorage": null
+      }
+    },
+    {
+      "Title": "S.T.A.L.K.E.R. 2: Heart of Chornobyl",
+      "Description": "Çernobil'in tehlikeli ve gizemlerle dolu yasak bölgesinde geçen oyun, oyuncuları mutantlar, ölümcül anomaliler ve düşman gruplarla dolu acımasız bir hayatta kalma mücadelesine sürükler. Değerli eserleri keşfederken bölgenin karanlık sırlarını ortaya çıkarın.",
+      "Price": "3055.44",
+      "Slug": null,
+      "Developer": "GSC Game World",
+      "Publisher": "GSC Game World",
+      "ReleaseDate": null,
+      "CoverImagePath": "/uploads/games/d283899de8e64d7e8820f513e880bf55.jpg",
+      "BannerImagePath": "/uploads/games/06229207eaa24f1cae26c3ee79d4bd8e.jpg",
+      "IsPublished": true,
+      "IsBestSeller": false,
+      "IsFreeGame": false,
+      "OriginalPrice": null,
+      "FreeGameImagePath": null,
+      "FreeUntilUtc": null,
+      "ShowInPopular": true,
+      "ShowInFeatured": true,
+      "ShowInUpcoming": true,
+      "ShowInDeals": true,
+      "ShowInFreeToPlay": true,
+      "ShowInNewReleases": true,
+      "DisplayOrder": 0,
+      "Genres": [],
+      "Tags": [],
+      "Images": [],
+      "Videos": [],
+      "PurchaseOptions": [],
+      "SystemRequirements": {
+        "MinimumOS": null,
+        "MinimumProcessor": null,
+        "MinimumMemory": null,
+        "MinimumGraphics": null,
+        "MinimumStorage": null,
+        "RecommendedOS": null,
+        "RecommendedProcessor": null,
+        "RecommendedMemory": null,
+        "RecommendedGraphics": null,
+        "RecommendedStorage": null
+      }
+    },
+    {
+      "Title": "Black Myth: Wukong",
+      "Description": "Çin mitolojisinden esinlenen oyun, Efsanevi Maymun Kral Sun Wukong'un hikâyesinden yola çıkarak oyuncuları tehlikeli yaratıklar ve güçlü düşmanlarla dolu fantastik bir yolculuğa çıkarır. Geçmişin sırlarını keşfederken zorlu savaşlarda kaderinizi belirleyin.",
+      "Price": "2499.0",
+      "Slug": null,
+      "Developer": "Game Science",
+      "Publisher": "Game Science",
+      "ReleaseDate": null,
+      "CoverImagePath": "/uploads/games/4abd0dfd9b9c41dd8c20830ceca8c75a.png",
+      "BannerImagePath": "/uploads/games/3fb59799402041a2b8632b8b0db421fa.jpg",
+      "IsPublished": true,
+      "IsBestSeller": false,
+      "IsFreeGame": false,
+      "OriginalPrice": null,
+      "FreeGameImagePath": null,
+      "FreeUntilUtc": null,
+      "ShowInPopular": true,
+      "ShowInFeatured": true,
+      "ShowInUpcoming": true,
+      "ShowInDeals": true,
+      "ShowInFreeToPlay": true,
+      "ShowInNewReleases": true,
+      "DisplayOrder": 0,
+      "Genres": [],
+      "Tags": [],
+      "Images": [],
+      "Videos": [],
+      "PurchaseOptions": [],
+      "SystemRequirements": null
+    },
+    {
+      "Title": "Rise of the Tomb Raider",
+      "Description": "Lara Croft, Sibirya'nın dondurucu topraklarında ölümsüzlüğün sırrını barındırdığı söylenen kayıp bir şehri aramaya koyulur. Tehlikeli düşmanlar, zorlu doğa koşulları ve kadim sırlarla dolu bu macerada hayatta kalmak için mücadele eder.",
+      "Price": "1522.0",
+      "Slug": null,
+      "Developer": "Crystal Dynamics",
+      "Publisher": "Square Enix",
+      "ReleaseDate": null,
+      "CoverImagePath": "/uploads/games/16576289f96b470d81f75208a433dea1.png",
+      "BannerImagePath": "/uploads/games/211a908fbd6140cf8541d289d11e6e8c.jpg",
+      "IsPublished": true,
+      "IsBestSeller": false,
+      "IsFreeGame": false,
+      "OriginalPrice": null,
+      "FreeGameImagePath": null,
+      "FreeUntilUtc": null,
+      "ShowInPopular": true,
+      "ShowInFeatured": true,
+      "ShowInUpcoming": true,
+      "ShowInDeals": true,
+      "ShowInFreeToPlay": true,
+      "ShowInNewReleases": true,
+      "DisplayOrder": 0,
+      "Genres": [],
+      "Tags": [],
+      "Images": [],
+      "Videos": [],
+      "PurchaseOptions": [],
+      "SystemRequirements": null
+    },
+    {
+      "Title": "Dying Light: The Beast",
+      "Description": "Kyle Crane, yıllarca süren deneylerin ardından kendisini yarı insana yarı canavara dönüştürenlerden intikam almak için geri döner. Zombilerle dolu Castor Woods bölgesinde hayatta kalmaya çalışırken içindeki canavarın gücünü keşfeder.",
+      "Price": "2269.0",
+      "Slug": null,
+      "Developer": "Techland",
+      "Publisher": "Techland",
+      "ReleaseDate": null,
+      "CoverImagePath": "/uploads/games/ae32fd707b3a4a46bf04105e99be5795.jpg",
+      "BannerImagePath": "/uploads/games/2090cc174fe543a09ab3e3977e8660b8.jpg",
+      "IsPublished": true,
+      "IsBestSeller": false,
+      "IsFreeGame": false,
+      "OriginalPrice": 60,
+      "FreeGameImagePath": null,
+      "FreeUntilUtc": null,
+      "ShowInPopular": true,
+      "ShowInFeatured": true,
+      "ShowInUpcoming": true,
+      "ShowInDeals": true,
+      "ShowInFreeToPlay": true,
+      "ShowInNewReleases": true,
+      "DisplayOrder": 0,
+      "Genres": [],
+      "Tags": [],
+      "Images": [],
+      "Videos": [],
+      "PurchaseOptions": [],
+      "SystemRequirements": {
+        "MinimumOS": null,
+        "MinimumProcessor": null,
+        "MinimumMemory": null,
+        "MinimumGraphics": null,
+        "MinimumStorage": null,
+        "RecommendedOS": null,
+        "RecommendedProcessor": null,
+        "RecommendedMemory": null,
+        "RecommendedGraphics": null,
+        "RecommendedStorage": null
+      }
+    },
+    {
+      "Title": "Counter-Strike 2",
+      "Description": "Source 2 motoruyla baştan yaratılan Counter-Strike 2, efsanevi taktiksel nişancı deneyimini yeni nesil grafikler, dinamik sis fizikleri ve milisaniyelik tepki süresi sunan sub-tick mimarisiyle bir üst seviyeye taşır. Terörist ve Anti-Terörist takımlarının strateji ve refleks odaklı mücadelesinde her raund yeni bir taktik savaşıdır.",
+      "Price": "0.0",
+      "Slug": null,
+      "Developer": "Valve",
+      "Publisher": "Valve",
+      "ReleaseDate": "2023-09-27 03:00:00",
+      "CoverImagePath": "/uploads/games/b29d5fedc4ff43ef9e3a7ac6ec74ba3b.png",
+      "BannerImagePath": "/uploads/games/60f1b8d1aafc4d4ba91c4fc5be319b14.jpg",
+      "IsPublished": true,
+      "IsBestSeller": true,
+      "IsFreeGame": false,
+      "OriginalPrice": null,
+      "FreeGameImagePath": null,
+      "FreeUntilUtc": null,
+      "ShowInPopular": true,
+      "ShowInFeatured": true,
+      "ShowInUpcoming": true,
+      "ShowInDeals": true,
+      "ShowInFreeToPlay": true,
+      "ShowInNewReleases": true,
+      "DisplayOrder": 0,
+      "Genres": [
+        "Aksiyon",
+        "FPS",
+        "Taktiksel Nişancı"
+      ],
+      "Tags": [
+        "Çok Oyunculu",
+        "Rekabetçi",
+        "Dereceli"
+      ],
+      "Images": [],
+      "Videos": [],
+      "PurchaseOptions": [],
+      "SystemRequirements": {
+        "MinimumOS": null,
+        "MinimumProcessor": null,
+        "MinimumMemory": null,
+        "MinimumGraphics": null,
+        "MinimumStorage": null,
+        "RecommendedOS": null,
+        "RecommendedProcessor": null,
+        "RecommendedMemory": null,
+        "RecommendedGraphics": null,
+        "RecommendedStorage": null
+      }
+    }
+  ],
+  "BannerSlides": [
+    {
+      "Position": 1,
+      "GameTitle": null,
+      "Title": "Kış İndirimleri",
+      "Description": "10 Aralık – 10 Ocak tarihleri arasında sevdiğin oyunları kaçırılmayacak indirimlerle keşfet! Kış fırsatlarını kaçırma, oyun koleksiyonunu genişlet!",
+      "ButtonText": "Daha Fazlası",
+      "TargetUrl": "/",
+      "ImagePath": "/uploads/games/13a491327fa54014955b172055b8a47a.jpg",
+      "IsActive": true
+    },
+    {
+      "Position": 2,
+      "GameTitle": null,
+      "Title": "Minecraft",
+      "Description": "Mojang Studios tarafından geliştirilen, bloklardan oluşan prosedürel bir dünyada kaynak toplayıp yapılar inşa ettiğin, hayatta kalma mücadelesi verdiğin veya sınırsız yaratıcılıkla kendi dünyanı tasarladığın açık dünya sandbox oyunudur.",
+      "ButtonText": "Satın Al",
+      "TargetUrl": "/",
+      "ImagePath": "/uploads/games/3c5c0b1ca7bb4134b3bfd2ec01a3b0d2.jpg",
+      "IsActive": true
+    },
+    {
+      "Position": 3,
+      "GameTitle": null,
+      "Title": "THE FINALS",
+      "Description": "Embark Studios tarafından geliştirilen, tamamen yıkılabilir arenalarda 3'er kişilik takımların kasa açıp para çekme (Cashout) noktalarını ele geçirmek için kapıştığı ücretsiz ve yüksek tempolu bir birinci şahıs nişancı (FPS) oyunudur.",
+      "ButtonText": "Ücretsiz",
+      "TargetUrl": "/",
+      "ImagePath": "/uploads/games/6dc472889d66434c80da24d3dd800f0a.jpg",
+      "IsActive": true
+    },
+    {
+      "Position": 4,
+      "GameTitle": null,
+      "Title": "Counter-Strike 2",
+      "Description": "5'e 5 iki takımın bomba kurma veya imha etme üzerine karşılaştığı, yüksek refleks ve takım stratejisi gerektiren rekabetçi bir taktiksel nişancı (FPS) oyunudur",
+      "ButtonText": "Ücretsiz",
+      "TargetUrl": "/",
+      "ImagePath": "/uploads/games/81f73d08c14348c3a712df9cf17757bb.jpg",
+      "IsActive": true
+    },
+    {
+      "Position": 5,
+      "GameTitle": null,
+      "Title": "",
+      "Description": "",
+      "ButtonText": "İncele",
+      "TargetUrl": "/",
+      "ImagePath": null,
+      "IsActive": false
+    },
+    {
+      "Position": 6,
+      "GameTitle": null,
+      "Title": "",
+      "Description": "",
+      "ButtonText": "İncele",
+      "TargetUrl": "/",
+      "ImagePath": null,
+      "IsActive": false
+    }
+  ],
+  "FreeGameOffers": [
+    {
+      "Position": 1,
+      "GameTitle": null,
+      "Title": "Son Günler",
+      "Description": "",
+      "ImagePath": "/uploads/games/e293fd33162f4660bd848dddf4d8da27.jpg",
+      "ButtonText": "Daha Fazlası",
+      "TargetUrl": "/",
+      "FreeUntilUtc": "2027-01-05 09:00:00+00:00",
+      "IsActive": true
+    },
+    {
+      "Position": 2,
+      "GameTitle": null,
+      "Title": "",
+      "Description": "",
+      "ImagePath": null,
+      "ButtonText": "Oyunu İncele",
+      "TargetUrl": "/",
+      "FreeUntilUtc": null,
+      "IsActive": false
+    },
+    {
+      "Position": 3,
+      "GameTitle": null,
+      "Title": "",
+      "Description": "",
+      "ImagePath": null,
+      "ButtonText": "Oyunu İncele",
+      "TargetUrl": "/",
+      "FreeUntilUtc": null,
+      "IsActive": false
+    },
+    {
+      "Position": 4,
+      "GameTitle": null,
+      "Title": "",
+      "Description": "",
+      "ImagePath": null,
+      "ButtonText": "Oyunu İncele",
+      "TargetUrl": "/",
+      "FreeUntilUtc": null,
+      "IsActive": false
+    },
+    {
+      "Position": 5,
+      "GameTitle": null,
+      "Title": "",
+      "Description": "",
+      "ImagePath": null,
+      "ButtonText": "Oyunu İncele",
+      "TargetUrl": "/",
+      "FreeUntilUtc": null,
+      "IsActive": false
+    },
+    {
+      "Position": 6,
+      "GameTitle": null,
+      "Title": "",
+      "Description": "",
+      "ImagePath": null,
+      "ButtonText": "Oyunu İncele",
+      "TargetUrl": "/",
+      "FreeUntilUtc": "2026-12-10 20:51:00+00:00",
+      "IsActive": false
+    }
+  ]
+}

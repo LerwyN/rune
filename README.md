@@ -33,9 +33,6 @@ Modern ve kullanıcı odaklı bir deneyim sunmak amacıyla geliştirilen Rune, o
 
 Rune aktif olarak geliştirilmektedir. Yeni özellikler, iyileştirmeler ve hata düzeltmeleri üzerinde çalışılmaktadır.
 
-## Veritabanı
-
-Geliştirme ortamı `App_Data/rune-dev.db`, yayın ortamı `App_Data/rune.db` dosyasında SQLite kullanır. Yeni veritabanları başlangıç oyun kataloğu ile mağazanın banner ve ücretsiz oyun içeriklerini kaynak koddan alır; kullanıcı hesapları ve yerel veritabanındaki sonradan yapılan yönetici değişiklikleri taşınmaz. Yayın ortamında kalıcı depolama varsa `Database__SqlitePath` değişkeni bu kalıcı diskteki dosya yoluna ayarlanmalıdır.
 
 ## Geliştirici
 

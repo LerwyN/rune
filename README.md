@@ -33,9 +33,9 @@ Modern ve kullanıcı odaklı bir deneyim sunmak amacıyla geliştirilen Rune, o
 
 Rune aktif olarak geliştirilmektedir. Yeni özellikler, iyileştirmeler ve hata düzeltmeleri üzerinde çalışılmaktadır.
 
-## Yayın Veritabanı
+## Veritabanı
 
-Yayın ortamı varsayılan olarak SQLite kullanır. Kalıcı depolama sunan bir hosting ortamında `Database__SqlitePath` değişkenini kalıcı disk üzerindeki `rune.db` dosyasına yönlendirin. Geliştirme ortamı `App_Data/rune-dev.db`, yayın ortamı varsayılan olarak `App_Data/rune.db` kullanır.
+Geliştirme ortamı `App_Data/rune-dev.db` dosyasında SQLite kullanır. Yayın ortamı varsayılan olarak `DATABASE_URL` ile PostgreSQL'e bağlanır. SQLite istenirse `Database__Provider=Sqlite` ve `Database__SqlitePath` yapılandırılmalıdır; bu veritabanı mevcut PostgreSQL verilerini kendiliğinden devralmaz.
 
 ## Geliştirici
 

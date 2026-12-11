@@ -35,6 +35,9 @@ public static class GameCatalogSeeder
                 }
             ],
             IsPublished = true,
+            ShowInPopular = true,
+            ShowInFeatured = true,
+            ShowInNewReleases = true,
             DisplayOrder = 0
         },
         new Game
@@ -49,6 +52,9 @@ public static class GameCatalogSeeder
             CoverImagePath = "/uploads/games/f0f2eacb3c774fa2b6cf67d5e97fb6ef.png",
             BannerImagePath = "/uploads/games/deb04c27701a40b18085d53aef216c87.jpg",
             IsPublished = true,
+            ShowInPopular = true,
+            ShowInFeatured = true,
+            ShowInNewReleases = true,
             DisplayOrder = 1
         },
         new Game
@@ -62,6 +68,9 @@ public static class GameCatalogSeeder
             CoverImagePath = "/uploads/games/d283899de8e64d7e8820f513e880bf55.jpg",
             BannerImagePath = "/uploads/games/06229207eaa24f1cae26c3ee79d4bd8e.jpg",
             IsPublished = true,
+            ShowInPopular = true,
+            ShowInFeatured = true,
+            ShowInNewReleases = true,
             DisplayOrder = 2
         },
         new Game
@@ -75,6 +84,9 @@ public static class GameCatalogSeeder
             CoverImagePath = "/uploads/games/4abd0dfd9b9c41dd8c20830ceca8c75a.png",
             BannerImagePath = "/uploads/games/3fb59799402041a2b8632b8b0db421fa.jpg",
             IsPublished = true,
+            ShowInPopular = true,
+            ShowInFeatured = true,
+            ShowInNewReleases = true,
             DisplayOrder = 3
         },
         new Game
@@ -88,6 +100,9 @@ public static class GameCatalogSeeder
             CoverImagePath = "/uploads/games/16576289f96b470d81f75208a433dea1.png",
             BannerImagePath = "/uploads/games/211a908fbd6140cf8541d289d11e6e8c.jpg",
             IsPublished = true,
+            ShowInPopular = true,
+            ShowInFeatured = true,
+            ShowInNewReleases = true,
             DisplayOrder = 4
         },
         new Game
@@ -101,6 +116,9 @@ public static class GameCatalogSeeder
             CoverImagePath = "/uploads/games/ae32fd707b3a4a46bf04105e99be5795.jpg",
             BannerImagePath = "/uploads/games/2090cc174fe543a09ab3e3977e8660b8.jpg",
             IsPublished = true,
+            ShowInPopular = true,
+            ShowInFeatured = true,
+            ShowInNewReleases = true,
             DisplayOrder = 5
         }
     ];

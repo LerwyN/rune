@@ -273,7 +273,11 @@ public static class DevelopmentStoreSnapshotSeeder
         title is not null && games.TryGetValue(title, out var game) ? game.Id : null;
 
     private static DateTime? ParseDateTime(string? value) =>
-        DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed)
+        DateTime.TryParse(
+            value,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+            out var parsed)
             ? parsed
             : null;
 

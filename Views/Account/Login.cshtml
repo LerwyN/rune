@@ -17,7 +17,7 @@
             <div class="rune-auth-field">
                 <label asp-for="UserName" class="rune-auth-label"></label>
                 <input asp-for="UserName" class="rune-auth-input @(hasLoginError ? "rune-auth-input-invalid" : string.Empty)" autocomplete="username"
-                       placeholder="Kullanıcı Adın" />
+                       placeholder="Kullanıcı adın veya e-posta adresin" />
                 <div asp-validation-summary="ModelOnly" class="rune-auth-validation"></div>
                 <span asp-validation-for="UserName" class="rune-auth-error"></span>
             </div>
@@ -27,8 +27,20 @@
                     <label asp-for="Password" class="rune-auth-label"></label>
                     <a href="#forgot-password" class="rune-auth-link">Şifremi unuttum?</a>
                 </div>
-                <input asp-for="Password" class="rune-auth-input @(hasLoginError ? "rune-auth-input-invalid" : string.Empty)" autocomplete="current-password"
-                       placeholder="Şifren" />
+                <div class="rune-auth-password-input">
+                    <input asp-for="Password" class="rune-auth-input @(hasLoginError ? "rune-auth-input-invalid" : string.Empty)" autocomplete="current-password"
+                           placeholder="Şifren" />
+                    <button type="button" class="rune-auth-password-toggle" data-password-visibility-toggle
+                            aria-label="Şifreyi göster" aria-pressed="false" aria-controls="Password">
+                        <svg data-password-eye viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M2.25 12s3.5-6.5 9.75-6.5 9.75 6.5 9.75 6.5-3.5 6.5-9.75 6.5S2.25 12 2.25 12Z" />
+                            <circle cx="12" cy="12" r="2.5" />
+                        </svg>
+                        <svg data-password-eye-off viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
+                            <path d="m3 3 18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 5.7A10.5 10.5 0 0 1 12 5.5c6.25 0 9.75 6.5 9.75 6.5a16 16 0 0 1-3.05 3.75M6.2 6.2C3.65 7.85 2.25 12 2.25 12s3.5 6.5 9.75 6.5a10.5 10.5 0 0 0 4-.78" />
+                        </svg>
+                    </button>
+                </div>
                 <div asp-validation-summary="ModelOnly" class="rune-auth-validation"></div>
                 <span asp-validation-for="Password" class="rune-auth-error"></span>
             </div>
@@ -88,5 +100,9 @@
             <a asp-controller="Home" asp-action="Privacy" class="rune-auth-page-privacy">Gizlilik Politikası</a>
         </section>
     </main>
+
+@section Scripts {
+    <script src="~/js/site.js" asp-append-version="true"></script>
+}
 
 

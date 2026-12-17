@@ -57,7 +57,7 @@
         <div class="whats-new-main" id="whatsNewMain">
             <header class="whats-new-header">
                 <h2 id="whatsNewTitle">Sürüm notları</h2>
-                <p id="whatsNewDescription">Yenilikler, güncellemeler ve kaldırılanlar.</p>
+                <p id="whatsNewDescription">Yenilikler, güncellemeler, düzeltmeler ve kaldırılanlar.</p>
             </header>
 
             @if (releaseGroups.Count == 0)
@@ -81,7 +81,8 @@
                                 {
                                     (Value: RUNE.Models.ReleaseNotes.ReleaseNoteCategory.New, Label: "Yenilikler", Key: "new"),
                                     (Value: RUNE.Models.ReleaseNotes.ReleaseNoteCategory.Updated, Label: "Güncellenenler", Key: "updated"),
-                                    (Value: RUNE.Models.ReleaseNotes.ReleaseNoteCategory.Removed, Label: "Kaldırılanlar", Key: "removed")
+                                    (Value: RUNE.Models.ReleaseNotes.ReleaseNoteCategory.Removed, Label: "Kaldırılanlar", Key: "removed"),
+                                    (Value: RUNE.Models.ReleaseNotes.ReleaseNoteCategory.Fixed, Label: "Düzeltildi", Key: "fixed")
                                 })
                                 {
                                     var categoryEntries = release.Entries.Where(note => note.Category == category.Value).ToList();

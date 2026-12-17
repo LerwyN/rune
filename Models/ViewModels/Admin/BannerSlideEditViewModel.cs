@@ -13,6 +13,11 @@ public sealed class BannerSlideEditViewModel
     public string TargetUrl { get; set; } = string.Empty;
     public string? ImagePath { get; set; }
     public IFormFile? ImageFile { get; set; }
+    public string? CoverImagePath { get; set; }
+    public IFormFile? CoverImageFile { get; set; }
+    public string SecondaryAction { get; set; } = "None";
+    public bool GiftActionEnabled { get; set; }
+    public bool WishlistActionEnabled { get; set; }
     public bool IsActive { get; set; }
 }
 

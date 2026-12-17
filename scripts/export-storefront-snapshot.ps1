@@ -60,7 +60,7 @@ try {
     $videos = Read-Rows 'SELECT GameId,DisplayOrder,VideoType,VideoUrl,Title,MediaSource FROM GameVideos ORDER BY GameId,DisplayOrder'
     $options = Read-Rows 'SELECT GameId,Name,Description,Price,DisplayOrder,IsEnabled FROM GamePurchaseOptions ORDER BY GameId,DisplayOrder'
     $requirements = Read-Rows 'SELECT GameId,MinimumOS,MinimumProcessor,MinimumMemory,MinimumGraphics,MinimumStorage,RecommendedOS,RecommendedProcessor,RecommendedMemory,RecommendedGraphics,RecommendedStorage FROM GameSystemRequirements'
-    $banners = Read-Rows 'SELECT Position,GameId,Title,Description,ButtonText,TargetUrl,ImagePath,IsActive FROM StoreBannerSlides ORDER BY Position'
+    $banners = Read-Rows 'SELECT Position,GameId,Title,Description,ButtonText,TargetUrl,ImagePath,CoverImagePath,IsActive FROM StoreBannerSlides ORDER BY Position'
     $offers = Read-Rows 'SELECT Position,GameId,Title,Description,ImagePath,ButtonText,TargetUrl,FreeUntilUtc,IsActive FROM FreeGameOffers ORDER BY Position'
 
     $idToTitle = @{}
@@ -121,6 +121,7 @@ try {
             ButtonText = $banner.ButtonText
             TargetUrl = $banner.TargetUrl
             ImagePath = $banner.ImagePath
+             CoverImagePath = $banner.CoverImagePath
             IsActive = $banner.IsActive
         }
     }
@@ -148,7 +149,7 @@ try {
         foreach ($image in $game.Images) { if ($image.ImageUrl) { $assetPaths.Add($image.ImageUrl) } }
         foreach ($video in $game.Videos) { if ($video.VideoUrl) { $assetPaths.Add($video.VideoUrl) } }
     }
-    foreach ($slide in $snapshot.BannerSlides) { if ($slide.ImagePath) { $assetPaths.Add($slide.ImagePath) } }
+    foreach ($slide in $snapshot.BannerSlides) { foreach ($path in @($slide.ImagePath, $slide.CoverImagePath)) { if ($path) { $assetPaths.Add($path) } } }
     foreach ($offer in $snapshot.FreeGameOffers) { if ($offer.ImagePath) { $assetPaths.Add($offer.ImagePath) } }
 
     foreach ($asset in ($assetPaths | Sort-Object -Unique)) {

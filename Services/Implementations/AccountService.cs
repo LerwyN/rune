@@ -8,8 +8,16 @@ public sealed class AccountService(
     UserManager<ApplicationUser> users,
     SignInManager<ApplicationUser> signIn) : IAccountService
 {
-    public Task<SignInResult> SignInAsync(LoginViewModel model) =>
-        signIn.PasswordSignInAsync(model.UserName, model.Password, isPersistent: false, lockoutOnFailure: false);
+    public async Task<SignInResult> SignInAsync(LoginViewModel model)
+    {
+        var login = model.UserName.Trim();
+        var user = await users.FindByNameAsync(login)
+            ?? await users.FindByEmailAsync(login);
+
+        return user is null
+            ? SignInResult.Failed
+            : await signIn.PasswordSignInAsync(user, model.Password, isPersistent: false, lockoutOnFailure: false);
+    }
 
     public async Task<IdentityResult> RegisterAsync(RegisterViewModel model)
     {

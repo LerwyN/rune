@@ -1,8 +1,16 @@
 
+@inject RUNE.Services.ICartService CartService
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-
-
+    var cartHasItems = false;
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        var profileUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (!string.IsNullOrWhiteSpace(profileUserId))
+        {
+            cartHasItems = await CartService.GetCountAsync(profileUserId) > 0;
+        }
+    }
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -31,6 +39,9 @@
                 <strong>@successTitle</strong>
                 <span>@successMessage</span>
             </span>
+            <button class="rune-success-toast-close" type="button" aria-label="Bildirimi kapat">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+            </button>
         </div>
     }
     <header class="site-header">
@@ -86,6 +97,10 @@
                             <span class="profile-info">
                                 <span class="profile-name">@(User.Identity?.Name ?? "Rune User")</span>
                             </span>
+                            @if (cartHasItems)
+                            {
+                                <span class="profile-cart-notification-dot" aria-hidden="true" title="Sepetinde ürün var"></span>
+                            }
                         </button>
                         <div class="profile-dropdown" id="profileDropdown">
                             <div class="profile-dropdown-header">

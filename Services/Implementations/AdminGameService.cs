@@ -228,15 +228,29 @@ public sealed class AdminGameService : IAdminGameService
         return (submittedOptions ?? [])
             .Where(option => option.IsEnabled && !string.IsNullOrWhiteSpace(option.Name))
             .Take(3)
-            .Select((option, index) => new GamePurchaseOption
+            .Select((option, index) =>
             {
-                Name = option.Name.Trim(),
-                Description = string.IsNullOrWhiteSpace(option.Description) ? null : option.Description.Trim(),
-                Price = Math.Max(0m, option.Price),
-                DisplayOrder = index,
-                IsEnabled = true
+                var price = CalculatePurchaseOptionPrice(option, out var originalPrice, out var discount);
+                return new GamePurchaseOption
+                {
+                    Name = option.Name.Trim(),
+                    Description = string.IsNullOrWhiteSpace(option.Description) ? null : option.Description.Trim(),
+                    Price = price,
+                    OriginalPrice = originalPrice,
+                    DiscountPercentage = discount,
+                    DisplayOrder = index,
+                    IsEnabled = true
+                };
             })
             .ToList();
+    }
+
+    private static decimal CalculatePurchaseOptionPrice(GamePurchaseOption option, out decimal? originalPrice, out int discount)
+    {
+        var basePrice = Math.Max(0m, option.OriginalPrice ?? option.Price);
+        discount = Math.Clamp(option.DiscountPercentage, 0, 100);
+        originalPrice = discount > 0 && basePrice > 0 ? basePrice : null;
+        return Math.Round(basePrice * (100m - discount) / 100m, 2, MidpointRounding.AwayFromZero);
     }
 
     private static string NormalizeImageUrl(string value)

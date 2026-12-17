@@ -4,13 +4,15 @@
     var trCulture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
     var releaseDate = Model.ReleaseDate?.ToString("d MMMM yyyy", trCulture);
     var gameInfoImage = Model.BannerImagePath;
+    var coverColorImage = Model.CoverImagePath ?? Model.BannerImagePath ?? Model.Images.OrderBy(image =>
+image.DisplayOrder).Select(image => image.ImageUrl).FirstOrDefault();
     var galleryMedia = Model.Videos.OrderBy(video => video.DisplayOrder).Select(video => new
-        {
-            Path = (string?)video.VideoUrl,
-            Alt = video.Title,
-            Label = $"Fragman: {video.Title}",
-            IsVideo = true
-        })
+    {
+        Path = (string?)video.VideoUrl,
+        Alt = video.Title,
+        Label = $"Fragman: {video.Title}",
+        IsVideo = true
+    })
         .Concat(Model.Images.OrderBy(image => image.DisplayOrder).Select(image => new
         {
             Path = (string?)image.ImageUrl,
@@ -23,15 +25,29 @@
         .Select(group => group.First())
         .ToList();
     var initialMedia = galleryMedia.FirstOrDefault();
-    var hasDiscount = Model.OriginalPrice is > 0 && Model.OriginalPrice.Value > Model.Price;
-    var discountPercentage = hasDiscount
-        ? (int)Math.Round((Model.OriginalPrice!.Value - Model.Price) / Model.OriginalPrice.Value * 100m, MidpointRounding.AwayFromZero)
-        : 0;
     var purchaseOptions = Model.PurchaseOptions
         .Where(option => option.IsEnabled)
         .OrderBy(option => option.DisplayOrder)
         .Take(3)
         .ToList();
+    var nowUtc = DateTimeOffset.UtcNow;
+    var isFreeGame = Model.Price <= 0 || (Model.IsFreeGame &&
+        (!Model.FreeUntilUtc.HasValue || Model.FreeUntilUtc.Value > nowUtc));
+    var hasDiscount = Model.OriginalPrice is > 0 && Model.OriginalPrice.Value > Model.Price;
+    var hasPackageDiscount = purchaseOptions.Any(option => option.OriginalPrice is > 0 && option.OriginalPrice.Value >
+option.Price);
+    var isUpcoming = Model.ShowInUpcoming || (Model.ReleaseDate.HasValue && Model.ReleaseDate.Value.Date > DateTime.Today);
+    var offerDescription = isUpcoming
+        ? $"{Model.Title} henüz yayınlanmadı. Çıkış tarihi yaklaştığında Rune üzerinden tüm detaylarına ulaşabilir ve yayınlanmasını bekleyebilirsin."
+        : hasDiscount || hasPackageDiscount
+            ? $"{Model.Title} şu anda özel indirim fırsatıyla satışta! Kampanya süresince avantajlı fiyatıyla satın alabilir ve oyunun keyfini çıkarabilirsin."
+            : $"{Model.Title} şu anda normal satış fiyatıyla sunulmaktadır. Herhangi bir indirim kampanyası bulunmamaktadır. Mevcut fiyat üzerinden satın alabilirsin.";
+    var discountPercentage = hasDiscount
+        ? (Model.DiscountPercentage > 0
+            ? Model.DiscountPercentage
+            : (int)Math.Round((Model.OriginalPrice!.Value - Model.Price) / Model.OriginalPrice.Value * 100m,
+MidpointRounding.AwayFromZero))
+        : 0;
     var systemRequirement = Model.SystemRequirement;
     var hasSystemRequirements = systemRequirement is not null && new[]
     {
@@ -42,7 +58,7 @@
     }.Any(value => !string.IsNullOrWhiteSpace(value));
 }
 
-<article class="game-store-page my-1">
+<article class="game-store-page my-1" data-dominant-color-image="@coverColorImage">
     <nav class="game-breadcrumb" aria-label="Gezinti yolu">
         <a asp-controller="Home" asp-action="Index">Mağaza</a>
         <span aria-hidden="true">&gt;</span>
@@ -63,33 +79,63 @@
 
     <div class="game-product-layout @(Model.Tag.Count > 0 ? "has-game-tags" : string.Empty)">
         <div class="game-product-main">
-            <section class="game-media-gallery" id="@(Model.Tag.Count == 0 ? "game-overview" : null)" aria-label="@Model.Title görselleri">
-                <div class="game-gallery-stage" tabindex="0" aria-label="Oyun görselleri arasında gezinmek için ok tuşlarını kullanın">
+            <section class="game-media-gallery" id="@(Model.Tag.Count == 0 ? "game-overview" : null)"
+                     aria-label="@Model.Title görselleri">
+                <div class="game-gallery-stage" tabindex="0"
+                     aria-label="Oyun görselleri arasında gezinmek için ok tuşlarını kullanın">
                     @if (initialMedia is not null)
                     {
-                        <img class="game-gallery-main-image" src="@(initialMedia.IsVideo ? null : initialMedia.Path)" alt="@initialMedia.Alt"
-                             hidden="@(initialMedia.IsVideo ? "hidden" : null)" data-gallery-main-image />
+                        <img class="game-gallery-main-image" src="@(initialMedia.IsVideo ? null : initialMedia.Path)"
+                             alt="@initialMedia.Alt" hidden="@(initialMedia.IsVideo ? "hidden" : null)"
+                             data-gallery-main-image />
                         @if (galleryMedia.Any(media => media.IsVideo))
                         {
                             <video class="game-gallery-main-video" src="@(initialMedia.IsVideo ? initialMedia.Path : null)"
                                    hidden="@(initialMedia.IsVideo ? null : "hidden")" playsinline preload="metadata"
                                    aria-label="@initialMedia.Alt" data-gallery-main-video></video>
-                            <div class="game-gallery-video-controls" hidden="@(initialMedia.IsVideo ? null : "hidden")" data-gallery-video-controls>
-                                <input class="game-gallery-video-progress" type="range" min="0" max="1000" value="0" step="1" data-gallery-video-progress aria-label="Video konumu" />
+                            <button class="game-gallery-video-overlay-play" type="button" data-gallery-video-overlay-play
+                                    aria-label="Fragmanı oynat" hidden="@(initialMedia.IsVideo ? null : "hidden")">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m8 5 12 7-12 7z" />
+                                </svg>
+                            </button>
+                            <div class="game-gallery-video-controls" hidden="@(initialMedia.IsVideo ? null : "hidden")"
+                                 data-gallery-video-controls>
+                                <input class="game-gallery-video-progress" type="range" min="0" max="1000" value="0" step="1"
+                                       data-gallery-video-progress aria-label="Video konumu" />
                                 <div class="game-gallery-video-control-row">
-                                    <button class="game-gallery-video-play" type="button" data-gallery-video-play aria-label="Oynat">
-                                        <svg data-video-play-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" /></svg>
-                                        <svg data-video-pause-icon viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7 5h4v14H7zM15 5h4v14h-4z" /></svg>
+                                    <button class="game-gallery-video-play" type="button" data-gallery-video-play
+                                            aria-label="Oynat">
+                                        <svg data-video-play-icon viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="m8 5 12 7-12 7z" />
+                                        </svg>
+                                        <svg data-video-pause-icon viewBox="0 0 24 24" aria-hidden="true" hidden>
+                                            <path d="M7 5h4v14H7zM15 5h4v14h-4z" />
+                                        </svg>
                                     </button>
-                                    <button class="game-gallery-video-icon-button" type="button" data-gallery-video-mute aria-label="Sesi kapat">
-                                        <svg data-video-volume-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5-.5a5 5 0 0 1 0 7m2.5-9.5a8.5 8.5 0 0 1 0 12" /></svg>
-                                    </button>
+                                    <div class="game-gallery-audio-control">
+                                        <button class="game-gallery-video-icon-button" type="button" data-gallery-video-mute
+                                                aria-label="Sesi kapat">
+                                            <svg data-video-volume-on viewBox="0 0 24 24" aria-hidden="true">
+                                                <path
+                                                d="M4 9v6h4l5 4V5L8 9H4zm12.5-.5a5 5 0 0 1 0 7m2.5-9.5a8.5 8.5 0 0 1 0 12" />
+                                            </svg>
+                                            <svg data-video-volume-off viewBox="0 0 24 24" aria-hidden="true" hidden>
+                                                <path d="M4 9v6h4l5 4V5L8 9H4m12 3 5 5m0-5-5 5" />
+                                            </svg>
+                                        </button>
+                                        <input class="game-gallery-video-volume" type="range" min="0" max="1" step="0.05"
+                                               value="1" data-gallery-video-volume aria-label="Ses düzeyi" />
+                                    </div>
                                     <span class="game-gallery-video-time" data-gallery-video-current>0:00</span>
                                     <span class="game-gallery-video-time game-gallery-video-time-separator">/</span>
                                     <span class="game-gallery-video-time" data-gallery-video-duration>0:00</span>
                                     <span class="game-gallery-video-controls-spacer"></span>
-                                    <button class="game-gallery-video-icon-button" type="button" data-gallery-video-fullscreen aria-label="Tam ekran">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" /></svg>
+                                    <button class="game-gallery-video-icon-button" type="button" data-gallery-video-fullscreen
+                                            aria-label="Tam ekran">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" />
+                                        </svg>
                                     </button>
                                 </div>
                             </div>
@@ -98,16 +144,32 @@
                     else
                     {
                         <div class="game-gallery-placeholder" role="img" aria-label="Bu oyun için henüz görsel eklenmedi">
-                            <span>@Model.Title</span>
+                            <span>Bu oyuna ait ekran görüntüleri henüz mevcut değil</span>
                         </div>
+                    }
+                    @if (initialMedia is not null)
+                    {
+                        <button class="game-gallery-image-expand" type="button" data-gallery-image-fullscreen
+                                aria-label="Görseli büyüt" title="Görseli büyüt"
+                                hidden="@(initialMedia.IsVideo ? "hidden" : null)">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" />
+                            </svg>
+                        </button>
                     }
                     @if (galleryMedia.Count > 1)
                     {
-                        <button class="game-gallery-arrow game-gallery-arrow-previous" type="button" data-gallery-prev aria-label="Önceki görsel">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                        <button class="game-gallery-arrow game-gallery-arrow-previous" type="button" data-gallery-prev
+                                aria-label="Önceki görsel">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m15 18-6-6 6-6" />
+                            </svg>
                         </button>
-                        <button class="game-gallery-arrow game-gallery-arrow-next" type="button" data-gallery-next aria-label="Sonraki görsel">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                        <button class="game-gallery-arrow game-gallery-arrow-next" type="button" data-gallery-next
+                                aria-label="Sonraki görsel">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m9 18 6-6-6-6" />
+                            </svg>
                         </button>
                     }
                 </div>
@@ -121,12 +183,14 @@
                             var isActive = index == 0;
                             <button class="game-gallery-thumbnail @(isActive ? "active" : string.Empty)" type="button"
                                     data-gallery-select data-gallery-image="@media.Path" data-gallery-alt="@media.Alt"
-                                    data-gallery-type="@(media.IsVideo ? "video" : "image")"
-                                    aria-label="@media.Label" aria-pressed="@(isActive ? "true" : "false")">
+                                    data-gallery-type="@(media.IsVideo ? "video" : "image")" aria-label="@media.Label"
+                                    aria-pressed="@(isActive ? "true" : "false")">
                                 @if (media.IsVideo)
                                 {
                                     <span class="game-gallery-video-thumbnail" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24"><path d="m9 6 10 6-10 6z" /></svg>
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="m9 6 10 6-10 6z" />
+                                        </svg>
                                     </span>
                                 }
                                 else
@@ -141,88 +205,123 @@
 
             @if (purchaseOptions.Count == 0)
             {
-            <section class="game-offer-bar" aria-label="@Model.Title fiyatı ve işlemleri">
-                <div class="game-offer-copy">
-                    <strong>@Model.Title Satın Al</strong>
-                    <span>@(hasDiscount ? "Özel teklif: indirimli fiyatıyla hemen al" : "Rune mağazasında şimdi mevcut")</span>
-                </div>
-                <div class="game-offer-action-frame">
-                    <div class="game-offer-actions">
-                        <div class="game-offer-price-summary">
-                            @if (hasDiscount)
-                            {
-                                <span class="game-offer-discount" aria-label="Yüzde @discountPercentage indirim">-%@discountPercentage</span>
-                            }
-                            <span class="game-offer-prices">
-                                @if (hasDiscount)
+                <section class="game-offer-bar" aria-label="@Model.Title fiyatı ve işlemleri">
+                    <div class="game-offer-copy">
+                        <strong>@(isUpcoming ? Model.Title : $"{Model.Title} Satın Al")</strong>
+                        <span>@offerDescription</span>
+                    </div>
+                    @if (isUpcoming)
+                    {
+                        <div class="game-upcoming-unavailable" role="status">Henüz satın alamazsın</div>
+                    }
+                    else
+                    {
+                        <div class="game-offer-action-frame">
+                            <div class="game-offer-actions">
+                                <div class="game-offer-price-summary">
+                                    @if (hasDiscount)
+                                    {
+                                        <span class="game-offer-discount"
+                                              aria-label="Yüzde @discountPercentage indirim">-%@discountPercentage</span>
+                                    }
+                                    <span class="game-offer-prices">
+                                        @if (hasDiscount)
+                                        {
+                                            <span class="game-offer-original-price">
+                                                @Model.OriginalPrice!.Value.ToString("C0",
+                                                                                    trCulture)
+                                            </span>
+                                        }
+                                        @if (Model.Price == 0 || (Model.IsFreeGame && (!Model.FreeUntilUtc.HasValue ||
+                                        Model.FreeUntilUtc.Value > DateTimeOffset.UtcNow)))
+                                        {
+                                            <strong>Ücretsiz</strong>
+                                        }
+                                        else if (Model.Price > 0)
+                                        {
+                                            <strong>₺@Model.Price.ToString("N2", trCulture)</strong>
+                                        }
+                                        else
+                                        {
+                                            <strong>Fiyat yakında</strong>
+                                        }
+                                    </span>
+                                </div>
+                                <form asp-controller="Cart" asp-action="Add" method="post">
+                                    <input type="hidden" name="gameId" value="@Model.Id" />
+                                    <button type="submit" class="game-offer-button game-offer-cart-button">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M4 19a2 2 0 1 0 4 0a2 2 0 0 0-4 0" />
+                                            <path d="M12.5 17h-6.5v-14h-2" />
+                                            <path d="M6 5l14 1l-.86 6.017m-2.64 .983h-10.5" />
+                                            <path d="M16 19h6M19 16v6" />
+                                        </svg>
+                                        <span>Sepete Ekle</span>
+                                    </button>
+                                </form>
+                                <form asp-controller="Cart" asp-action="Add" method="post">
+                                    <input type="hidden" name="gameId" value="@Model.Id" />
+                                    <button type="submit" class="game-offer-button game-offer-buy-now-button">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                                            <path d="M3 10h18M7 15h3" />
+                                        </svg>
+                                        <span>Hemen Satın Al</span>
+                                    </button>
+                                </form>
+                                @if (!isFreeGame)
                                 {
-                                    <span class="game-offer-original-price">@Model.OriginalPrice!.Value.ToString("C0", trCulture)</span>
+                                <button class="game-offer-button game-offer-secondary-button" type="button">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
+                                        <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+                                        <path d="M7.5 8a2.5 2.5 0 1 1 0-5c2.4 0 4.5 5 4.5 5s2.1-5 4.5-5a2.5 2.5 0 1 1 0 5z" />
+                                    </svg>
+                                    <span>Hediye Et</span>
+                                </button>
                                 }
-                                @if (Model.Price == 0 || (Model.IsFreeGame && (!Model.FreeUntilUtc.HasValue || Model.FreeUntilUtc.Value > DateTimeOffset.UtcNow)))
+                                @if (User.Identity?.IsAuthenticated == true)
                                 {
-                                    <strong>Ücretsiz</strong>
-                                }
-                                else if (Model.Price > 0)
-                                {
-                                    <strong>₺@Model.Price.ToString("N2", trCulture)</strong>
+                                    <form asp-controller="Wishlist" asp-action="Add" method="post" class="wishlist-action-form">
+                                        <input type="hidden" name="gameId" value="@Model.Id" />
+                                        <input type="hidden" name="returnUrl"
+                                               value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+                                        <button class="game-offer-button game-offer-secondary-button" type="submit"
+                                                aria-label="İstek listesine ekle: @Model.Title">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" />
+                                            </svg>
+                                            <span>İstek Listesi</span>
+                                        </button>
+                                    </form>
                                 }
                                 else
                                 {
-                                    <strong>Fiyat yakında</strong>
+                                    <a class="game-offer-button game-offer-secondary-button" asp-controller="Account"
+                                       asp-action="Login"
+                                       asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
+                                       aria-label="İstek listesine eklemek için giriş yap">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" />
+                                        </svg>
+                                        <span>İstek Listesi</span>
+                                    </a>
                                 }
-                            </span>
+                            </div>
                         </div>
-                        <form asp-controller="Cart" asp-action="Add" method="post">
-                            <input type="hidden" name="gameId" value="@Model.Id" />
-                            <button type="submit" class="game-offer-button game-offer-cart-button">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M4 19a2 2 0 1 0 4 0a2 2 0 0 0-4 0" /><path d="M12.5 17h-6.5v-14h-2" /><path d="M6 5l14 1l-.86 6.017m-2.64 .983h-10.5" /><path d="M16 19h6M19 16v6" />
-                                </svg>
-                                <span>Sepete Ekle</span>
-                            </button>
-                        </form>
-                        <form asp-controller="Cart" asp-action="Add" method="post">
-                            <input type="hidden" name="gameId" value="@Model.Id" />
-                            <button type="submit" class="game-offer-button game-offer-buy-now-button">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3 10h18M7 15h3" /></svg>
-                                <span>Hemen Satın Al</span>
-                            </button>
-                        </form>
-                        <button class="game-offer-button game-offer-secondary-button" type="button">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M3 9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
-                                <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
-                                <path d="M7.5 8a2.5 2.5 0 1 1 0-5c2.4 0 4.5 5 4.5 5s2.1-5 4.5-5a2.5 2.5 0 1 1 0 5z" />
-                            </svg>
-                            <span>Hediye Et</span>
-                        </button>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <form asp-controller="Wishlist" asp-action="Add" method="post" class="wishlist-action-form">
-                                <input type="hidden" name="gameId" value="@Model.Id" />
-                                <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
-                                <button class="game-offer-button game-offer-secondary-button" type="submit" aria-label="İstek listesine ekle: @Model.Title">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" /></svg>
-                                    <span>İstek Listesi</span>
-                                </button>
-                            </form>
-                        }
-                        else
-                        {
-                            <a class="game-offer-button game-offer-secondary-button" asp-controller="Account" asp-action="Login"
-                               asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" aria-label="İstek listesine eklemek için giriş yap">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" /></svg>
-                                <span>İstek Listesi</span>
-                            </a>
-                        }
-                    </div>
-                </div>
-            </section>
+                    }
+                </section>
             }
 
             @if (purchaseOptions.Count > 0)
             {
                 <section class="game-purchase-options-panel" aria-label="@Model.Title oyun paketleri">
+                    <p class="game-purchase-options-status">@offerDescription</p>
                     <div class="game-purchase-options">
                         @foreach (var option in purchaseOptions)
                         {
@@ -231,50 +330,95 @@
                                     <h3>@option.Name</h3>
                                     <p>@(string.IsNullOrWhiteSpace(option.Description) ? "Bu paket için içerik bilgisi henüz eklenmedi." : option.Description)</p>
                                 </div>
-                                <div class="game-purchase-option-buy-frame">
-                                <div class="game-purchase-option-buy">
-                                    <strong>@option.Price.ToString("C2", trCulture)</strong>
-                                    <form asp-controller="Cart" asp-action="Add" method="post">
-                                        <input type="hidden" name="gameId" value="@Model.Id" />
-                                        <input type="hidden" name="purchaseOptionId" value="@option.Id" />
-                                        <button type="submit" class="game-offer-button game-offer-cart-button">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19a2 2 0 1 0 4 0a2 2 0 0 0-4 0" /><path d="M12.5 17h-6.5v-14h-2" /><path d="M6 5l14 1l-.86 6.017m-2.64 .983h-10.5" /><path d="M16 19h6M19 16v6" /></svg>
-                                            <span>Sepete Ekle</span>
-                                        </button>
-                                    </form>
-                                    <form asp-controller="Cart" asp-action="Add" method="post">
-                                        <input type="hidden" name="gameId" value="@Model.Id" />
-                                        <input type="hidden" name="purchaseOptionId" value="@option.Id" />
-                                        <button type="submit" class="game-offer-button game-offer-buy-now-button">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3 10h18M7 15h3" /></svg>
-                                            <span>Hemen Satın Al</span>
-                                        </button>
-                                    </form>
-                                    <button class="game-offer-button game-offer-secondary-button" type="button">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" /><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /><path d="M7.5 8a2.5 2.5 0 1 1 0-5c2.4 0 4.5 5 4.5 5s2.1-5 4.5-5a2.5 2.5 0 1 1 0 5z" /></svg>
-                                        <span>Hediye Et</span>
-                                    </button>
-                                    @if (User.Identity?.IsAuthenticated == true)
-                                    {
-                                        <form asp-controller="Wishlist" asp-action="Add" method="post" class="wishlist-action-form">
-                                            <input type="hidden" name="gameId" value="@Model.Id" />
-                                            <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
-                                            <button class="game-offer-button game-offer-secondary-button" type="submit" aria-label="İstek listesine ekle: @Model.Title @option.Name paketi">
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" /></svg>
-                                                <span>İstek Listesi</span>
+                                @if (isUpcoming)
+                                {
+                                    <div class="game-upcoming-unavailable" role="status">Henüz satın alamazsın</div>
+                                }
+                                else
+                                {
+                                    <div class="game-purchase-option-buy-frame">
+                                        <div class="game-purchase-option-buy">
+                                            <span class="game-purchase-option-pricing">
+                                                @if (option.OriginalPrice is > 0 && option.OriginalPrice.Value > option.Price)
+                                                {
+                                                    <span class="game-offer-discount">-%@option.DiscountPercentage</span>
+                                                    <del>@option.OriginalPrice.Value.ToString("C2", trCulture)</del>
+                                                }
+                                                <strong>@option.Price.ToString("C2", trCulture)</strong>
+                                            </span>
+                                            <form asp-controller="Cart" asp-action="Add" method="post">
+                                                <input type="hidden" name="gameId" value="@Model.Id" />
+                                                <input type="hidden" name="purchaseOptionId" value="@option.Id" />
+                                                <button type="submit" class="game-offer-button game-offer-cart-button">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M4 19a2 2 0 1 0 4 0a2 2 0 0 0-4 0" />
+                                                        <path d="M12.5 17h-6.5v-14h-2" />
+                                                        <path d="M6 5l14 1l-.86 6.017m-2.64 .983h-10.5" />
+                                                        <path d="M16 19h6M19 16v6" />
+                                                    </svg>
+                                                    <span>Sepete Ekle</span>
+                                                </button>
+                                            </form>
+                                            <form asp-controller="Cart" asp-action="Add" method="post">
+                                                <input type="hidden" name="gameId" value="@Model.Id" />
+                                                <input type="hidden" name="purchaseOptionId" value="@option.Id" />
+                                                <button type="submit" class="game-offer-button game-offer-buy-now-button">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                                                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                                                        <path d="M3 10h18M7 15h3" />
+                                                    </svg>
+                                                    <span>Hemen Satın Al</span>
+                                                </button>
+                                            </form>
+                                            @if (!isFreeGame)
+                                            {
+                                            <button class="game-offer-button game-offer-secondary-button" type="button">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path
+                                                    d="M3 9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
+                                                    <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+                                                    <path
+                                                    d="M7.5 8a2.5 2.5 0 1 1 0-5c2.4 0 4.5 5 4.5 5s2.1-5 4.5-5a2.5 2.5 0 1 1 0 5z" />
+                                                </svg>
+                                                <span>Hediye Et</span>
                                             </button>
-                                        </form>
-                                    }
-                                    else
-                                    {
-                                        <a class="game-offer-button game-offer-secondary-button" asp-controller="Account" asp-action="Login"
-                                           asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" aria-label="İstek listesine eklemek için giriş yap">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" /></svg>
-                                            <span>İstek Listesi</span>
-                                        </a>
-                                    }
-                                </div>
-                                </div>
+                                            }
+                                            @if (User.Identity?.IsAuthenticated == true)
+                                            {
+                                                <form asp-controller="Wishlist" asp-action="Add" method="post"
+                                                      class="wishlist-action-form">
+                                                    <input type="hidden" name="gameId" value="@Model.Id" />
+                                                    <input type="hidden" name="returnUrl"
+                                                           value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+                                                    <button class="game-offer-button game-offer-secondary-button" type="submit"
+                                                            aria-label="İstek listesine ekle: @Model.Title @option.Name paketi">
+                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                                                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                            <path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" />
+                                                        </svg>
+                                                        <span>İstek Listesi</span>
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <a class="game-offer-button game-offer-secondary-button" asp-controller="Account"
+                                                   asp-action="Login"
+                                                   asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
+                                                   aria-label="İstek listesine eklemek için giriş yap">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                                                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" />
+                                                    </svg>
+                                                    <span>İstek Listesi</span>
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
+                                }
                             </article>
                         }
                     </div>
@@ -296,11 +440,15 @@
             <dl class="game-purchase-facts" id="game-facts">
                 <div>
                     <dt>Geliştirici</dt>
-                    <dd><span>@(string.IsNullOrWhiteSpace(Model.Developer) ? "Henüz eklenmedi" : Model.Developer)</span></dd>
+                    <dd>
+                        <span>@(string.IsNullOrWhiteSpace(Model.Developer) ? "Henüz eklenmedi" : Model.Developer)</span>
+                    </dd>
                 </div>
                 <div>
                     <dt>Yayıncı</dt>
-                    <dd><span>@(string.IsNullOrWhiteSpace(Model.Publisher) ? "Henüz eklenmedi" : Model.Publisher)</span></dd>
+                    <dd>
+                        <span>@(string.IsNullOrWhiteSpace(Model.Publisher) ? "Henüz eklenmedi" : Model.Publisher)</span>
+                    </dd>
                 </div>
                 <div>
                     <dt>Çıkış Tarihi</dt>
@@ -342,21 +490,81 @@
                 <div class="game-system-requirement-card">
                     <h3>Minimum</h3>
                     <dl>
-                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.MinimumOS)) { <div><dt>İşletim Sistemi</dt><dd>@systemRequirement.MinimumOS</dd></div> }
-                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.MinimumProcessor)) { <div><dt>İşlemci</dt><dd>@systemRequirement.MinimumProcessor</dd></div> }
-                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.MinimumMemory)) { <div><dt>Bellek</dt><dd>@systemRequirement.MinimumMemory</dd></div> }
-                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.MinimumGraphics)) { <div><dt>Ekran Kartı</dt><dd>@systemRequirement.MinimumGraphics</dd></div> }
-                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.MinimumStorage)) { <div><dt>Depolama</dt><dd>@systemRequirement.MinimumStorage</dd></div> }
+                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.MinimumOS))
+                        {
+                            <div>
+                                <dt>İşletim Sistemi</dt>
+                                <dd>@systemRequirement.MinimumOS</dd>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.MinimumProcessor))
+                        {
+                            <div>
+                                <dt>İşlemci</dt>
+                                <dd>@systemRequirement.MinimumProcessor</dd>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.MinimumMemory))
+                        {
+                            <div>
+                                <dt>Bellek</dt>
+                                <dd>@systemRequirement.MinimumMemory</dd>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.MinimumGraphics))
+                        {
+                            <div>
+                                <dt>Ekran Kartı</dt>
+                                <dd>@systemRequirement.MinimumGraphics</dd>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.MinimumStorage))
+                        {
+                            <div>
+                                <dt>Depolama</dt>
+                                <dd>@systemRequirement.MinimumStorage</dd>
+                            </div>
+                        }
                     </dl>
                 </div>
                 <div class="game-system-requirement-card">
                     <h3>Önerilen</h3>
                     <dl>
-                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.RecommendedOS)) { <div><dt>İşletim Sistemi</dt><dd>@systemRequirement.RecommendedOS</dd></div> }
-                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.RecommendedProcessor)) { <div><dt>İşlemci</dt><dd>@systemRequirement.RecommendedProcessor</dd></div> }
-                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.RecommendedMemory)) { <div><dt>Bellek</dt><dd>@systemRequirement.RecommendedMemory</dd></div> }
-                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.RecommendedGraphics)) { <div><dt>Ekran Kartı</dt><dd>@systemRequirement.RecommendedGraphics</dd></div> }
-                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.RecommendedStorage)) { <div><dt>Depolama</dt><dd>@systemRequirement.RecommendedStorage</dd></div> }
+                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.RecommendedOS))
+                        {
+                            <div>
+                                <dt>İşletim Sistemi</dt>
+                                <dd>@systemRequirement.RecommendedOS</dd>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.RecommendedProcessor))
+                        {
+                            <div>
+                                <dt>İşlemci</dt>
+                                <dd>@systemRequirement.RecommendedProcessor</dd>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.RecommendedMemory))
+                        {
+                            <div>
+                                <dt>Bellek</dt>
+                                <dd>@systemRequirement.RecommendedMemory</dd>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.RecommendedGraphics))
+                        {
+                            <div>
+                                <dt>Ekran Kartı</dt>
+                                <dd>@systemRequirement.RecommendedGraphics</dd>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(systemRequirement!.RecommendedStorage))
+                        {
+                            <div>
+                                <dt>Depolama</dt>
+                                <dd>@systemRequirement.RecommendedStorage</dd>
+                            </div>
+                        }
                     </dl>
                 </div>
             </div>

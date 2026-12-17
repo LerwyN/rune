@@ -10,5 +10,7 @@ public sealed class StoreBannerSlide
     public string ButtonText { get; set; } = "İncele";
     public string TargetUrl { get; set; } = "/";
     public string? ImagePath { get; set; }
+    public string? CoverImagePath { get; set; }
+    public string SecondaryAction { get; set; } = "None";
     public bool IsActive { get; set; }
 }

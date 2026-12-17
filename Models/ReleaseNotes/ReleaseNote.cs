@@ -4,7 +4,8 @@ public enum ReleaseNoteCategory
 {
     New,
     Updated,
-    Removed
+    Removed,
+    Fixed
 }
 
 public class ReleaseNote

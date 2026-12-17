@@ -2,10 +2,14 @@
 @{
     var trCulture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
     var imagePath = string.IsNullOrWhiteSpace(Model.BannerImagePath) ? Model.CoverImagePath : Model.BannerImagePath;
-    var isFree = Model.Price == 0 || (Model.IsFreeGame && (!Model.FreeUntilUtc.HasValue || Model.FreeUntilUtc.Value > DateTimeOffset.UtcNow));
+    var isFree = Model.Price == 0 || (Model.IsFreeGame && (!Model.FreeUntilUtc.HasValue || Model.FreeUntilUtc.Value >
+DateTimeOffset.UtcNow));
     var hasDiscount = Model.OriginalPrice is > 0 && Model.OriginalPrice.Value > Model.Price && Model.Price >= 0;
     var discountPercentage = hasDiscount
-        ? (int)Math.Round((Model.OriginalPrice!.Value - Model.Price) / Model.OriginalPrice.Value * 100m, MidpointRounding.AwayFromZero)
+        ? (Model.DiscountPercentage > 0
+            ? Model.DiscountPercentage
+            : (int)Math.Round((Model.OriginalPrice!.Value - Model.Price) / Model.OriginalPrice.Value * 100m,
+MidpointRounding.AwayFromZero))
         : 0;
     var hoverGenres = Model.Genre.Select(genre => genre.Name).Distinct().Take(6);
     var hoverTags = Model.Tag.Select(tag => tag.Name).Distinct().Take(8);
@@ -21,11 +25,9 @@
         }
         else
         {
-            <div class="catalog-game-banner catalog-game-banner-placeholder" aria-label="Oyun görseli bulunmuyor">@Model.Title</div>
-        }
-        @if (hasDiscount)
-        {
-            <span class="catalog-game-discount-badge" aria-label="Yüzde @discountPercentage indirim">-%@discountPercentage</span>
+            <div class="catalog-game-banner catalog-game-banner-placeholder" aria-label="Oyun görseli bulunmuyor">
+                @Model.Title
+            </div>
         }
     </a>
     @if (User.Identity?.IsAuthenticated == true)
@@ -33,8 +35,12 @@
         <form asp-controller="Wishlist" asp-action="Add" method="post" class="wishlist-action-form">
             <input type="hidden" name="gameId" value="@Model.Id" />
             <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
-            <button type="submit" class="catalog-game-wishlist-button" aria-label="İstek listesine ekle: @Model.Title" title="İstek listesine ekle">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" /></svg>
+            <button type="submit" class="catalog-game-wishlist-button" aria-label="İstek listesine ekle: @Model.Title"
+                    title="İstek listesine ekle">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.5" aria-hidden="true">
+                    <path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" />
+                </svg>
             </button>
         </form>
     }
@@ -43,7 +49,10 @@
         <a class="catalog-game-wishlist-button" asp-controller="Account" asp-action="Login"
            asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
            aria-label="İstek listesine eklemek için giriş yap" title="İstek listesine eklemek için giriş yap">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" /></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                 aria-hidden="true">
+                <path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" />
+            </svg>
         </a>
     }
     <div class="catalog-game-info">
@@ -57,8 +66,11 @@
             }
             else if (hasDiscount)
             {
-                <span class="catalog-game-original-price">@Model.OriginalPrice!.Value.ToString("C0", trCulture)</span>
-                <strong>@Model.Price.ToString("C0", trCulture)</strong>
+                <span class="catalog-game-discount-badge" aria-label="Yüzde @discountPercentage indirim">-%@discountPercentage</span>
+                <span class="catalog-game-price-stack">
+                    <span class="catalog-game-original-price">@Model.OriginalPrice!.Value.ToString("C0", trCulture)</span>
+                    <strong>@Model.Price.ToString("C0", trCulture)</strong>
+                </span>
             }
             else if (Model.Price > 0)
             {

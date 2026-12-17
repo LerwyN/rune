@@ -126,6 +126,8 @@ public static class DevelopmentStoreSnapshotSeeder
                 ButtonText = slide.ButtonText,
                 TargetUrl = slide.TargetUrl,
                 ImagePath = slide.ImagePath,
+                CoverImagePath = slide.CoverImagePath ?? slide.ImagePath,
+                SecondaryAction = slide.SecondaryAction ?? "None",
                 IsActive = slide.IsActive
             });
 
@@ -370,6 +372,8 @@ public sealed class DevelopmentBannerSnapshot
     public string ButtonText { get; set; } = string.Empty;
     public string TargetUrl { get; set; } = "/";
     public string? ImagePath { get; set; }
+    public string? CoverImagePath { get; set; }
+    public string? SecondaryAction { get; set; }
     public bool IsActive { get; set; }
 }
 

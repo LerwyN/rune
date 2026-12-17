@@ -12,6 +12,8 @@ public class GamePurchaseOption
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public decimal Price { get; set; }
+    public decimal? OriginalPrice { get; set; }
+    public int DiscountPercentage { get; set; }
     public int DisplayOrder { get; set; }
     public bool IsEnabled { get; set; }
 }

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Rune Admin</title>
-    <link rel="icon" href="/images/icons/RuneIconWhite.png">
+    <link rel="icon" href="/images/Icons/favicon.png">
 
     <style>
         * {
@@ -42,6 +42,21 @@
             padding: 0 13px 32px;
             text-decoration: none;
             color: #fff;
+        }
+
+        .admin-brand-logo {
+            width: 120px;
+            height: 50px;
+            overflow: hidden;
+            margin-left: 12px;
+        }
+
+        .admin-brand-logo img {
+            display: block;
+            width: 120px;
+            height: 120px;
+            max-width: none;
+            transform: translateY(-35px);
         }
 
         .admin-brand strong {
@@ -246,7 +261,9 @@
                asp-action="Index"
                class="admin-brand">
                 <div class="d-flex justify-content-center">
-                    <img src="/images/icons/RuneStore.png" alt="Rune Icon" width="100px" height="auto">
+                    <div class="admin-brand-logo">
+                        <img src="/images/Icons/RuneHeader.png" alt="Rune" width="120" height="120">
+                    </div>
                 </div>
             </a>
 
@@ -286,15 +303,6 @@
                     <span class="link-text">Ücretsiz Oyunlar</span>
                 </a>
 
-                <a asp-area="Admin"
-                   asp-controller="Games"
-                   asp-action="Index"
-                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "" ? "active" : "")">
-                    <span class="sidebar-icon"></span>
-                    <span class="link-text">Ayarlar</span>
-                </a>
-
-                
             </nav>
         </aside>
 

@@ -37,6 +37,7 @@ namespace RUNE.Areas.Admin.Controllers
             string? GalleryImageUrls,
             CancellationToken cancellationToken)
         {
+            NormalizeBlankPurchaseOptionNumbers(game);
             ValidateEnabledPurchaseOptionNames(game);
             if (!ModelState.IsValid)
             {
@@ -96,6 +97,7 @@ namespace RUNE.Areas.Admin.Controllers
             if (existingGame is null)
                 return NotFound();
 
+            NormalizeBlankPurchaseOptionNumbers(game);
             ValidateEnabledPurchaseOptionNames(game);
             if (ModelState.IsValid)
             {
@@ -135,6 +137,29 @@ namespace RUNE.Areas.Admin.Controllers
                 var option = game.PurchaseOptions.ElementAt(index);
                 if (option.IsEnabled && string.IsNullOrWhiteSpace(option.Name))
                     ModelState.AddModelError($"PurchaseOptions[{index}].Name", "Etkin paket için bir ad yazın.");
+            }
+        }
+
+        private void NormalizeBlankPurchaseOptionNumbers(Game game)
+        {
+            for (var index = 0; index < game.PurchaseOptions.Count; index++)
+            {
+                var option = game.PurchaseOptions.ElementAt(index);
+                var priceKey = $"PurchaseOptions[{index}].Price";
+                if (ModelState.TryGetValue(priceKey, out var priceEntry)
+                    && string.IsNullOrWhiteSpace(priceEntry.AttemptedValue))
+                {
+                    option.Price = 0m;
+                    ModelState.Remove(priceKey);
+                }
+
+                var discountKey = $"PurchaseOptions[{index}].DiscountPercentage";
+                if (ModelState.TryGetValue(discountKey, out var discountEntry)
+                    && string.IsNullOrWhiteSpace(discountEntry.AttemptedValue))
+                {
+                    option.DiscountPercentage = 0;
+                    ModelState.Remove(discountKey);
+                }
             }
         }
 

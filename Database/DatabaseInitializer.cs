@@ -37,50 +37,50 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
 
         if (!useSqlite)
         {
-        await context.Database.OpenConnectionAsync();
+            await context.Database.OpenConnectionAsync();
         }
 
         try
         {
-        if (useSqlite)
-        {
-        await context.Database.EnsureCreatedAsync();
+            if (useSqlite)
+            {
+                await context.Database.EnsureCreatedAsync();
 
-        var gameColumns = await context.Database.SqlQueryRaw<string>(
-            "SELECT name AS \"Value\" FROM pragma_table_info('Games')"
-        ).ToListAsync();
-        var existingGameColumns = new HashSet<string>(gameColumns, StringComparer.OrdinalIgnoreCase);
-        foreach (var column in new[]
-        {
+                var gameColumns = await context.Database.SqlQueryRaw<string>(
+                    "SELECT name AS \"Value\" FROM pragma_table_info('Games')"
+                ).ToListAsync();
+                var existingGameColumns = new HashSet<string>(gameColumns, StringComparer.OrdinalIgnoreCase);
+                foreach (var column in new[]
+                {
             "ShowInPopular", "ShowInFeatured", "ShowInUpcoming", "ShowInDeals",
             "ShowInFreeToPlay", "ShowInNewReleases"
         })
-        {
-            if (!existingGameColumns.Contains(column))
-            {
-                await context.Database.ExecuteSqlRawAsync(
-                    $"ALTER TABLE \"Games\" ADD COLUMN \"{column}\" INTEGER NOT NULL DEFAULT 1");
-            }
-        }
-        if (!existingGameColumns.Contains("IsBestSeller"))
-            await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"IsBestSeller\" INTEGER NOT NULL DEFAULT 0");
-        if (!existingGameColumns.Contains("IsFreeGame"))
-            await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"IsFreeGame\" INTEGER NOT NULL DEFAULT 0");
-        if (!existingGameColumns.Contains("OriginalPrice"))
-            await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"OriginalPrice\" NUMERIC NULL");
-        if (!existingGameColumns.Contains("FreeGameImagePath"))
-            await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"FreeGameImagePath\" TEXT NULL");
-        if (!existingGameColumns.Contains("FreeUntilUtc"))
-            await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"FreeUntilUtc\" TEXT NULL");
-        var cartColumns = await context.Database.SqlQueryRaw<string>(
-            "SELECT name AS \"Value\" FROM pragma_table_info('CartItems')"
-        ).ToListAsync();
-        if (!cartColumns.Contains("PurchaseOptionId", StringComparer.OrdinalIgnoreCase))
-            await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"CartItems\" ADD COLUMN \"PurchaseOptionId\" INTEGER NULL");
-        await context.Database.ExecuteSqlRawAsync("DROP INDEX IF EXISTS \"IX_CartItems_UserId_GameId\"");
-        await context.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS \"IX_CartItems_PurchaseOptionId\" ON \"CartItems\" (\"PurchaseOptionId\")");
-        await context.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS \"IX_CartItems_UserId_GameId_PurchaseOptionId\" ON \"CartItems\" (\"UserId\", \"GameId\", \"PurchaseOptionId\")");
-        await context.Database.ExecuteSqlRawAsync("""
+                {
+                    if (!existingGameColumns.Contains(column))
+                    {
+                        await context.Database.ExecuteSqlRawAsync(
+                            $"ALTER TABLE \"Games\" ADD COLUMN \"{column}\" INTEGER NOT NULL DEFAULT 1");
+                    }
+                }
+                if (!existingGameColumns.Contains("IsBestSeller"))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"IsBestSeller\" INTEGER NOT NULL DEFAULT 0");
+                if (!existingGameColumns.Contains("IsFreeGame"))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"IsFreeGame\" INTEGER NOT NULL DEFAULT 0");
+                if (!existingGameColumns.Contains("OriginalPrice"))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"OriginalPrice\" NUMERIC NULL");
+                if (!existingGameColumns.Contains("FreeGameImagePath"))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"FreeGameImagePath\" TEXT NULL");
+                if (!existingGameColumns.Contains("FreeUntilUtc"))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"Games\" ADD COLUMN \"FreeUntilUtc\" TEXT NULL");
+                var cartColumns = await context.Database.SqlQueryRaw<string>(
+                    "SELECT name AS \"Value\" FROM pragma_table_info('CartItems')"
+                ).ToListAsync();
+                if (!cartColumns.Contains("PurchaseOptionId", StringComparer.OrdinalIgnoreCase))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"CartItems\" ADD COLUMN \"PurchaseOptionId\" INTEGER NULL");
+                await context.Database.ExecuteSqlRawAsync("DROP INDEX IF EXISTS \"IX_CartItems_UserId_GameId\"");
+                await context.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS \"IX_CartItems_PurchaseOptionId\" ON \"CartItems\" (\"PurchaseOptionId\")");
+                await context.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS \"IX_CartItems_UserId_GameId_PurchaseOptionId\" ON \"CartItems\" (\"UserId\", \"GameId\", \"PurchaseOptionId\")");
+                await context.Database.ExecuteSqlRawAsync("""
         CREATE TABLE IF NOT EXISTS "StoreBannerSlides" (
             "Id" INTEGER NOT NULL CONSTRAINT "PK_StoreBannerSlides" PRIMARY KEY AUTOINCREMENT,
             "Position" INTEGER NOT NULL,
@@ -93,9 +93,17 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
             "IsActive" INTEGER NOT NULL
         )
         """);
-        await context.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS \"IX_StoreBannerSlides_Position\" ON \"StoreBannerSlides\" (\"Position\")");
-        await context.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS \"IX_StoreBannerSlides_GameId\" ON \"StoreBannerSlides\" (\"GameId\")");
-        await context.Database.ExecuteSqlRawAsync("""
+                var bannerColumns = await context.Database.SqlQueryRaw<string>(
+                    "SELECT name AS \"Value\" FROM pragma_table_info('StoreBannerSlides')"
+                ).ToListAsync();
+                if (!bannerColumns.Contains("CoverImagePath", StringComparer.OrdinalIgnoreCase))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"StoreBannerSlides\" ADD COLUMN \"CoverImagePath\" TEXT NULL");
+                if (!bannerColumns.Contains("SecondaryAction", StringComparer.OrdinalIgnoreCase))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"StoreBannerSlides\" ADD COLUMN \"SecondaryAction\" TEXT NOT NULL DEFAULT 'None'");
+                await context.Database.ExecuteSqlRawAsync("UPDATE \"StoreBannerSlides\" SET \"CoverImagePath\" = \"ImagePath\" WHERE \"CoverImagePath\" IS NULL");
+                await context.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS \"IX_StoreBannerSlides_Position\" ON \"StoreBannerSlides\" (\"Position\")");
+                await context.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS \"IX_StoreBannerSlides_GameId\" ON \"StoreBannerSlides\" (\"GameId\")");
+                await context.Database.ExecuteSqlRawAsync("""
         CREATE TABLE IF NOT EXISTS "FreeGameOffers" (
             "Id" INTEGER NOT NULL CONSTRAINT "PK_FreeGameOffers" PRIMARY KEY AUTOINCREMENT,
             "Position" INTEGER NOT NULL,
@@ -109,9 +117,9 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
             "IsActive" INTEGER NOT NULL
         )
         """);
-        await context.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS \"IX_FreeGameOffers_Position\" ON \"FreeGameOffers\" (\"Position\")");
-        await context.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS \"IX_FreeGameOffers_GameId\" ON \"FreeGameOffers\" (\"GameId\")");
-        await context.Database.ExecuteSqlRawAsync("""
+                await context.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS \"IX_FreeGameOffers_Position\" ON \"FreeGameOffers\" (\"Position\")");
+                await context.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS \"IX_FreeGameOffers_GameId\" ON \"FreeGameOffers\" (\"GameId\")");
+                await context.Database.ExecuteSqlRawAsync("""
         CREATE TABLE IF NOT EXISTS "GamePurchaseOptions" (
             "Id" INTEGER NOT NULL CONSTRAINT "PK_GamePurchaseOptions" PRIMARY KEY AUTOINCREMENT,
             "GameId" INTEGER NOT NULL CONSTRAINT "FK_GamePurchaseOptions_Games_GameId" REFERENCES "Games" ("Id") ON DELETE CASCADE,
@@ -122,8 +130,14 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
             "IsEnabled" INTEGER NOT NULL
         )
         """);
-        await context.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS \"IX_GamePurchaseOptions_GameId\" ON \"GamePurchaseOptions\" (\"GameId\")");
-        await context.Database.ExecuteSqlRawAsync("""
+                var purchaseOptionColumns = await context.Database.SqlQueryRaw<string>(
+                    "SELECT name AS \"Value\" FROM pragma_table_info('GamePurchaseOptions')").ToListAsync();
+                if (!purchaseOptionColumns.Contains("OriginalPrice", StringComparer.OrdinalIgnoreCase))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"GamePurchaseOptions\" ADD COLUMN \"OriginalPrice\" NUMERIC NULL");
+                if (!purchaseOptionColumns.Contains("DiscountPercentage", StringComparer.OrdinalIgnoreCase))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"GamePurchaseOptions\" ADD COLUMN \"DiscountPercentage\" INTEGER NOT NULL DEFAULT 0");
+                await context.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS \"IX_GamePurchaseOptions_GameId\" ON \"GamePurchaseOptions\" (\"GameId\")");
+                await context.Database.ExecuteSqlRawAsync("""
         INSERT INTO "FreeGameOffers" ("Position", "GameId", "Title", "Description", "ImagePath", "ButtonText", "TargetUrl", "FreeUntilUtc", "IsActive")
         SELECT ROW_NUMBER() OVER (ORDER BY g."DisplayOrder", g."Id"), g."Id", g."Title", g."Description",
                COALESCE(g."FreeGameImagePath", g."BannerImagePath", g."CoverImagePath"), 'Oyunu İncele',
@@ -134,66 +148,66 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
         LIMIT 6
         """);
 
-        var existingTableNames = await context.Database.SqlQueryRaw<string>(
-        "SELECT name AS \"Value\" FROM sqlite_master WHERE type = 'table'"
-        ).ToListAsync();
-        var existingTables = new HashSet<string>(existingTableNames, StringComparer.OrdinalIgnoreCase);
-        var currentModelTables = context.Model.GetEntityTypes()
-        .Select(entity => entity.GetTableName())
-        .Where(name => name is not null)
-        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var existingTableNames = await context.Database.SqlQueryRaw<string>(
+                "SELECT name AS \"Value\" FROM sqlite_master WHERE type = 'table'"
+                ).ToListAsync();
+                var existingTables = new HashSet<string>(existingTableNames, StringComparer.OrdinalIgnoreCase);
+                var currentModelTables = context.Model.GetEntityTypes()
+                .Select(entity => entity.GetTableName())
+                .Where(name => name is not null)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        if (currentModelTables.IsSubsetOf(existingTables) && !existingTables.Contains("__EFMigrationsHistory"))
-        {
-        await context.Database.ExecuteSqlRawAsync(
-        "CREATE TABLE \"__EFMigrationsHistory\" (\"MigrationId\" TEXT NOT NULL CONSTRAINT \"PK___EFMigrationsHistory\" PRIMARY KEY, \"ProductVersion\" TEXT NOT NULL)"
-        );
+                if (currentModelTables.IsSubsetOf(existingTables) && !existingTables.Contains("__EFMigrationsHistory"))
+                {
+                    await context.Database.ExecuteSqlRawAsync(
+                    "CREATE TABLE \"__EFMigrationsHistory\" (\"MigrationId\" TEXT NOT NULL CONSTRAINT \"PK___EFMigrationsHistory\" PRIMARY KEY, \"ProductVersion\" TEXT NOT NULL)"
+                    );
 
-        const string productVersion = "10.0.12";
-        foreach (var migrationId in context.Database.GetMigrations())
-        {
-        await context.Database.ExecuteSqlInterpolatedAsync(
-        $"INSERT OR IGNORE INTO \"__EFMigrationsHistory\" (\"MigrationId\", \"ProductVersion\") VALUES ({migrationId}, {productVersion})"
-        );
-        }
-        }
-        }
-        else
-        {
-        await context.Database.ExecuteSqlRawAsync(
-        "SELECT pg_advisory_lock({0})",
-        startupLockId
-        );
+                    const string productVersion = "10.0.12";
+                    foreach (var migrationId in context.Database.GetMigrations())
+                    {
+                        await context.Database.ExecuteSqlInterpolatedAsync(
+                        $"INSERT OR IGNORE INTO \"__EFMigrationsHistory\" (\"MigrationId\", \"ProductVersion\") VALUES ({migrationId}, {productVersion})"
+                        );
+                    }
+                }
+            }
+            else
+            {
+                await context.Database.ExecuteSqlRawAsync(
+                "SELECT pg_advisory_lock({0})",
+                startupLockId
+                );
 
-        startupLockAcquired = true;
+                startupLockAcquired = true;
 
-        await context.Database.MigrateAsync();
-        }
+                await context.Database.MigrateAsync();
+            }
 
-        // Rolleri oluştur.
-        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+            // Rolleri oluştur.
+            var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
-        string[] roles = { "User", "Admin" };
+            string[] roles = { "User", "Admin" };
 
-        foreach (var role in roles)
-        {
-        if (!await roleManager.RoleExistsAsync(role))
-        {
-        var roleResult = await roleManager.CreateAsync(new IdentityRole(role));
+            foreach (var role in roles)
+            {
+                if (!await roleManager.RoleExistsAsync(role))
+                {
+                    var roleResult = await roleManager.CreateAsync(new IdentityRole(role));
 
-        if (!roleResult.Succeeded)
-        {
-        throw new InvalidOperationException(
-        $"'{role}' rolü oluşturulamadı: "
-        + string.Join(", ", roleResult.Errors.Select(e => e.Description))
-        );
-        }
-        }
-        }
+                    if (!roleResult.Succeeded)
+                    {
+                        throw new InvalidOperationException(
+                        $"'{role}' rolü oluşturulamadı: "
+                        + string.Join(", ", roleResult.Errors.Select(e => e.Description))
+                        );
+                    }
+                }
+            }
 
-        // Oyun türlerini oluşturma.
-        string[] genreNames =
-        {
+            // Oyun türlerini oluşturma.
+            string[] genreNames =
+            {
         // Aksiyon ve Macera
         "Aksiyon",
         "Macera",
@@ -236,17 +250,17 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
         "Görsel Roman",
         };
 
-        foreach (var genreName in genreNames)
-        {
-        if (!await context.Genres.AnyAsync(genre => genre.Name == genreName))
-        {
-        context.Genres.Add(new Genre { Name = genreName });
-        }
-        }
-        await context.SaveChangesAsync();
+            foreach (var genreName in genreNames)
+            {
+                if (!await context.Genres.AnyAsync(genre => genre.Name == genreName))
+                {
+                    context.Genres.Add(new Genre { Name = genreName });
+                }
+            }
+            await context.SaveChangesAsync();
 
-        string[] tagNames =
-        {
+            string[] tagNames =
+            {
         // Çok Oyunculu
         "PvP",
         "PvE",
@@ -271,70 +285,71 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
         "Mod Desteği",
         };
 
-        foreach (var tagName in tagNames)
-        {
-        if (!await context.Tags.AnyAsync(tag => tag.Name == tagName))
-        {
-        context.Tags.Add(new Tag { Name = tagName });
-        }
-        }
-        await context.SaveChangesAsync();
+            foreach (var tagName in tagNames)
+            {
+                if (!await context.Tags.AnyAsync(tag => tag.Name == tagName))
+                {
+                    context.Tags.Add(new Tag { Name = tagName });
+                }
+            }
+            await context.SaveChangesAsync();
 
-        // Yerel SQLite geliştirme veritabanı GitHub'a gönderilmediğinden,
-        // geliştirme deposundaki güvenli mağaza anlık görüntüsü yayın veritabanına uygulanır.
-        await GameCatalogSeeder.SeedAsync(context);
-        await DevelopmentStoreSnapshotSeeder.SeedAsync(context);
-        await ReleaseNoteSeeder.SeedAsync(context, "Beta 0.1.1");
+            // Yerel SQLite geliştirme veritabanı GitHub'a gönderilmediğinden,
+            // geliştirme deposundaki güvenli mağaza anlık görüntüsü yayın veritabanına uygulanır.
+            await GameCatalogSeeder.SeedAsync(context);
+            await DevelopmentStoreSnapshotSeeder.SeedAsync(context);
+            await ReleaseNoteSeeder.SeedAsync(context, "Beta 0.1.2");
 
-        // Belirlenen yönetici hesabına Admin rolü ata.
-        var adminEmail = _configuration["RUNE_ADMIN_EMAIL"];
+            // Belirlenen yönetici hesabına Admin rolü ata.
+            var adminEmail = _configuration["RUNE_ADMIN_EMAIL"];
 
-        if (!string.IsNullOrWhiteSpace(adminEmail))
-        {
-        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+            if (!string.IsNullOrWhiteSpace(adminEmail))
+            {
+                var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
 
-        var adminUser = await userManager.FindByEmailAsync(adminEmail.Trim());
+                var adminUser = await userManager.FindByEmailAsync(adminEmail.Trim());
 
-        if (adminUser == null)
-        {
-        throw new InvalidOperationException(
-        "Admin hesabı bulunamadı. Önce Rune üzerinden kayıt olun."
-        );
-        }
-        if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
-        {
-        var result = await userManager.AddToRoleAsync(adminUser, "Admin");
+                if (adminUser == null)
+                {
+                    throw new InvalidOperationException(
+                    "Admin hesabı bulunamadı. Önce Rune üzerinden kayıt olun."
+                    );
+                }
+                if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+                {
+                    var result = await userManager.AddToRoleAsync(adminUser, "Admin");
 
-        if (!result.Succeeded)
-        {
-        throw new InvalidOperationException(
-        "Admin rolü atanamadı: "
-        + string.Join(", ", result.Errors.Select(e => e.Description))
-        );
-        }
-        }
-        }
+                    if (!result.Succeeded)
+                    {
+                        throw new InvalidOperationException(
+                        "Admin rolü atanamadı: "
+                        + string.Join(", ", result.Errors.Select(e => e.Description))
+                        );
+                    }
+                }
+            }
         }
         finally
         {
-        try
-        {
-        if (startupLockAcquired)
-        {
-        await context.Database.ExecuteSqlRawAsync(
-        "SELECT pg_advisory_unlock({0})",
-        startupLockId
-        );
+            try
+            {
+                if (startupLockAcquired)
+                {
+                    await context.Database.ExecuteSqlRawAsync(
+                    "SELECT pg_advisory_unlock({0})",
+                    startupLockId
+                    );
+                }
+            }
+            finally
+            {
+                if (!useSqlite)
+                {
+                    await context.Database.CloseConnectionAsync();
+                }
+            }
         }
-        }
-        finally
-        {
-        if (!useSqlite)
-        {
-        await context.Database.CloseConnectionAsync();
-        }
-        }
-        }    }
+    }
 }
 
 

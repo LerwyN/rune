@@ -262,6 +262,9 @@ namespace RUNE.Migrations
                     b.Property<int>("GameId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("DiscountPercentage")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("PurchaseOptionId")
                         .HasColumnType("integer");
 
@@ -337,6 +340,9 @@ namespace RUNE.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<decimal?>("OriginalPrice")
+                        .HasColumnType("numeric");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("numeric");
@@ -597,11 +603,18 @@ namespace RUNE.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("CoverImagePath")
+                        .HasColumnType("text");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("ImagePath")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SecondaryAction")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")

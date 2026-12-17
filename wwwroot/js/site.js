@@ -14,6 +14,77 @@ let setMobileMenuOpen = () => {};
 let setMobileAccountOpen = () => {};
 const siteHeader = document.querySelector(".site-header");
 
+const gameStorePage = document.querySelector(".game-store-page[data-dominant-color-image]");
+if (gameStorePage) {
+  const coverColorSource = gameStorePage.dataset.dominantColorImage;
+  if (coverColorSource) {
+    const coverColorImage = new Image();
+    coverColorImage.crossOrigin = "anonymous";
+    coverColorImage.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 32;
+        canvas.height = 32;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        if (!context) return;
+
+        context.drawImage(coverColorImage, 0, 0, canvas.width, canvas.height);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        const colors = new Map();
+        for (let index = 0; index < pixels.length; index += 4) {
+          const red = pixels[index];
+          const green = pixels[index + 1];
+          const blue = pixels[index + 2];
+          if (pixels[index + 3] < 128 || Math.max(red, green, blue) < 38) continue;
+
+          const bucket = [red, green, blue].map((value) => Math.min(7, Math.floor(value / 32)));
+          const key = bucket.join(",");
+          const saturation = (Math.max(red, green, blue) - Math.min(red, green, blue)) / Math.max(red, green, blue);
+          colors.set(key, (colors.get(key) || 0) + 1 + saturation * 0.4);
+        }
+
+        const dominantColor = [...colors.entries()].sort((first, second) => second[1] - first[1])[0]?.[0];
+        if (!dominantColor) return;
+        const rgb = dominantColor.split(",").map((bucket) => Math.min(255, Number(bucket) * 32 + 16));
+        gameStorePage.style.setProperty("--game-cover-dominant", rgb.join(" "));
+      } catch {
+        // Keep the subtle fallback glow if the image cannot be sampled.
+      }
+    };
+    coverColorImage.src = coverColorSource;
+  }
+}
+
+document.querySelectorAll("img").forEach((image) => {
+  image.draggable = false;
+});
+
+document.querySelectorAll(".rune-success-toast").forEach((toast) => {
+  toast.querySelector(".rune-success-toast-close")?.addEventListener("click", () => {
+    toast.classList.add("is-dismissed");
+    window.setTimeout(() => toast.remove(), 200);
+  });
+});
+
+document.addEventListener("dragstart", (event) => {
+  if (event.target instanceof HTMLImageElement) event.preventDefault();
+});
+
+document.querySelectorAll("[data-password-visibility-toggle]").forEach((toggle) => {
+  const passwordInput = toggle.closest(".rune-auth-password-input")?.querySelector("input");
+  if (!passwordInput) return;
+
+  toggle.addEventListener("click", () => {
+    const showPassword = passwordInput.type === "password";
+    passwordInput.type = showPassword ? "text" : "password";
+    toggle.setAttribute("aria-pressed", String(showPassword));
+    toggle.setAttribute("aria-label", showPassword ? "Şifreyi gizle" : "Şifreyi göster");
+    toggle.querySelector("[data-password-eye]")?.toggleAttribute("hidden", showPassword);
+    toggle.querySelector("[data-password-eye-off]")?.toggleAttribute("hidden", !showPassword);
+    passwordInput.focus();
+  });
+});
+
 document.querySelectorAll(".rune-login-page .rune-auth-form").forEach((form) => {
   form.addEventListener("submit", (event) => {
     if (!form.checkValidity()) return;
@@ -38,11 +109,14 @@ if (gameGalleryStage) {
   const galleryVideo = gameGalleryStage.querySelector("[data-gallery-main-video]");
   const galleryVideoControls = gameGalleryStage.querySelector("[data-gallery-video-controls]");
   const galleryVideoPlay = gameGalleryStage.querySelector("[data-gallery-video-play]");
+  const galleryVideoOverlayPlay = gameGalleryStage.querySelector("[data-gallery-video-overlay-play]");
   const galleryVideoProgress = gameGalleryStage.querySelector("[data-gallery-video-progress]");
   const galleryVideoCurrent = gameGalleryStage.querySelector("[data-gallery-video-current]");
   const galleryVideoDuration = gameGalleryStage.querySelector("[data-gallery-video-duration]");
   const galleryVideoMute = gameGalleryStage.querySelector("[data-gallery-video-mute]");
+  const galleryVideoVolume = gameGalleryStage.querySelector("[data-gallery-video-volume]");
   const galleryVideoFullscreen = gameGalleryStage.querySelector("[data-gallery-video-fullscreen]");
+  const galleryImageFullscreen = gameGalleryStage.querySelector("[data-gallery-image-fullscreen]");
   const galleryThumbnails = Array.from(document.querySelectorAll("[data-gallery-select]"));
   const previousGalleryButton = gameGalleryStage.querySelector("[data-gallery-prev]");
   const nextGalleryButton = gameGalleryStage.querySelector("[data-gallery-next]");
@@ -53,6 +127,7 @@ if (gameGalleryStage) {
   let galleryPointerStart = null;
   let galleryArrowHideTimeout = null;
   let galleryVideoControlsHideTimeout = null;
+  let lastVideoVolume = galleryVideo?.volume || 1;
 
   const revealGalleryArrows = () => {
     gameGalleryStage.classList.remove("is-arrows-hidden");
@@ -83,6 +158,7 @@ if (gameGalleryStage) {
   const syncVideoControls = () => {
     if (!galleryVideo) return;
     const isPlaying = !galleryVideo.paused && !galleryVideo.ended;
+    gameGalleryStage.classList.toggle("is-video-paused", !isPlaying && !galleryVideo.hidden && Boolean(galleryVideo.currentSrc));
     const playIcon = galleryVideoPlay?.querySelector("[data-video-play-icon]");
     const pauseIcon = galleryVideoPlay?.querySelector("[data-video-pause-icon]");
     if (playIcon) playIcon.hidden = isPlaying;
@@ -94,7 +170,14 @@ if (gameGalleryStage) {
       galleryVideoProgress.value = String(galleryVideo.duration ? Math.round((galleryVideo.currentTime / galleryVideo.duration) * 1000) : 0);
       galleryVideoProgress.style.setProperty("--video-progress", `${galleryVideoProgress.value / 10}%`);
     }
-    galleryVideoMute?.setAttribute("aria-label", galleryVideo.muted ? "Sesi aç" : "Sesi kapat");
+    const isMuted = galleryVideo.muted || galleryVideo.volume === 0;
+    galleryVideoMute?.setAttribute("aria-label", isMuted ? "Sesi aç" : "Sesi kapat");
+    galleryVideoMute?.querySelector("[data-video-volume-on]")?.toggleAttribute("hidden", isMuted);
+    galleryVideoMute?.querySelector("[data-video-volume-off]")?.toggleAttribute("hidden", !isMuted);
+    if (galleryVideoVolume) {
+      galleryVideoVolume.value = isMuted ? "0" : String(galleryVideo.volume);
+      galleryVideoVolume.style.setProperty("--volume-level", `${Number(galleryVideoVolume.value) * 100}%`);
+    }
   };
 
   const showGalleryImage = (index) => {
@@ -109,6 +192,8 @@ if (gameGalleryStage) {
       galleryVideo.src = activeThumbnail.dataset.galleryImage;
       galleryVideo.setAttribute("aria-label", activeThumbnail.dataset.galleryAlt || "Oyun fragmanı");
       if (galleryVideoControls) galleryVideoControls.hidden = false;
+      if (galleryVideoOverlayPlay) galleryVideoOverlayPlay.hidden = false;
+      if (galleryImageFullscreen) galleryImageFullscreen.hidden = true;
       galleryVideo.load();
       galleryVideo.play().catch(() => {});
     } else if (galleryImage) {
@@ -116,6 +201,8 @@ if (gameGalleryStage) {
       window.clearTimeout(galleryVideoControlsHideTimeout);
       gameGalleryStage.classList.remove("is-video-controls-hidden");
       if (galleryVideoControls) galleryVideoControls.hidden = true;
+      if (galleryVideoOverlayPlay) galleryVideoOverlayPlay.hidden = true;
+      gameGalleryStage.classList.remove("is-video-paused");
       if (galleryVideo) {
         galleryVideo.hidden = true;
         galleryVideo.removeAttribute("src");
@@ -124,6 +211,7 @@ if (gameGalleryStage) {
       galleryImage.hidden = false;
       galleryImage.src = activeThumbnail.dataset.galleryImage;
       galleryImage.alt = activeThumbnail.dataset.galleryAlt || "Oyun görseli";
+      if (galleryImageFullscreen) galleryImageFullscreen.hidden = false;
     }
 
     galleryThumbnails.forEach((thumbnail, thumbnailIndex) => {
@@ -148,6 +236,9 @@ if (gameGalleryStage) {
     if (galleryVideo.paused) galleryVideo.play().catch(() => {});
     else galleryVideo.pause();
   });
+  galleryVideoOverlayPlay?.addEventListener("click", () => {
+    galleryVideo?.play().catch(() => {});
+  });
   galleryVideo?.addEventListener("play", () => {
     syncVideoControls();
     revealGalleryVideoControls();
@@ -169,7 +260,20 @@ if (gameGalleryStage) {
   });
   galleryVideoMute?.addEventListener("click", () => {
     if (!galleryVideo) return;
-    galleryVideo.muted = !galleryVideo.muted;
+    if (galleryVideo.muted || galleryVideo.volume === 0) {
+      galleryVideo.volume = Math.max(lastVideoVolume, 0.1);
+      galleryVideo.muted = false;
+    } else {
+      lastVideoVolume = galleryVideo.volume;
+      galleryVideo.muted = true;
+    }
+    syncVideoControls();
+  });
+  galleryVideoVolume?.addEventListener("input", () => {
+    if (!galleryVideo) return;
+    galleryVideo.volume = Number(galleryVideoVolume.value);
+    if (galleryVideo.volume > 0) lastVideoVolume = galleryVideo.volume;
+    galleryVideo.muted = galleryVideo.volume === 0;
     syncVideoControls();
   });
   galleryVideoFullscreen?.addEventListener("click", () => {
@@ -177,6 +281,23 @@ if (gameGalleryStage) {
     if (document.fullscreenElement) document.exitFullscreen?.();
     else gameGalleryStage.requestFullscreen?.();
   });
+  galleryImageFullscreen?.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else gameGalleryStage.requestFullscreen?.();
+  });
+  gameGalleryStage.addEventListener("click", (event) => {
+    if (!galleryVideo || galleryVideo.hidden || event.target.closest("button, input")) return;
+    if (galleryVideo.paused) galleryVideo.play().catch(() => {});
+    else galleryVideo.pause();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.code !== "Space" || !galleryVideo || galleryVideo.hidden || !galleryVideo.currentSrc) return;
+    if (event.target.closest("input, textarea, select, button, [contenteditable='true']")) return;
+    event.preventDefault();
+    if (galleryVideo.paused) galleryVideo.play().catch(() => {});
+    else galleryVideo.pause();
+  });
+  syncVideoControls();
   previousGalleryButton?.addEventListener("click", () => showGalleryImage(activeGalleryIndex - 1));
   nextGalleryButton?.addEventListener("click", () => showGalleryImage(activeGalleryIndex + 1));
 
@@ -283,6 +404,59 @@ carouselButtonsByScroller.forEach((buttons, scroller) => {
   scroller.addEventListener("scroll", updateScrollButtons, { passive: true });
   window.addEventListener("resize", updateScrollButtons, { passive: true });
   updateScrollButtons();
+});
+
+document.querySelectorAll(".catalog-games").forEach((scroller) => {
+  if (window.matchMedia("(min-width: 1201px)").matches) return;
+
+  let mouseDown = false;
+  let startX = 0;
+  let startScrollLeft = 0;
+  let didDrag = false;
+  let suppressClickUntil = 0;
+
+  const finishDrag = () => {
+    if (!mouseDown) return;
+    mouseDown = false;
+    scroller.classList.remove("is-dragging");
+
+    if (didDrag) {
+      suppressClickUntil = Date.now() + 500;
+    }
+  };
+
+  scroller.addEventListener("mousedown", (event) => {
+    if (event.button !== 0) return;
+
+    mouseDown = true;
+    startX = event.clientX;
+    startScrollLeft = scroller.scrollLeft;
+    didDrag = false;
+  });
+
+  window.addEventListener("mousemove", (event) => {
+    if (!mouseDown) return;
+
+    const distance = event.clientX - startX;
+    if (Math.abs(distance) > 5 && !didDrag) {
+      didDrag = true;
+      scroller.classList.add("is-dragging");
+    }
+    if (!didDrag) return;
+
+    scroller.scrollLeft = startScrollLeft - distance;
+    event.preventDefault();
+  }, true);
+
+  window.addEventListener("mouseup", finishDrag, true);
+  window.addEventListener("blur", finishDrag);
+  scroller.addEventListener("click", (event) => {
+    if (Date.now() > suppressClickUntil) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    suppressClickUntil = 0;
+  }, true);
 });
 
 const storeSearch = document.querySelector("#storeSearch");
@@ -706,6 +880,8 @@ const featuredGames = featuredOptions.map((option) => ({
   title: option.dataset.featuredTitle || "",
   description: option.dataset.featuredDescription || "",
   image: option.dataset.featuredImage || "",
+  secondaryAction: option.dataset.featuredAction || "None",
+  isFree: option.dataset.featuredFree === "true",
 }));
 
 const featuredBanner = document.querySelector("#featuredBanner");
@@ -750,17 +926,27 @@ function showFeaturedGame() {
   }
 
   const wishlistButton = document.querySelector("#bannerWishlistButton");
-  if (wishlistButton) {
-    const wishlistContainer = wishlistButton.closest(".wishlist-action-form") || wishlistButton;
-    wishlistContainer.style.display = game.gameId ? "" : "none";
-    if (game.gameId && wishlistButton.tagName === "A") {
+  const wishlistForm = document.querySelector("#bannerWishlistAction");
+  const wishlistContainer = wishlistForm || wishlistButton;
+  const enabledBannerActions = new Set(game.secondaryAction.split(",").map((action) => action.trim()));
+  const hasWishlistAction = enabledBannerActions.has("Wishlist");
+  const hasGiftAction = enabledBannerActions.has("Gift");
+  if (wishlistContainer) {
+    wishlistContainer.style.display = hasWishlistAction && game.gameId ? "" : "none";
+    if (hasWishlistAction && game.gameId && wishlistButton?.tagName === "A") {
       const returnUrl = `${window.location.pathname}${window.location.search}`;
       wishlistButton.href = `/Account/Login?returnUrl=${encodeURIComponent(returnUrl)}`;
     }
   }
-  const wishlistGameId = wishlistButton?.closest("form")?.querySelector('input[name="gameId"]');
+  const wishlistGameId = wishlistForm?.querySelector('input[name="gameId"]');
   if (wishlistGameId && game.gameId) wishlistGameId.value = String(game.gameId);
   if (wishlistButton) wishlistButton.setAttribute("aria-label", `İstek listesine ekle: ${game.title}`);
+  const giftButton = document.querySelector("#bannerGiftButton");
+  if (giftButton) {
+    giftButton.style.display = hasGiftAction && game.gameId && !game.isFree ? "" : "none";
+    giftButton.href = detailsUrl;
+    giftButton.setAttribute("aria-label", `Hediye et: ${game.title}`);
+  }
   
 clearTimeout(bannerTransitionTimeout);
   featuredBanner.classList.add("banner-entering");

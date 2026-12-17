@@ -30,6 +30,10 @@ public sealed class AdminHomeContentService(
                         ButtonText = slide.ButtonText,
                         TargetUrl = slide.TargetUrl,
                         ImagePath = slide.ImagePath,
+                        CoverImagePath = slide.CoverImagePath ?? slide.ImagePath,
+                        SecondaryAction = slide.SecondaryAction,
+                        GiftActionEnabled = slide.SecondaryAction.Split(',', StringSplitOptions.TrimEntries).Contains("Gift"),
+                        WishlistActionEnabled = slide.SecondaryAction.Split(',', StringSplitOptions.TrimEntries).Contains("Wishlist"),
                         IsActive = slide.IsActive
                     };
             }).ToList()
@@ -46,18 +50,31 @@ public sealed class AdminHomeContentService(
             var submitted = model.Slides?.FirstOrDefault(item => item is not null && item.Position == position)
                 ?? new BannerSlideEditViewModel { Position = position };
             var old = previous.FirstOrDefault(item => item.Position == position);
-            var imagePath = old?.ImagePath;
+            var imagePath = string.IsNullOrWhiteSpace(submitted.ImagePath) && submitted.GameId == old?.GameId
+                ? old?.ImagePath
+                : submitted.ImagePath;
             if (submitted.ImageFile is { Length: > 0 })
                 imagePath = await imageStorage.StoreAsync(submitted.ImageFile, cancellationToken);
+            var coverImagePath = string.IsNullOrWhiteSpace(submitted.CoverImagePath) && submitted.GameId == old?.GameId
+                ? old?.CoverImagePath ?? old?.ImagePath
+                : submitted.CoverImagePath;
+            if (submitted.CoverImageFile is { Length: > 0 })
+                coverImagePath = await imageStorage.StoreAsync(submitted.CoverImageFile, cancellationToken);
+            var enabledActions = new List<string>();
+            if (submitted.GiftActionEnabled) enabledActions.Add("Gift");
+            if (submitted.WishlistActionEnabled) enabledActions.Add("Wishlist");
+            var secondaryAction = enabledActions.Count == 0 ? "None" : string.Join(",", enabledActions);
 
             if (submitted.IsActive)
             {
                 if (string.IsNullOrWhiteSpace(submitted.Title) || string.IsNullOrWhiteSpace(imagePath)
+                    || string.IsNullOrWhiteSpace(coverImagePath)
                     || string.IsNullOrWhiteSpace(submitted.ButtonText)
+                    || secondaryAction != "None" && !submitted.GameId.HasValue
                     || (submitted.GameId.HasValue && await games.GetPublishedByIdAsync(submitted.GameId.Value, cancellationToken) is null)
                     || (!submitted.GameId.HasValue && !IsSafeTarget(submitted.TargetUrl))
                     || !string.IsNullOrWhiteSpace(submitted.TargetUrl) && !IsSafeTarget(submitted.TargetUrl))
-                    throw new InvalidDataException($"{position}. banner etkinse başlık, görsel, düğme ve hedef adresi zorunludur. Katalog oyunu seçmek isteğe bağlıdır.");
+                    throw new InvalidDataException($"{position}. banner etkinse başlık, banner ve kapak görseli, düğme ve hedef adresi zorunludur. Katalog oyunu seçmek isteğe bağlıdır.");
             }
 
             var targetUrl = string.IsNullOrWhiteSpace(submitted.TargetUrl) && submitted.GameId.HasValue
@@ -73,6 +90,8 @@ public sealed class AdminHomeContentService(
                 ButtonText = string.IsNullOrWhiteSpace(submitted.ButtonText) ? "İncele" : submitted.ButtonText.Trim(),
                 TargetUrl = targetUrl,
                 ImagePath = imagePath,
+                CoverImagePath = coverImagePath,
+                SecondaryAction = secondaryAction,
                 IsActive = submitted.IsActive
             });
         }

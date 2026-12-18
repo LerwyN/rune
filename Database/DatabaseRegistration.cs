@@ -15,6 +15,7 @@ public static class DatabaseRegistration
             ? configuration["DATABASE_URL"]
             : connectionString;
     }
+
     public static bool UsesSqlite(IConfiguration configuration)
     {
         // Bağlantı dizesi, yerel SQLite varsayılanından önceliklidir.

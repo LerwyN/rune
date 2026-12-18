@@ -10,7 +10,7 @@ public interface IImageStorageService
 public sealed class ImageStorageNotConfiguredException : InvalidOperationException
 {
     public ImageStorageNotConfiguredException()
-        : base("Neon Object Storage yapılandırılmamış. Görsel yüklemek için Render ortamına Neon bucket ayarlarını ekleyin.")
+        : base("Görsel yüklemek için yerel ve yayın ortamlarında aynı S3 uyumlu nesne deposu yapılandırılmalıdır.")
     {
     }
 }

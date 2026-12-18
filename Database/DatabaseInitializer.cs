@@ -23,10 +23,7 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
 
     public async Task InitializeAsync()
     {
-        var useSqlite = string.Equals(
-            _configuration["Database:Provider"],
-            "Sqlite",
-            StringComparison.OrdinalIgnoreCase);
+        var useSqlite = DatabaseRegistration.UsesSqlite(_configuration);
         using var scope = _scopeFactory.CreateScope();
         var services = scope.ServiceProvider;
 
@@ -294,11 +291,16 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
             }
             await context.SaveChangesAsync();
 
-            // Yerel SQLite geliştirme veritabanı GitHub'a gönderilmediğinden,
-            // geliştirme deposundaki güvenli mağaza anlık görüntüsü yayın veritabanına uygulanır.
-            await GameCatalogSeeder.SeedAsync(context);
+            // Başlangıç içeriğini yalnızca veritabanı gerçekten boşsa ekle.
+            // Her açılışta katalog tohumlamak, yönetimden silinen oyunları geri getirebilir.
+            if (!await context.Games.AnyAsync())
+                await GameCatalogSeeder.SeedAsync(context);
+
+            // Kaynak kodundaki başlangıç kataloğunu yalnızca bir kez içe aktar.
+            // Sonraki yönetim değişiklikleri veritabanında kalır ve uygulama açılışında ezilmez.
             await DevelopmentStoreSnapshotSeeder.SeedAsync(context);
-            await ReleaseNoteSeeder.SeedAsync(context, "Beta 0.1.2");
+            if (!await context.Notes.AnyAsync())
+                await ReleaseNoteSeeder.SeedAsync(context, "Beta 0.1.2");
 
             // Belirlenen yönetici hesabına Admin rolü ata.
             var adminEmail = _configuration["RUNE_ADMIN_EMAIL"];

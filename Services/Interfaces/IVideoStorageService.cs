@@ -10,7 +10,7 @@ public interface IVideoStorageService
 public sealed class VideoStorageNotConfiguredException : InvalidOperationException
 {
     public VideoStorageNotConfiguredException()
-        : base("Video depolama alanı yapılandırılmamış. Geliştirme ortamında yerel depolama, yayın ortamında S3 uyumlu bucket ayarları gerekir.")
+        : base("Paylaşılan veritabanında video kullanmak için yerel ve yayın ortamlarında aynı S3 uyumlu nesne deposu yapılandırılmalıdır.")
     {
     }
 }

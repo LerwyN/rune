@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using RUNE.Database;
 
 namespace RUNE.Services;
 
@@ -12,13 +13,17 @@ public sealed class VideoStorageService : IVideoStorageService
     private const long MaxVideoBytes = 100 * 1024 * 1024;
     private readonly IAmazonS3? _s3;
     private readonly string? _bucket;
+    private readonly string? _endpoint;
     private readonly IWebHostEnvironment _environment;
+    private readonly bool _usesSharedDatabase;
 
     public VideoStorageService(IConfiguration configuration, IWebHostEnvironment environment, IAmazonS3? s3 = null)
     {
         _environment = environment;
         _s3 = s3;
         _bucket = configuration["NeonStorage:Bucket"];
+        _endpoint = configuration["AWS_ENDPOINT_URL_S3"]?.TrimEnd('/');
+        _usesSharedDatabase = !DatabaseRegistration.UsesSqlite(configuration);
     }
 
     public async Task<string> StoreAsync(IFormFile file, CancellationToken cancellationToken = default)
@@ -48,12 +53,14 @@ public sealed class VideoStorageService : IVideoStorageService
                 ContentType = contentType
             }, cancellationToken);
 
-            var endpoint = Environment.GetEnvironmentVariable("AWS_ENDPOINT_URL_S3")?.TrimEnd('/');
-            if (!string.IsNullOrWhiteSpace(endpoint))
-                return $"{endpoint}/{Uri.EscapeDataString(_bucket)}/{key}";
+            if (!string.IsNullOrWhiteSpace(_endpoint))
+                return $"{_endpoint}/{Uri.EscapeDataString(_bucket)}/{key}";
 
             throw new VideoStorageNotConfiguredException();
         }
+
+        if (_usesSharedDatabase)
+            throw new VideoStorageNotConfiguredException();
 
         if (!_environment.IsDevelopment())
             throw new VideoStorageNotConfiguredException();

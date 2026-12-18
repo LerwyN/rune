@@ -8,15 +8,33 @@ namespace RUNE.Database;
 
 public static class DatabaseRegistration
 {
+    private static string? GetPostgresConnectionString(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("DATABASE_URL");
+        return string.IsNullOrWhiteSpace(connectionString)
+            ? configuration["DATABASE_URL"]
+            : connectionString;
+    }
+    public static bool UsesSqlite(IConfiguration configuration)
+    {
+        // Bağlantı dizesi, yerel SQLite varsayılanından önceliklidir.
+        // Böylece geliştirme ortamı, yayındaki uygulamayla aynı PostgreSQL veritabanını kullanabilir.
+        var connectionString = GetPostgresConnectionString(configuration);
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            return false;
+
+        return string.Equals(
+            configuration["Database:Provider"],
+            "Sqlite",
+            StringComparison.OrdinalIgnoreCase);
+    }
+
     public static IServiceCollection AddRuneDatabase(
         this IServiceCollection services,
         IConfiguration configuration,
         IHostEnvironment environment)
     {
-        var useSqlite = string.Equals(
-            configuration["Database:Provider"],
-            "Sqlite",
-            StringComparison.OrdinalIgnoreCase);
+        var useSqlite = UsesSqlite(configuration);
 
         if (useSqlite)
         {
@@ -30,8 +48,7 @@ public static class DatabaseRegistration
         }
         else
         {
-            var connectionString = configuration.GetConnectionString("DATABASE_URL")
-                ?? configuration["DATABASE_URL"];
+            var connectionString = GetPostgresConnectionString(configuration);
             if (string.IsNullOrWhiteSpace(connectionString))
                 throw new InvalidOperationException("PostgreSQL connection string is missing. Set ConnectionStrings:DATABASE_URL or DATABASE_URL.");
 

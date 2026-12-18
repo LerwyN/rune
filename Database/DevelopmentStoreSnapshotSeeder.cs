@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Reflection;
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +15,7 @@ namespace RUNE.Database;
 public static class DevelopmentStoreSnapshotSeeder
 {
     private const string ResourceSuffix = "Database.SeedData.development-storefront.json";
+    private const string MarkerKey = "development-storefront:initial-v2";
 
     public static async Task SeedAsync(ApplicationDbContext context, CancellationToken cancellationToken = default)
     {
@@ -34,12 +34,10 @@ public static class DevelopmentStoreSnapshotSeeder
         using var buffer = new MemoryStream();
         await resource.CopyToAsync(buffer, cancellationToken);
         var snapshotBytes = buffer.ToArray();
-        var snapshotHash = Convert.ToHexString(SHA256.HashData(snapshotBytes)).ToLowerInvariant();
-        var markerKey = $"development-storefront:{snapshotHash}";
 
         var alreadyApplied = await context.Database.SqlQueryRaw<int>(
             "SELECT COUNT(*) AS \"Value\" FROM \"AppDataSeedMarkers\" WHERE \"Key\" = {0}",
-            markerKey).SingleAsync(cancellationToken);
+            MarkerKey).SingleAsync(cancellationToken);
         if (alreadyApplied > 0)
             return;
 
@@ -148,7 +146,7 @@ public static class DevelopmentStoreSnapshotSeeder
         await context.SaveChangesAsync(cancellationToken);
         var appliedAtUtc = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO \"AppDataSeedMarkers\" (\"Key\", \"AppliedAtUtc\") VALUES ({markerKey}, {appliedAtUtc})",
+            $"INSERT INTO \"AppDataSeedMarkers\" (\"Key\", \"AppliedAtUtc\") VALUES ({MarkerKey}, {appliedAtUtc})",
             cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
@@ -226,6 +224,8 @@ public static class DevelopmentStoreSnapshotSeeder
 
             option.Description = desired.Description;
             option.Price = desired.Price;
+            option.OriginalPrice = desired.OriginalPrice;
+            option.DiscountPercentage = desired.DiscountPercentage;
             option.DisplayOrder = desired.DisplayOrder;
             option.IsEnabled = desired.IsEnabled;
         }
@@ -349,6 +349,8 @@ public sealed class DevelopmentPurchaseOptionSnapshot
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public decimal Price { get; set; }
+    public decimal? OriginalPrice { get; set; }
+    public int DiscountPercentage { get; set; }
     public int DisplayOrder { get; set; }
     public bool IsEnabled { get; set; }
 }

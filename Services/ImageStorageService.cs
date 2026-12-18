@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Amazon.S3;
 using Amazon.S3.Model;
+using RUNE.Database;
 
 namespace RUNE.Services;
 
@@ -13,7 +14,9 @@ public sealed class ImageStorageService : IImageStorageService
     private const long MaxImageBytes = 10 * 1024 * 1024;
     private readonly IAmazonS3? _s3;
     private readonly string? _bucket;
+    private readonly string? _endpoint;
     private readonly IWebHostEnvironment _environment;
+    private readonly bool _usesSharedDatabase;
 
     public ImageStorageService(
         IConfiguration configuration,
@@ -23,6 +26,8 @@ public sealed class ImageStorageService : IImageStorageService
         _environment = environment;
         _s3 = s3;
         _bucket = configuration["NeonStorage:Bucket"];
+        _endpoint = configuration["AWS_ENDPOINT_URL_S3"]?.TrimEnd('/');
+        _usesSharedDatabase = !DatabaseRegistration.UsesSqlite(configuration);
     }
 
     public async Task<string> StoreAsync(IFormFile file, CancellationToken cancellationToken = default)
@@ -41,14 +46,18 @@ public sealed class ImageStorageService : IImageStorageService
                 ContentType = contentType
             }, cancellationToken);
 
-            var endpoint = Environment.GetEnvironmentVariable("AWS_ENDPOINT_URL_S3")?.TrimEnd('/');
-            if (string.IsNullOrWhiteSpace(endpoint))
+            if (string.IsNullOrWhiteSpace(_endpoint))
             {
                 throw new ImageStorageNotConfiguredException();
             }
 
-            return $"{endpoint}/{Uri.EscapeDataString(_bucket)}/{key}";
+            return $"{_endpoint}/{Uri.EscapeDataString(_bucket)}/{key}";
         }
+
+        // Render yerel disk yoluna erişemez. Yalnızca bu bilgisayarda bulunan
+        // bir dosyaya ortak veritabanından başvuru kaydetmek yerine açık hata ver.
+        if (_usesSharedDatabase)
+            throw new ImageStorageNotConfiguredException();
 
         if (!_environment.IsDevelopment())
         {

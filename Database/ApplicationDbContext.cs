@@ -30,6 +30,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<ApplicationUser>()
+            .HasIndex(user => user.NormalizedHandle)
+            .IsUnique()
+            .HasFilter("\"IsHandleUnique\" = TRUE AND \"NormalizedHandle\" IS NOT NULL")
+            .HasDatabaseName("UserHandleIndex");
+
         modelBuilder.Entity<Game>()
             .HasIndex(game => game.Slug)
             .IsUnique();

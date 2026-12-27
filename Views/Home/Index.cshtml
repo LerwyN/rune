@@ -27,22 +27,35 @@ game.OriginalPrice.Value > 0
     var bannerSlides = Model.BannerSlides.Where(slide => slide.IsActive).OrderBy(slide => slide.Position).ToList();
     if (bannerSlides.Count == 0)
     {
-        bannerSlides = featuredGames.Select((game, index) => new RUNE.Models.Entities.StoreBannerSlide
-        {
-            Id = game.Id,
-            Position = index + 1,
-            Title = game.Title,
-            Description = game.Description,
-            GameId = game.Id,
-            ButtonText = "İncele",
-            TargetUrl = Url.Action("Details", "Games", new { id = game.Id }) ?? "/",
-            ImagePath = string.IsNullOrWhiteSpace(game.BannerImagePath) ? game.CoverImagePath : game.BannerImagePath,
-            CoverImagePath = game.CoverImagePath,
-            IsActive = true
-        }).ToList();
+        bannerSlides = featuredGames.Where(game => !string.IsNullOrWhiteSpace(game.BannerImagePath))
+            .Select((game, index) => new RUNE.Models.Entities.StoreBannerSlide
+            {
+                Id = game.Id,
+                Position = index + 1,
+                Title = game.Title,
+                Description = game.Description,
+                GameId = game.Id,
+                ButtonText = "İncele",
+                TargetUrl = Url.Action("Details", "Games", new { id = game.Id }) ?? "/",
+                ImagePath = game.BannerImagePath,
+                IsActive = true
+            }).ToList();
     }
     var initialBannerSlide = bannerSlides.FirstOrDefault();
+    var initialBannerTargetUrl = initialBannerSlide?.GameId is int bannerGameId
+        ? Url.Action("Details", "Games", new { id = bannerGameId }) ?? initialBannerSlide.TargetUrl
+        : initialBannerSlide?.TargetUrl ?? "/";
     var initialBannerImage = initialBannerSlide?.ImagePath ?? string.Empty;
+    var initialBannerGame = initialBannerSlide?.GameId is int initialGameId
+        ? allGames.FirstOrDefault(game => game.Id == initialGameId)
+        : null;
+    var initialBannerOriginalPrice = initialBannerGame?.OriginalPrice ?? initialBannerGame?.Price ?? 0m;
+    var initialBannerDiscount = initialBannerGame is not null && initialBannerOriginalPrice > initialBannerGame.Price
+        ? (initialBannerGame.DiscountPercentage > 0
+            ? initialBannerGame.DiscountPercentage
+            : (int)Math.Round((initialBannerOriginalPrice - initialBannerGame.Price) / initialBannerOriginalPrice * 100m,
+                MidpointRounding.AwayFromZero))
+        : 0;
     var freeGameIds = allGames
         .Where(game => game.Price <= 0 || (game.IsFreeGame && (!game.FreeUntilUtc.HasValue || game.FreeUntilUtc.Value > nowUtc)))
         .Select(game => game.Id)
@@ -60,16 +73,101 @@ game.OriginalPrice.Value > 0
             <button id="storeSearchButton" type="button" aria-label="Mağazada ara">
                 <img src="https://img.icons8.com/?size=100&id=TQPOC8XaUqZ0&format=png&color=ffffff" alt="" />
             </button>
-            <input id="storeSearch" placeholder="Mağaza'da Ara..." aria-label="Mağazada oyun ara" />
+            <input id="storeSearch" placeholder="Mağaza'da Ara..." aria-label="Mağazada oyun ara"
+                   aria-controls="storeSearchSuggestions" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+            <button id="storeSearchClear" class="store-search-clear" type="button" aria-label="Aramayı temizle" hidden>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+            </button>
+        </div>
+        <section id="storeSearchSuggestions" class="store-search-suggestions" aria-label="Arama sonuçları" hidden>
+            <h2 class="store-search-suggestions-heading">Arama sonuçları</h2>
+            <div id="storeSearchSuggestionList" class="store-search-suggestion-list" role="listbox"></div>
+            <p id="storeSearchNoResults" class="store-search-no-results" hidden>Yazım hatası yapmış olabilirsin ya da aradığın oyun henüz mağazada yok.</p>
+            <a class="store-search-browse-link" asp-controller="Home" asp-action="Browse">Gelişmiş Arama</a>
+        </section>
+        <div id="storeSearchCatalogSource" hidden aria-hidden="true">
+            @foreach (var game in allGames)
+            {
+                var isSearchFree = game.Price <= 0 || (game.IsFreeGame && (!game.FreeUntilUtc.HasValue || game.FreeUntilUtc.Value > nowUtc));
+                var originalPrice = game.OriginalPrice ?? game.Price;
+                var discountPercentage = originalPrice > game.Price && originalPrice > 0
+                    ? (game.DiscountPercentage > 0
+                        ? game.DiscountPercentage
+                        : (int)Math.Round((originalPrice - game.Price) / originalPrice * 100m, MidpointRounding.AwayFromZero))
+                    : 0;
+                <a href="@Url.Action("Details", "Games", new { id = game.Id })"
+                   data-search-title="@game.Title"
+                   data-search-image="@(string.IsNullOrWhiteSpace(game.BannerImagePath) ? game.CoverImagePath : game.BannerImagePath)"
+                   data-search-price="@game.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                   data-search-original-price="@originalPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                   data-search-discount="@discountPercentage"
+                   data-search-free="@isSearchFree"></a>
+            }
         </div>
     </div>
     <nav class="store-subnav" aria-label="Mağaza menüsü">
-        <a href="#featuredBanner" class="active">Ana Sayfa</a>
-        <a href="#bestSellersScrollerHeading">Çok Satanlar</a>
-        <a href="#upcomingGamesScroller">Yakında</a>
-        <a href="#free-games-heading">Ücretsiz</a>
-        <a asp-controller="Home" asp-action="Browse">Göz At</a>
+        <button class="store-subnav-toggle" type="button" aria-expanded="false" aria-controls="storeSubnavMenu">
+            <span>Göz At</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+        <div class="store-subnav-menu" id="storeSubnavMenu">
+            <a href="#featuredBanner" class="active">Ana Sayfa</a>
+            <a href="#bestSellersScrollerHeading">Çok Satanlar</a>
+            <a href="#featured-games-heading">Yeni Çıkanlar</a>
+            <a href="#upcomingGamesScroller">Yakında</a>
+            <a href="#free-games-heading">Ücretsiz</a>
+            <a asp-controller="Home" asp-action="Browse" asp-fragment="categories">Kategoriler</a>
+            <a asp-controller="Home" asp-action="Browse">Göz At</a>
+        </div>
+        <div class="store-subnav-desktop">
+            <div class="store-subnav-group">
+                <button class="store-subnav-group-toggle" type="button" aria-expanded="false" aria-controls="storeBrowseMenu">
+                    Göz At <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                </button>
+                <div class="store-subnav-dropdown" id="storeBrowseMenu" hidden>
+                    <a href="#featuredBanner">Ana Sayfa</a>
+                    <a href="#bestSellersScrollerHeading">Çok Satanlar</a>
+                    <a href="#featured-games-heading">Yeni Çıkanlar</a>
+                    <a href="#upcomingGamesScroller">Yakında</a>
+                    <a href="#free-games-heading">Ücretsiz</a>
+                    <a asp-controller="Home" asp-action="Browse">Tüm Oyunları Gör</a>
+                </div>
+            </div>
+            <div class="store-subnav-group">
+                <button class="store-subnav-group-toggle" type="button" aria-expanded="false" aria-controls="storeRecommendationsMenu">
+                    Tavsiyeler <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                </button>
+                <div class="store-subnav-dropdown" id="storeRecommendationsMenu" hidden>
+                    <a href="#featured-games-heading">Öne Çıkanlar</a>
+                    <a href="#all-games-heading">Popüler Oyunlar</a>
+                    <a href="#bestSellersScrollerHeading">Çok Satanlar</a>
+                </div>
+            </div>
+            <div class="store-subnav-group">
+                <button class="store-subnav-group-toggle" type="button" aria-expanded="false" aria-controls="storeCategoriesMenu">
+                    Kategoriler <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                </button>
+                <div class="store-subnav-dropdown" id="storeCategoriesMenu" hidden>
+                    <a href="#free-games-heading">Ücretsiz Oyunlar</a>
+                    <a href="#upcomingGamesScroller">Yakında Gelecekler</a>
+                    <a asp-controller="Home" asp-action="Browse">Tüm Kategoriler</a>
+                </div>
+            </div>
+        </div>
     </nav>
+    <div class="store-banner-actions" aria-label="Hesap kısayolları">
+        <a asp-controller="Cart" asp-action="Index" class="store-banner-action" aria-label="Sepet" data-tooltip="Sepet">
+            <svg b-wuk0uby2ss="" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path b-wuk0uby2ss="" d="M4 19a2 2 0 1 0 4 0a2 2 0 0 0-4 0"></path><path b-wuk0uby2ss="" d="M15 19a2 2 0 1 0 4 0a2 2 0 0 0-4 0"></path><path b-wuk0uby2ss="" d="M17 17H6V3H4"></path><path b-wuk0uby2ss="" d="m6 5 14 1-1 7H6"></path></svg>
+            @await Component.InvokeAsync("CartCount")
+        </a>
+        <a asp-controller="Wishlist" asp-action="Index" class="store-banner-action" aria-label="İstek Listesi" data-tooltip="İstek Listesi">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 21l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4z"/></svg>
+            @await Component.InvokeAsync("WishlistCount")
+        </a>
+        <a href="#" class="store-banner-action" aria-label="Hediye Et" data-tooltip="Hediye Et">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 1 1 0-5c2.4 0 4.5 5 4.5 5s2.1-5 4.5-5a2.5 2.5 0 1 1 0 5z"/></svg>
+        </a>
+    </div>
 </div>
 
 <div class="store-layout">
@@ -78,14 +176,27 @@ game.OriginalPrice.Value > 0
         {
             <div class="featured-showcase">
                 <div class="featured-game">
-                    <div class="banner" id="featuredBanner" data-details-url="@initialBannerSlide.TargetUrl"
-                         style="--banner-image: linear-gradient(to right, rgba(0,0,0,.78) 0%, rgba(0,0,0,.38) 52%, rgba(0,0,0,0) 100%), url('@initialBannerImage');">
+                    <div class="banner" id="featuredBanner" data-details-url="@initialBannerTargetUrl"
+                         role="link" tabindex="0" aria-label="@initialBannerSlide.Title oyun detaylarını aç">
                         <div class="banner-content">
                             <h1 id="bannerTitle">@initialBannerSlide.Title</h1>
                             <p id="bannerDescription">@initialBannerSlide.Description</p>
+                            <div class="banner-price" id="bannerPrice" aria-live="polite"
+                                 style="@(initialBannerGame is null ? "display:none" : null)">
+                                <span class="banner-price-discount" id="bannerPriceDiscount"
+                                      style="@(initialBannerDiscount > 0 ? null : "display:none")">-@initialBannerDiscount%</span>
+                                <del class="banner-price-original" id="bannerPriceOriginal"
+                                     style="@(initialBannerDiscount > 0 ? null : "display:none")">@initialBannerOriginalPrice.ToString("C2", trCulture)</del>
+                                <strong class="banner-price-current" id="bannerPriceCurrent"
+                                        style="@(initialBannerGame is null || initialBannerGame.IsFreeGame || initialBannerGame.Price <= 0 ? "display:none" : null)">
+                                    @(initialBannerGame is null || initialBannerGame.IsFreeGame || initialBannerGame.Price <= 0
+                                        ? string.Empty
+                                        : initialBannerGame.Price.ToString("C2", trCulture))
+                                </strong>
+                            </div>
                             <div class="banner-buttons">
                                 <a id="detailsButton"
-                                   href="@initialBannerSlide.TargetUrl">@initialBannerSlide.ButtonText</a>
+                                   href="@initialBannerTargetUrl">@initialBannerSlide.ButtonText</a>
                                 @if (User.Identity?.IsAuthenticated == true)
                                 {
                                     <form asp-controller="Wishlist" asp-action="Add" method="post" class="wishlist-action-form"
@@ -117,7 +228,7 @@ game.OriginalPrice.Value > 0
                                         </svg>
                                     </a>
                                 }
-                                <a id="bannerGiftButton" href="@initialBannerSlide.TargetUrl" class="banner-wishlist-button"
+                                <a id="bannerGiftButton" href="@initialBannerTargetUrl" class="banner-wishlist-button"
                                    style="@(initialBannerGiftVisible ? null : "display:none")"
                                    aria-label="Hediye et: @initialBannerSlide.Title">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
@@ -129,9 +240,6 @@ game.OriginalPrice.Value > 0
                                     </svg>
                                 </a>
                             </div>
-                            <div class="banner-progress">
-                                <div class="banner-progress-fill"></div>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -140,22 +248,47 @@ game.OriginalPrice.Value > 0
                     {
                         var slide = bannerSlides[index];
                         var isActive = index == 0;
+                        var slideGame = slide.GameId is int slideGameId
+                            ? allGames.FirstOrDefault(game => game.Id == slideGameId)
+                            : null;
+                        var slideOriginalPrice = slideGame?.OriginalPrice ?? slideGame?.Price ?? 0m;
+                        var slideDiscount = slideGame is not null && slideOriginalPrice > slideGame.Price
+                            ? (slideGame.DiscountPercentage > 0
+                                ? slideGame.DiscountPercentage
+                                : (int)Math.Round((slideOriginalPrice - slideGame.Price) / slideOriginalPrice * 100m,
+                                    MidpointRounding.AwayFromZero))
+                            : 0;
                         <button type="button" class="featured-game-option @(isActive ? "active" : string.Empty)"
                                 data-featured-id="@slide.Id" data-featured-game-id="@slide.GameId"
-                                data-featured-url="@slide.TargetUrl" data-featured-button="@slide.ButtonText"
+                                aria-label="@slide.Title"
+                                data-featured-url="@(slide.GameId.HasValue ? Url.Action("Details", "Games", new { id = slide.GameId.Value }) ?? slide.TargetUrl : slide.TargetUrl)" data-featured-button="@slide.ButtonText"
                                 data-featured-title="@slide.Title" data-featured-description="@slide.Description"
                                 data-featured-image="@slide.ImagePath" data-featured-action="@slide.SecondaryAction"
                                 data-featured-free="@(slide.GameId.HasValue && freeGameIds.Contains(slide.GameId.Value) ? "true" : "false")"
+                                data-featured-price="@(slideGame?.Price.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty)"
+                                data-featured-original-price="@slideOriginalPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                data-featured-discount="@slideDiscount"
                                 aria-pressed="@(isActive ? "true" : "false")">
-                            @if (!string.IsNullOrWhiteSpace(slide.CoverImagePath ?? slide.ImagePath))
+                            @if (!string.IsNullOrWhiteSpace(slide.ImagePath))
                             {
                                 <img
-                                src="@(slide.CoverImagePath ?? slide.ImagePath)" alt="" loading="lazy" />
+                                src="@slide.ImagePath" alt="" loading="lazy" />
                             }
                             <span class="featured-game-option-title">@slide.Title</span>
+                            <span class="featured-game-option-progress" aria-hidden="true">
+                                <span class="featured-game-option-progress-fill"></span>
+                            </span>
                         </button>
                     }
                 </aside>
+            </div>
+            <div class="featured-mobile-pagination" role="group" aria-label="Öne çıkan oyunlar">
+                @for (var index = 0; index < bannerSlides.Count; index++)
+                {
+                    var slide = bannerSlides[index];
+                    <button type="button" class="featured-mobile-pagination-dot @(index == 0 ? "active" : string.Empty)"
+                            data-featured-dot="@index" aria-label="@slide.Title" aria-pressed="@(index == 0 ? "true" : "false")"></button>
+                }
             </div>
         }
         else
@@ -213,6 +346,5 @@ game.OriginalPrice.Value > 0
             Games = newReleases,
             EmptyMessage = "Son 90 günde çıkan oyun bulunmuyor."
         })
-        <p id="storeSearchEmpty" class="catalog-empty" aria-live="polite" hidden>Aramana uygun oyun bulunamadı.</p>
     </main>
 </div>

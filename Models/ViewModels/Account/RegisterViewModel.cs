@@ -6,8 +6,15 @@ namespace RUNE.Models.ViewModels.Account;
 public class RegisterViewModel
 {
     [Required(ErrorMessage = "Kullanıcı adı zorunludur.")]
+    [StringLength(100, MinimumLength = 1, ErrorMessage = "Kullanıcı adı 1-100 karakter arasında olmalıdır.")]
     [Display(Name = "Kullanıcı Adı")]
     public string UserName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Görünen ad zorunludur.")]
+    [StringLength(40, MinimumLength = 2, ErrorMessage = "Görünen ad 2-40 karakter arasında olmalıdır.")]
+    [Display(Name = "Görünen Ad")]
+    public string DisplayName { get; set; } = string.Empty;
+
     [Required(ErrorMessage = "E-Posta boş bırakılamaz.")]
     [Display(Name = "E-Posta")]
     [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi giriniz.")]

@@ -18,16 +18,20 @@ public static class DatabaseRegistration
 
     public static bool UsesSqlite(IConfiguration configuration)
     {
-        // Bağlantı dizesi, yerel SQLite varsayılanından önceliklidir.
-        // Böylece geliştirme ortamı, yayındaki uygulamayla aynı PostgreSQL veritabanını kullanabilir.
+        // Ortamda sağlayıcı açıkça seçilmişse bu seçim bağlantı dizesinden önceliklidir.
+        var provider = configuration["Database:Provider"];
+        if (string.Equals(provider, "Sqlite", StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (string.Equals(provider, "PostgreSql", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(provider, "Postgres", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        // Sağlayıcı belirtilmediyse DATABASE_URL tanımlı olması PostgreSQL'i seçer.
         var connectionString = GetPostgresConnectionString(configuration);
         if (!string.IsNullOrWhiteSpace(connectionString))
             return false;
 
-        return string.Equals(
-            configuration["Database:Provider"],
-            "Sqlite",
-            StringComparison.OrdinalIgnoreCase);
+        return true;
     }
 
     public static IServiceCollection AddRuneDatabase(

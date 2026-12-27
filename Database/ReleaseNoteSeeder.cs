@@ -14,7 +14,9 @@ public static class ReleaseNoteSeeder
         // Keep the previous release dated Dec 11 and publish today's notes as the current version.
         var previousVersion = "Beta 0.1.1";
         var previousReleaseDate = new DateOnly(2026, 12, 11);
-        var releaseDate = new DateOnly(2026, 12, 18);
+        const string decemberVersion = "Beta 0.1.2";
+        var decemberReleaseDate = new DateOnly(2026, 12, 18);
+        var releaseDate = new DateOnly(2026, 12, 28);
         var notes = new[]
         {
             new ReleaseNote
@@ -118,7 +120,7 @@ public static class ReleaseNoteSeeder
                 Version = currentVersion,
                 ReleaseDate = releaseDate,
                 Category = ReleaseNoteCategory.New,
-                Description = "Mağaza kataloğuna God of War Ragnarök eklendi.",
+                Description = "Mobil banner’da sağa ve sola parmakla sürükleyerek oyunlar arasında geçiş desteği eklendi.",
                 DisplayOrder = 13
             },
             new ReleaseNote
@@ -126,7 +128,7 @@ public static class ReleaseNoteSeeder
                 Version = currentVersion,
                 ReleaseDate = releaseDate,
                 Category = ReleaseNoteCategory.New,
-                Description = "Mağaza kataloğuna VALORANT eklendi.",
+                Description = "Mobil banner geçişleri, parmak hareketini takip edecek ve bırakınca yumuşakça tamamlanacak şekilde eklendi.",
                 DisplayOrder = 14
             },
             new ReleaseNote
@@ -134,7 +136,7 @@ public static class ReleaseNoteSeeder
                 Version = currentVersion,
                 ReleaseDate = releaseDate,
                 Category = ReleaseNoteCategory.New,
-                Description = "Mağaza kataloğuna Cyberpunk 2077 eklendi.",
+                Description = "Banner geçişlerinde önceki ve sonraki oyun görselleri yanlarda gösteriliyor.",
                 DisplayOrder = 15
             },
             new ReleaseNote
@@ -142,7 +144,7 @@ public static class ReleaseNoteSeeder
                 Version = currentVersion,
                 ReleaseDate = releaseDate,
                 Category = ReleaseNoteCategory.New,
-                Description = "Mağaza kataloğuna Minecraft eklendi.",
+                Description = "Bildirimler sayfası ve mobil menüden bildirimlere geçiş eklendi; bildirim alanı test aşaması mesajı gösteriyor.",
                 DisplayOrder = 16
             },
             new ReleaseNote
@@ -150,7 +152,7 @@ public static class ReleaseNoteSeeder
                 Version = currentVersion,
                 ReleaseDate = releaseDate,
                 Category = ReleaseNoteCategory.New,
-                Description = "Mağaza kataloğuna Tomb Raider: Legacy of Atlantis eklendi.",
+                Description = "Oyun kartlarına istek listesi düğmesi eklendi.",
                 DisplayOrder = 17
             },
             new ReleaseNote
@@ -158,7 +160,7 @@ public static class ReleaseNoteSeeder
                 Version = currentVersion,
                 ReleaseDate = releaseDate,
                 Category = ReleaseNoteCategory.New,
-                Description = "Oyun detay sayfasına minimum ve önerilen sistem gereksinimleri eklendi. Şu anda bu bilgiler yalnızca Red Dead Redemption 2 için mevcut.",
+                Description = "Banner ve oyun kartlarındaki istek listesi düğmelerinin görünümü ortaklaştırıldı.",
                 DisplayOrder = 18
             },
             new ReleaseNote
@@ -166,7 +168,7 @@ public static class ReleaseNoteSeeder
                 Version = currentVersion,
                 ReleaseDate = releaseDate,
                 Category = ReleaseNoteCategory.Updated,
-                Description = "Oyun detay sayfasının arka planı, oyunun görselindeki baskın renge uyum sağlayacak şekilde güncellendi.",
+                Description = "Mobil mağaza araması ve Göz At menüsü küçük ekranlara göre düzenlendi.",
                 DisplayOrder = 19
             },
             new ReleaseNote
@@ -174,15 +176,15 @@ public static class ReleaseNoteSeeder
                 Version = currentVersion,
                 ReleaseDate = releaseDate,
                 Category = ReleaseNoteCategory.Updated,
-                Description = "Ana sayfa banner görselleri yenilendi; geçişler ve sayfa etkileşimleri daha akıcı hale getirildi.",
+                Description = "Hamburger menüsündeki ikonlar, satır hizaları ve açılır dil listesi güncellendi.",
                 DisplayOrder = 20
             },
             new ReleaseNote
             {
                 Version = currentVersion,
                 ReleaseDate = releaseDate,
-                Category = ReleaseNoteCategory.Updated,
-                Description = "Ücretsiz oyunlar bölümünün görseli yenilendi.",
+                Category = ReleaseNoteCategory.Removed,
+                Description = "Banner yan kartlarında kapak görseli yedeği kaldırıldı; yalnızca banner görseli olan oyunlar gösteriliyor.",
                 DisplayOrder = 21
             },
             new ReleaseNote
@@ -190,7 +192,7 @@ public static class ReleaseNoteSeeder
                 Version = currentVersion,
                 ReleaseDate = releaseDate,
                 Category = ReleaseNoteCategory.Fixed,
-                Description = "Hesaba giriş sırasında kullanıcı adı ve parola doğrulamasında görülen sorunlar giderildi.",
+                Description = "Oyun kartı üzerindeki bilgi panelinin detay bağlantılarına tıklamayı engellemesi düzeltildi.",
                 DisplayOrder = 22
             },
             new ReleaseNote
@@ -198,7 +200,7 @@ public static class ReleaseNoteSeeder
                 Version = currentVersion,
                 ReleaseDate = releaseDate,
                 Category = ReleaseNoteCategory.Fixed,
-                Description = "Hesap oluşturma ve kayıt sırasında karşılaşılan hatalar giderildi.",
+                Description = "Oyun kartı carousel’inde normal tıklamanın sürükleme olarak algılanması düzeltildi.",
                 DisplayOrder = 23
             },
             new ReleaseNote
@@ -206,10 +208,33 @@ public static class ReleaseNoteSeeder
                 Version = currentVersion,
                 ReleaseDate = releaseDate,
                 Category = ReleaseNoteCategory.Fixed,
-                Description = "Banner yönetiminde Hediye Et ve İstek Listesine Ekle seçeneklerinin aynı anda etkinleştirilmesi sağlandı.",
+                Description = "Banner sürüklemesinde bırakma sonrası ani görsel değişimi yumuşak geçişle değiştirildi.",
                 DisplayOrder = 24
             }
         };
+
+        var decemberNotes = new[]
+        {
+            (ReleaseNoteCategory.New, "Mağaza kataloğuna God of War Ragnarök eklendi."),
+            (ReleaseNoteCategory.New, "Mağaza kataloğuna VALORANT eklendi."),
+            (ReleaseNoteCategory.New, "Mağaza kataloğuna Cyberpunk 2077 eklendi."),
+            (ReleaseNoteCategory.New, "Mağaza kataloğuna Minecraft eklendi."),
+            (ReleaseNoteCategory.New, "Mağaza kataloğuna Tomb Raider: Legacy of Atlantis eklendi."),
+            (ReleaseNoteCategory.New, "Oyun detay sayfasına minimum ve önerilen sistem gereksinimleri eklendi. Şu anda bu bilgiler yalnızca Red Dead Redemption 2 için mevcut."),
+            (ReleaseNoteCategory.Updated, "Oyun detay sayfasının arka planı, oyunun görselindeki baskın renge uyum sağlayacak şekilde güncellendi."),
+            (ReleaseNoteCategory.Updated, "Ana sayfa banner görselleri yenilendi; geçişler ve sayfa etkileşimleri daha akıcı hale getirildi."),
+            (ReleaseNoteCategory.Updated, "Ücretsiz oyunlar bölümünün görseli yenilendi."),
+            (ReleaseNoteCategory.Fixed, "Hesaba giriş sırasında kullanıcı adı ve parola doğrulamasında görülen sorunlar giderildi."),
+            (ReleaseNoteCategory.Fixed, "Hesap oluşturma ve kayıt sırasında karşılaşılan hatalar giderildi."),
+            (ReleaseNoteCategory.Fixed, "Banner seçeneklerinin birlikte etkinleştirilmesiyle ilgili sorun giderildi.")
+        }.Select((item, index) => new ReleaseNote
+        {
+            Version = decemberVersion,
+            ReleaseDate = decemberReleaseDate,
+            Category = item.Item1,
+            Description = item.Item2,
+            DisplayOrder = index + 1
+        }).ToArray();
 
         foreach (var previousReleaseNote in notes.Where(note => note.DisplayOrder <= 12))
         {
@@ -218,8 +243,26 @@ public static class ReleaseNoteSeeder
         }
 
         var existingNotes = await context.Notes
-            .Where(note => note.Version == currentVersion || note.Version == previousVersion)
+            .Where(note => note.Version == currentVersion || note.Version == previousVersion || note.Version == decemberVersion)
             .ToListAsync();
+
+        foreach (var seededNote in decemberNotes)
+        {
+            var existing = existingNotes.FirstOrDefault(note => note.Description == seededNote.Description);
+            if (existing is null) context.Notes.Add(seededNote);
+            else
+            {
+                existing.Version = seededNote.Version;
+                existing.ReleaseDate = seededNote.ReleaseDate;
+                existing.Category = seededNote.Category;
+                existing.DisplayOrder = seededNote.DisplayOrder;
+            }
+        }
+
+        var currentDescriptions = notes.Where(note => note.Version == currentVersion)
+            .Select(note => note.Description).ToHashSet(StringComparer.Ordinal);
+        context.Notes.RemoveRange(existingNotes.Where(note => note.Version == currentVersion
+            && !currentDescriptions.Contains(note.Description)));
 
         foreach (var seededNote in notes)
         {

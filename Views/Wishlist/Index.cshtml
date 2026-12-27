@@ -10,12 +10,6 @@
     <a asp-controller="Home" asp-action="Index">Mağaza</a>
     <span aria-hidden="true">&gt;</span>
     <span aria-current="page">İstek Listem <span>(@Model.Count oyun)</span></span>
-        <span class="search-new-badge" aria-label="Yeni">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8-1.8 5.7-1.8-5.7-5.7-1.8L10.2 9 12 3.5Z" />
-            <path d="m19 15.5.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z" />
-        </svg>
-        <span>Yeni</span>
     </span>
 </nav>
 
@@ -37,6 +31,16 @@
         <div class="cart-items wishlist-cart-items">
             @foreach (var item in Model)
             {
+                var gameIsFree = item.Game.Price <= 0 || (item.Game.IsFreeGame && (!item.Game.FreeUntilUtc.HasValue || item.Game.FreeUntilUtc.Value > DateTimeOffset.UtcNow));
+                var gameIsUpcoming = item.Game.ShowInUpcoming || (item.Game.ReleaseDate.HasValue && item.Game.ReleaseDate.Value.Date > DateTime.Today);
+                var currentPrice = gameIsFree ? 0m : item.Game.Price;
+                var originalPrice = item.Game.OriginalPrice;
+                var hasDiscount = !gameIsFree && originalPrice is > 0 && originalPrice.Value > currentPrice;
+                var discountPercentage = hasDiscount
+                    ? (item.Game.DiscountPercentage > 0
+                        ? item.Game.DiscountPercentage
+                        : (int)Math.Round((originalPrice!.Value - currentPrice) / originalPrice.Value * 100m, MidpointRounding.AwayFromZero))
+                    : 0;
                 <article class="cart-item wishlist-cart-item">
                     <a asp-controller="Games" asp-action="Details" asp-route-id="@item.GameId" aria-label="@item.Game.Title detaylarını aç">
                         <img class="cart-item-cover" src="@(item.Game.CoverImagePath ?? item.Game.BannerImagePath ?? string.Empty)" alt="@item.Game.Title kapak görseli" />
@@ -45,11 +49,26 @@
                     <div class="cart-item-info">
                         <div class="cart-item-top">
                             <div>
-                                <span class="cart-badge">Ana Oyun</span>
                                 <h2 class="cart-item-name">@item.Game.Title</h2>
+                                <span class="cart-badge">Ana Oyun</span>
                             </div>
                             <div class="cart-item-price">
-                                @(item.Game.Price == 0 ? "Ücretsiz" : item.Game.Price.ToString("C0", turkishCulture))
+                                @if (gameIsFree)
+                                {
+                                    <strong>Ücretsiz</strong>
+                                }
+                                else if (hasDiscount)
+                                {
+                                    <span class="cart-item-discount">-@discountPercentage%</span>
+                                    <span class="cart-item-price-stack">
+                                        <span class="cart-item-original-price">@originalPrice!.Value.ToString("C0", turkishCulture)</span>
+                                        <strong>@currentPrice.ToString("C0", turkishCulture)</strong>
+                                    </span>
+                                }
+                                else
+                                {
+                                    <strong>@currentPrice.ToString("C0", turkishCulture)</strong>
+                                }
                             </div>
                         </div>
 
@@ -58,10 +77,17 @@
                                 <input type="hidden" name="gameId" value="@item.GameId" />
                                 <button type="submit" class="cart-btn-link">Kaldır</button>
                             </form>
-                            <form asp-controller="Cart" asp-action="Add" method="post">
-                                <input type="hidden" name="gameId" value="@item.GameId" />
-                                <button type="submit" class="cart-btn-outline">Sepete Ekle</button>
-                            </form>
+                            @if (gameIsUpcoming)
+                            {
+                                <span class="wishlist-upcoming-status">Yakında Çıkacak</span>
+                            }
+                            else
+                            {
+                                <form asp-controller="Cart" asp-action="Add" method="post">
+                                    <input type="hidden" name="gameId" value="@item.GameId" />
+                                    <button type="submit" class="cart-btn-outline">Sepete Ekle</button>
+                                </form>
+                            }
                         </div>
                     </div>
                 </article>

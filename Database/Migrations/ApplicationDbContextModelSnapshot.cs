@@ -203,6 +203,21 @@ namespace RUNE.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("DisplayName")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Handle")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsHandleUnique")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("NormalizedHandle")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
 
@@ -244,6 +259,11 @@ namespace RUNE.Migrations
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
+
+                    b.HasIndex("NormalizedHandle")
+                        .IsUnique()
+                        .HasFilter("\"IsHandleUnique\" = TRUE AND \"NormalizedHandle\" IS NOT NULL")
+                        .HasDatabaseName("UserHandleIndex");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });

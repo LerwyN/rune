@@ -1,4 +1,3 @@
-
 @inject RUNE.Services.ICartService CartService
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
@@ -40,7 +39,9 @@
                 <span>@successMessage</span>
             </span>
             <button class="rune-success-toast-close" type="button" aria-label="Bildirimi kapat">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m7 7 10 10M17 7 7 17" />
+                </svg>
             </button>
         </div>
     }
@@ -53,7 +54,8 @@
             </div>
             <nav class="navbar-middle" aria-label="Ana gezinme">
                 <div class="nav-dropdown">
-                    <a asp-controller="Home" asp-action="Index" class="@(currentController == "Home" ? "active" : "")">MAĞAZA</a>
+                    <a asp-controller="Home" asp-action="Index"
+                       class="@(currentController == "Home" ? "active" : "")">MAĞAZA</a>
                     <div class="nav-dropdown-menu">
                         <a href="/">Ana Sayfa</a><a href="#">Tüm Oyunlar</a><a href="#">Kategoriler</a>
                         <a href="#">Sıralamalar</a><a href="#">Yakında Çıkacaklar</a>
@@ -61,21 +63,26 @@
                     </div>
                 </div>
                 <div class="nav-dropdown">
-                    <a asp-controller="WorkShop" asp-action="Index" class="@(currentController == "WorkShop" ? "active" : "")">ATÖLYE</a>
+                    <a asp-controller="WorkShop" asp-action="Index"
+                       class="@(currentController == "WorkShop" ? "active" : "")">ATÖLYE</a>
                     <div class="nav-dropdown-menu">
                         <a href="/">Ana Sayfa</a><a href="#">Popüler Modlar</a><a href="#">Yeni Modlar</a>
                         <a href="#">Koleksiyonlar</a><a href="#">İçerik Yükle</a><a href="#">Takip Edilenler</a>
                     </div>
                 </div>
                 <div class="nav-dropdown">
-                    <a asp-controller="Community" asp-action="Index" class="@(currentController == "Community" ? "active" : "")">TOPLULUK</a>
+                    <a asp-controller="Community" asp-action="Index"
+                       class="@(currentController == "Community" ? "active" : "")">TOPLULUK</a>
                     <div class="nav-dropdown-menu">
                         <a href="/">Ana Sayfa</a><a href="#">Tartışmalar</a><a href="#">Pazar</a>
-                        <a href="#">Yayınlar</a><a href="#">Gruplar</a><a href="#">Etkinlikler</a><a href="#">Arkadaşlarım</a>
+                        <a href="#">Yayınlar</a><a href="#">Gruplar</a><a href="#">Etkinlikler</a><a
+                        href="#">Arkadaşlarım</a>
                     </div>
                 </div>
-                <a asp-controller="News" asp-action="Index" class="@(currentController == "News" ? "active" : "")">HABERLER</a>
-                <a asp-controller="Support" asp-action="Index" class="@(currentController == "Support" ? "active" : "")">DESTEK</a>
+                <a asp-controller="News" asp-action="Index"
+                   class="@(currentController == "News" ? "active" : "")">HABERLER</a>
+                <a asp-controller="Support" asp-action="Index"
+                   class="@(currentController == "Support" ? "active" : "")">DESTEK</a>
                 @if (User.IsInRole("Admin"))
                 {
                     <a asp-area="Admin" asp-controller="Admin" asp-action="Index">ADMİN</a>
@@ -84,74 +91,109 @@
             </nav>
             <div class="navbar-right">
                 <a class="navbar-download-action" href="#" title="Rune Launcher">Rune Launcher</a>
+                <button class="navbar-notifications" id="navbarNotifications" type="button" aria-label="Bildirimler"
+                        aria-expanded="false" aria-controls="runeNotificationsPanel" data-tooltip="Bildirimler">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                         class="icon icon-tabler icons-tabler-outline icon-tabler-bell">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                        <path
+                        d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" />
+                        <path d="M9 17v1a3 3 0 0 0 6 0v-1" />
+                    </svg>
+                    <span class="notification-count-badge" aria-label="1 yeni bildirim">1</span>
+                </button>
+                <section class="rune-notifications-panel" id="runeNotificationsPanel" aria-label="Rune bildirimleri" hidden>
+                    <header class="rune-notifications-header">
+                        <strong>Bildirimler</strong>
+                    </header>
+                    <div class="rune-notifications-list rune-notifications-empty" role="status">
+                        Bildirimler şu anda test aşamasında.
+                    </div>
+                </section>
                 
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <div class="profile-card profile-card-auth">
                         <button class="profile-menu-toggle profile-menu-toggle-auth" id="profileMenuToggle" type="button"
-                                aria-label="Hesap menüsünü aç" aria-expanded="false" aria-controls="profileDropdown" data-profile-dropdown-toggle>
-                            <svg class="profile-user-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                aria-label="Hesap menüsünü aç" aria-expanded="false" aria-controls="profileDropdown"
+                                data-profile-dropdown-toggle>
+                            <svg class="profile-user-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                 fill="none" aria-hidden="true">
                                 <path d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8Z" />
                                 <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
                             </svg>
                             <span class="profile-info">
-                                <span class="profile-name">@(User.Identity?.Name ?? "Rune User")</span>
+                                <span class="profile-name">@(User.FindFirst("rune:display_name")?.Value ?? User.Identity?.Name ?? "Rune User")</span>
                             </span>
-                            @if (cartHasItems)
-                            {
-                                <span class="profile-cart-notification-dot" aria-hidden="true" title="Sepetinde ürün var"></span>
-                            }
                         </button>
                         <div class="profile-dropdown" id="profileDropdown">
                             <div class="profile-dropdown-header">
                                 <div class="profile-info">
-                                    <span class="profile-name">@(User.Identity?.Name ?? "Rune User")</span>
+                                    <span class="profile-name">@(User.FindFirst("rune:display_name")?.Value ?? User.Identity?.Name ?? "Rune User")</span>
                                     <span class="profile-level">Seviye 1</span>
                                 </div>
                             </div>
-                            <div class="profile-dropdown-quick-links" aria-label="Kütüphane bağlantıları">
-                                <a class="profile-dropdown-quick-link" asp-controller="Cart" asp-action="Index">
-                                    <span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19a2 2 0 1 0 4 0a2 2 0 0 0-4 0"/><path d="M15 19a2 2 0 1 0 4 0a2 2 0 0 0-4 0"/><path d="M17 17H6V3H4"/><path d="m6 5 14 1-1 7H6"/></svg> Sepetim</span>
-                                    @await Component.InvokeAsync("CartCount")
-                                </a>
-                                <a class="profile-dropdown-quick-link" asp-controller="Wishlist" asp-action="Index">
-                                    <span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 21l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4z"/></svg> İstek Listem</span>
-                                    @await Component.InvokeAsync("WishlistCount")
-                                </a>
-                                <a class="profile-dropdown-quick-link" href="#">
-                                    <span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 1 1 0-5c2.4 0 4.5 5 4.5 5s2.1-5 4.5-5a2.5 2.5 0 1 1 0 5z"/></svg> Hediye Et</span>
-                                </a>
-                            </div>
                             <div class="profile-dropdown-option-list">
                                 <a href="#" class="profile-dropdown-item">Profilim</a>
-                                <label for="settingsWindowToggle" class="profile-dropdown-item settings-window-open">Ayarlar</label>
                                 <form asp-controller="Account" asp-action="Logout" method="post">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="profile-dropdown-item profile-dropdown-logout">Çıkış Yap</button>
+                                    <button type="submit" class="profile-dropdown-item profile-dropdown-logout">
+                                        Çıkış Yap
+                                    </button>
                                 </form>
-                            </div>
-
-                            <div class="profile-dropdown-whats-new-box">
-                                <a class="profile-dropdown-item whats-new-trigger" href="#whatsNewOverlay" data-whats-new-open
-                                   aria-haspopup="dialog" aria-controls="whatsNewOverlay"
-                                   title="Rune'de neler değişti haberdar ol">
-                                    <span class="whats-new-trigger-dot" aria-hidden="true"></span>
-                                    <span>Sürüm Notları</span>
-                                </a>
+                                <div class="profile-dropdown-whats-new-box">
+                                    <a class="profile-dropdown-item whats-new-trigger" href="#whatsNewOverlay"
+                                       data-whats-new-open aria-haspopup="dialog" aria-controls="whatsNewOverlay"
+                                       title="Rune'de neler değişti haberdar ol">
+                                        <span class="whats-new-trigger-dot" aria-hidden="true"></span>
+                                        <span>Sürüm Notları</span>
+                                    </a>
+                                </div>
+                                <div class="guest-profile-help">
+                                    <button class="profile-dropdown-item guest-help-toggle" id="guestHelpToggle"
+                                            type="button" aria-expanded="false" aria-controls="guestHelpLinks">
+                                        Yardım
+                                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                            <path d="m6 9 6 6 6-6" />
+                                        </svg>
+                                    </button>
+                                    <div class="guest-help-links" id="guestHelpLinks" hidden>
+                                        <a asp-controller="Support" asp-action="Index">Destek</a>
+                                        <a asp-controller="News" asp-action="Index">Duyurular</a>
+                                    </div>
+                                </div>
                             </div>
                             <div class="profile-dropdown-language">
-                                <button class="language-picker-trigger" type="button" aria-expanded="false" aria-haspopup="listbox">
-                                    <svg class="language-picker-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+                                <button class="language-picker-trigger" type="button" aria-expanded="false"
+                                        aria-haspopup="listbox">
+                                    <svg class="language-picker-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="1.6" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
                                     </svg>
                                     <span class="language-picker-current">Türkçe</span>
-                                    <svg class="language-picker-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    <svg class="language-picker-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <path d="m6 9 6 6 6-6" />
+                                    </svg>
                                 </button>
                                 <div class="language-picker-options" role="listbox" aria-label="Görüntüleme dili" hidden>
-                                    <button type="button" role="option" aria-selected="true" data-language="Türkçe">Türkçe</button>
-                                    <button type="button" role="option" aria-selected="false" data-language="English">English</button>
-                                    <button type="button" role="option" aria-selected="false" data-language="Deutsch">Deutsch</button>
-                                    <button type="button" role="option" aria-selected="false" data-language="Français">Français</button>
+                                    <button type="button" role="option" aria-selected="true"
+                                            data-language="Türkçe">
+                                        Türkçe
+                                    </button>
+                                    <button type="button" role="option" aria-selected="false"
+                                            data-language="English">
+                                        English
+                                    </button>
+                                    <button type="button" role="option" aria-selected="false"
+                                            data-language="Deutsch">
+                                        Deutsch
+                                    </button>
+                                    <button type="button" role="option" aria-selected="false"
+                                            data-language="Français">
+                                        Français
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -161,7 +203,8 @@
                 {
                     <div class="profile-card profile-card-guest">
                         <button class="profile-menu-toggle guest-profile-toggle" id="guestProfileMenuToggle" type="button"
-                                aria-label="Hesap menüsünü aç" aria-expanded="false" aria-controls="guestProfileDropdown" data-profile-dropdown-toggle>
+                                aria-label="Hesap menüsünü aç" aria-expanded="false" aria-controls="guestProfileDropdown"
+                                data-profile-dropdown-toggle>
                             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                 <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0Z" />
                                 <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
@@ -172,10 +215,12 @@
                                 <a class="profile-dropdown-item" asp-controller="Account" asp-action="Login">Giriş Yap</a>
                                 <a class="profile-dropdown-item" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
                                 <div class="guest-profile-help">
-                                    <button class="profile-dropdown-item guest-help-toggle" id="guestHelpToggle" type="button"
-                                            aria-expanded="false" aria-controls="guestHelpLinks">
+                                    <button class="profile-dropdown-item guest-help-toggle" id="guestHelpToggle"
+                                            type="button" aria-expanded="false" aria-controls="guestHelpLinks">
                                         Yardım
-                                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                            <path d="m6 9 6 6 6-6" />
+                                        </svg>
                                     </button>
                                     <div class="guest-help-links" id="guestHelpLinks" hidden>
                                         <a asp-controller="Support" asp-action="Index">Destek</a>
@@ -184,18 +229,35 @@
                                 </div>
                             </div>
                             <div class="profile-dropdown-language">
-                                <button class="language-picker-trigger" type="button" aria-expanded="false" aria-haspopup="listbox">
-                                    <svg class="language-picker-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+                                <button class="language-picker-trigger" type="button" aria-expanded="false"
+                                        aria-haspopup="listbox">
+                                    <svg class="language-picker-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="1.6" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
                                     </svg>
                                     <span class="language-picker-current">Türkçe</span>
-                                    <svg class="language-picker-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    <svg class="language-picker-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <path d="m6 9 6 6 6-6" />
+                                    </svg>
                                 </button>
                                 <div class="language-picker-options" role="listbox" aria-label="Görüntüleme dili" hidden>
-                                    <button type="button" role="option" aria-selected="true" data-language="Türkçe">Türkçe</button>
-                                    <button type="button" role="option" aria-selected="false" data-language="English">English</button>
-                                    <button type="button" role="option" aria-selected="false" data-language="Deutsch">Deutsch</button>
-                                    <button type="button" role="option" aria-selected="false" data-language="Français">Français</button>
+                                    <button type="button" role="option" aria-selected="true"
+                                            data-language="Türkçe">
+                                        Türkçe
+                                    </button>
+                                    <button type="button" role="option" aria-selected="false"
+                                            data-language="English">
+                                        English
+                                    </button>
+                                    <button type="button" role="option" aria-selected="false"
+                                            data-language="Deutsch">
+                                        Deutsch
+                                    </button>
+                                    <button type="button" role="option" aria-selected="false"
+                                            data-language="Français">
+                                        Français
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -209,140 +271,370 @@
                 <span></span>
                 <span></span>
             </button>
-            <button class="mobile-profile-button" id="mobileProfileToggle" type="button"
-                    aria-label="Hesap menüsünü aç" aria-expanded="false" aria-controls="mobileAccountSheet">
-                <img src="https://img.icons8.com/?size=100&amp;id=43942&amp;format=png&amp;color=000000"
-                     alt="" aria-hidden="true">
+            <button class="mobile-profile-button mobile-search-button" id="mobileSearchToggle" type="button"
+                    aria-label="Mağazada ara" aria-expanded="false" aria-controls="storeSearch">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="10.8" cy="10.8" r="6.8" />
+                    <path d="m16 16 4.5 4.5" />
+                </svg>
             </button>
         </div>
         
+        <button class="mobile-menu-backdrop" id="mobileMenuBackdrop" type="button" aria-label="Menüyü kapat"
+                tabindex="-1"></button>
         <nav class="mobile-menu" id="mobileMenu" aria-label="Mobil menü" aria-hidden="true">
-            <div class="mobile-menu-header">
-                <div class="mobile-menu-brand">
-                    <img src="~/images/Icons/RuneHeader.png" alt="" asp-append-version="true">
-                </div>
-                <button class="mobile-menu-close" id="mobileMenuClose" type="button" aria-label="Menüyü kapat">
-                    <span aria-hidden="true">X</span>
-                </button>
-            </div>
+            <button class="mobile-menu-account-preview" id="mobileMenuAccountToggle" type="button"
+                    aria-label="Hesap menüsünü aç" aria-expanded="false" aria-controls="mobileAccountSheet">
+                <span class="mobile-menu-account-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="3.5" />
+                        <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+                    </svg>
+                </span>
+                <span class="mobile-menu-account-copy">
+                    <strong>@(User.Identity?.IsAuthenticated == true
+                        ? User.FindFirst("rune:display_name")?.Value ?? User.Identity.Name ?? "Rune"
+                        : "Giriş Yap")</strong>
+                    <small>
+                        @(User.Identity?.IsAuthenticated == true
+                            ? "@" + (User.FindFirst("rune:handle")?.Value ?? User.Identity.Name ?? string.Empty).TrimStart('@')
+                            : "veya hesap oluştur")
+                    </small>
+                </span>
+                <svg class="mobile-menu-account-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+            </button>
 
             <div class="mobile-menu-main">
                 <div class="mobile-menu-home-view" data-mobile-menu-home>
                     <section class="mobile-menu-section" aria-label="Keşfet">
-                        <h2 class="mobile-menu-section-title">KEŞFET</h2>
-                        <button class="mobile-menu-link mobile-menu-submenu-trigger" type="button" data-mobile-submenu-open="store" aria-controls="mobileSubmenuStore">Mağaza <svg class="mobile-menu-item-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-                        <button class="mobile-menu-link mobile-menu-submenu-trigger" type="button" data-mobile-submenu-open="workshop" aria-controls="mobileSubmenuWorkshop">Atölye <svg class="mobile-menu-item-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-                        <button class="mobile-menu-link mobile-menu-submenu-trigger" type="button" data-mobile-submenu-open="community" aria-controls="mobileSubmenuCommunity">Topluluk <svg class="mobile-menu-item-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-                        <a asp-controller="News" asp-action="Index">Haberler</a>
-                        <a asp-controller="Support" asp-action="Index">Destek</a>
-                    </section>
-
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <div class="mobile-menu-divider"></div>
-                        <section class="mobile-menu-section" aria-label="Hesap menüsü">
-                            <h2 class="mobile-menu-section-title">HESABIM</h2>
-                            <a class="mobile-menu-count-link" asp-controller="Wishlist" asp-action="Index">
-                                <span>İstek Listem</span>
-                                @await Component.InvokeAsync("WishlistCount")
-                            </a>
-                            <a href="#">Hediye Et</a>
-                            <a class="mobile-menu-count-link" asp-controller="Cart" asp-action="Index">
-                                <span>Sepet</span>
-                                @await Component.InvokeAsync("CartCount")
-                            </a>
-                            <a href="#">Profilim</a>
-                            <label for="settingsWindowToggle" class="settings-window-open">Ayarlar</label>
-                        </section>
-                    }
-                    <div class="mobile-menu-divider mobile-menu-whats-new-divider" aria-hidden="true"></div>
-                     <h2 class="mobile-menu-section-title">GÜNCELLEMELER VE YOL HARİTASI</h2>
-                    <a class="whats-new-trigger mobile-menu-whats-new" href="#whatsNewOverlay" data-whats-new-open
-                       aria-controls="whatsNewOverlay"><span class="whats-new-trigger-dot" aria-hidden="true"></span>Sürüm Notları</a>
-                </div>
-
-                <section class="mobile-menu-subview" id="mobileSubmenuStore" data-mobile-submenu="store" aria-label="Mağaza menüsü" hidden>
-                    <button class="mobile-menu-back" type="button" data-mobile-submenu-back><span aria-hidden="true">‹</span> Geri</button>
-                    <h2 tabindex="-1">Mağaza</h2>
-                    <nav aria-label="Mağaza bağlantıları">
-                        <a asp-controller="Home" asp-action="Index">Ana Sayfa</a>
-                        <a href="#">Tüm Oyunlar</a><a href="#">Kategoriler</a><a href="#">Sıralamalar</a>
-                        <a href="#">Yakında Çıkacaklar</a><a href="#">İndirimler ve Fırsatlar</a><a href="#">İstek Listesi</a>
-                    </nav>
-                </section>
-                <section class="mobile-menu-subview" id="mobileSubmenuWorkshop" data-mobile-submenu="workshop" aria-label="Atölye menüsü" hidden>
-                    <button class="mobile-menu-back" type="button" data-mobile-submenu-back><span aria-hidden="true">‹</span> Geri</button>
-                    <h2 tabindex="-1">Atölye</h2>
-                    <nav aria-label="Atölye bağlantıları">
-                        <a asp-controller="WorkShop" asp-action="Index">Ana Sayfa</a>
-                        <a href="#">Popüler Modlar</a><a href="#">Yeni Modlar</a><a href="#">Koleksiyonlar</a>
-                        <a href="#">İçerik Yükle</a><a href="#">Takip Edilenler</a>
-                    </nav>
-                </section>
-                <section class="mobile-menu-subview" id="mobileSubmenuCommunity" data-mobile-submenu="community" aria-label="Topluluk menüsü" hidden>
-                    <button class="mobile-menu-back" type="button" data-mobile-submenu-back><span aria-hidden="true">‹</span> Geri</button>
-                    <h2 tabindex="-1">Topluluk</h2>
-                    <nav aria-label="Topluluk bağlantıları">
-                        <a asp-controller="Community" asp-action="Index">Ana Sayfa</a>
-                        <a href="#">Tartışmalar</a><a href="#">Pazar</a><a href="#">Yayınlar</a>
-                        <a href="#">Gruplar</a><a href="#">Etkinlikler</a><a href="#">Arkadaşlarım</a>
-                    </nav>
-                </section>
-            </div>
-
-        </nav>
-        <button class="mobile-account-scrim" id="mobileAccountScrim" type="button" aria-label="Hesap panelini kapat" tabindex="-1"></button>
-        <section class="mobile-account-sheet" id="mobileAccountSheet" aria-label="Hesap seçenekleri" aria-hidden="true">
-            <button class="mobile-account-sheet-handle" id="mobileAccountClose" type="button" aria-label="Hesap panelini kapat"><span></span></button>
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <div class="mobile-account-card">
-                    <span class="mobile-account-avatar" aria-hidden="true">
-                        <img src="https://img.icons8.com/?size=100&amp;id=43942&amp;format=png&amp;color=000000"
-                             alt="" aria-hidden="true">
-                    </span>
-                    <span class="mobile-account-copy">
-                        <strong>@(User.Identity?.Name ?? "Rune")</strong>
-                        <small>Seviye 1</small>
-                    </span>
-                    <form asp-controller="Account" asp-action="Logout" method="post">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="mobile-logout-button" aria-label="Çıkış yap" title="Çıkış yap">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
-                            </svg>
-                        </button>
-                    </form>
-                </div>
-                <div class="mobile-sheet-option-list">
-                    <a href="#">Profilim</a>
-                    <label for="settingsWindowToggle" class="settings-window-open">Ayarlar</label>
-                </div>
-            }
-            else
-            {
-                <div class="mobile-sheet-option-list">
-                    <a asp-controller="Account" asp-action="Login">Giriş Yap</a>
-                    <a asp-controller="Account" asp-action="Register">Kayıt Ol</a>
-                </div>
-            }
-            <div class="mobile-sheet-help">
-                <button id="mobileHelpToggle" type="button" aria-expanded="false" aria-controls="mobileHelpLinks">
-                    <span>Yardım</span>
-                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        <button class="mobile-menu-link mobile-menu-submenu-trigger" type="button"
+                                data-mobile-submenu-open="store" aria-controls="mobileSubmenuStore">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="mobile-menu-icon icon-tabler-shopping-bag" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1-2.966 2.544h-6.852a3 3 0 0 1-2.965-2.544l-1.255-8.152A2 2 0 0 1 6.331 8z"/><path d="M9 11V6a3 3 0 0 1 6 0v5"/></svg><span>Mağaza</span><svg
+                            class="mobile-menu-item-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M5 12h14m-6-6 6 6-6 6" />
+                        </svg>
+                    </button>
+                    <button class="mobile-menu-link mobile-menu-submenu-trigger" type="button"
+                            data-mobile-submenu-open="workshop" aria-controls="mobileSubmenuWorkshop">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="mobile-menu-icon icon-tabler-hammer" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M11.414 10l-7.383 7.383a2.091 2.091 0 0 0 2.976 2.976l7.383-7.383"/><path d="M18.121 15.293l2.586-2.586a1 1 0 0 0 0-1.414l-7.586-7.586a1 1 0 0 0-1.414 0L9.121 6.293a1 1 0 0 0 0 1.414l7.586 7.586a1 1 0 0 0 1.414 0z"/></svg><span>Atölye</span><svg
+                        class="mobile-menu-item-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M5 12h14m-6-6 6 6-6 6" />
+                    </svg>
                 </button>
-                <div id="mobileHelpLinks" hidden>
-                    <a asp-controller="Support" asp-action="Index">Destek Merkezi</a>
-                    <a asp-controller="News" asp-action="Index">Duyurular</a>
-                </div>
+                <button class="mobile-menu-link mobile-menu-submenu-trigger" type="button"
+                        data-mobile-submenu-open="community" aria-controls="mobileSubmenuCommunity">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="mobile-menu-icon icon-tabler-users" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg><span>Topluluk</span><svg
+                    class="mobile-menu-item-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                </svg>
+            </button>
+            <a asp-controller="News" asp-action="Index">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="mobile-menu-icon icon-tabler-news" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16 6h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14a2 2 0 0 0 2 2"/><path d="M8 8h4M8 12h4M8 16h4"/></svg><span>Haberler</span>
+            </a>
+            <a asp-controller="Support" asp-action="Index">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="mobile-menu-icon icon-tabler-shield-check" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M11.46 20.846a12 12 0 0 1-7.96-14.846a12 12 0 0 0 8.5-3a12 12 0 0 0 8.5 3a12 12 0 0 1-.09 7.06"/><path d="M15 19l2 2l4-4"/></svg><span>Destek</span>
+            </a>
+        </section>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <section class="mobile-menu-section" aria-label="Hesap menüsü">
+                <a class="mobile-menu-count-link" asp-controller="Wishlist" asp-action="Index">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="mobile-menu-icon"><path d="M18 21l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4z"/></svg><span>İstek Listem</span>
+                    @await Component.InvokeAsync("WishlistCount")
+                </a>
+                <a href="#">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="mobile-menu-icon"><path d="M3 9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 1 1 0-5c2.4 0 4.5 5 4.5 5s2.1-5 4.5-5a2.5 2.5 0 1 1 0 5z"/></svg><span>
+                    Hediye
+                    Et
+                </span>
+            </a>
+            <a class="mobile-menu-count-link" asp-controller="Cart" asp-action="Index">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="mobile-menu-icon"><path d="M4 19a2 2 0 1 0 4 0a2 2 0 0 0-4 0"/><path d="M15 19a2 2 0 1 0 4 0a2 2 0 0 0-4 0"/><path d="M17 17H6V3H4"/><path d="m6 5 14 1-1 7H6"/></svg><span>Sepet</span>
+                @await Component.InvokeAsync("CartCount")
+            </a>
+        </section>
+    }
+    <section class="mobile-menu-section" aria-label="Bildirimler">
+        <a class="mobile-menu-notifications" asp-controller="Notifications" asp-action="Index">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-bell">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" />
+                <path d="M9 17v1a3 3 0 0 0 6 0v-1" />
+            </svg>
+            <span>Bildirimler</span>
+            <span class="search-new-badge" aria-label="Yeni">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8-1.8 5.7-1.8-5.7-5.7-1.8L10.2 9 12 3.5Z" />
+            <path d="m19 15.5.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z" />
+        </svg>
+        <span>Yeni</span>
+    </span>
+            <span class="cart-count-badge cart-count-badge--cart mobile-notification-count" aria-label="1 yeni bildirim">1</span>
+        </a>
+        
+    </section>
+    <div class="mobile-menu-divider mobile-menu-whats-new-divider" aria-hidden="true"></div>
+    <a class="whats-new-trigger mobile-menu-whats-new" href="#whatsNewOverlay" data-whats-new-open
+       aria-controls="whatsNewOverlay">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="mobile-menu-icon icon-tabler-versions" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z"/><path d="M7 7v10"/><path d="M4 8v8"/></svg><span>Sürüm Notları</span>
+    </a>
+</div>
+
+<section class="mobile-menu-subview" id="mobileSubmenuStore" data-mobile-submenu="store"
+         aria-label="Mağaza menüsü" hidden>
+    <button class="mobile-menu-back" type="button" data-mobile-submenu-back>
+        <span
+        aria-hidden="true">‹</span> Geri
+    </button>
+    <h2 tabindex="-1">Mağaza</h2>
+    <nav aria-label="Mağaza bağlantıları">
+        <a asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+        <a href="#">Tüm Oyunlar</a><a href="#">Kategoriler</a><a href="#">Sıralamalar</a>
+        <a href="#">Yakında Çıkacaklar</a><a href="#">İndirimler ve Fırsatlar</a><a href="#">
+        İstek
+        Listesi
+    </a>
+</nav>
+</section>
+<section class="mobile-menu-subview" id="mobileSubmenuWorkshop" data-mobile-submenu="workshop"
+         aria-label="Atölye menüsü" hidden>
+    <button class="mobile-menu-back" type="button" data-mobile-submenu-back>
+        <span
+        aria-hidden="true">‹</span> Geri
+    </button>
+    <h2 tabindex="-1">Atölye</h2>
+    <nav aria-label="Atölye bağlantıları">
+        <a asp-controller="WorkShop" asp-action="Index">Ana Sayfa</a>
+        <a href="#">Popüler Modlar</a><a href="#">Yeni Modlar</a><a href="#">Koleksiyonlar</a>
+        <a href="#">İçerik Yükle</a><a href="#">Takip Edilenler</a>
+    </nav>
+</section>
+<section class="mobile-menu-subview" id="mobileSubmenuCommunity" data-mobile-submenu="community"
+         aria-label="Topluluk menüsü" hidden>
+    <button class="mobile-menu-back" type="button" data-mobile-submenu-back>
+        <span
+        aria-hidden="true">‹</span> Geri
+    </button>
+    <h2 tabindex="-1">Topluluk</h2>
+    <nav aria-label="Topluluk bağlantıları">
+        <a asp-controller="Community" asp-action="Index">Ana Sayfa</a>
+        <a href="#">Tartışmalar</a><a href="#">Pazar</a><a href="#">Yayınlar</a>
+        <a href="#">Gruplar</a><a href="#">Etkinlikler</a><a href="#">Arkadaşlarım</a>
+    </nav>
+</section>
+</div>
+
+            @if (User.Identity?.IsAuthenticated == true)
+{
+    <form class="mobile-menu-logout-form" asp-controller="Account" asp-action="Logout" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit">Çıkış Yap</button>
+    </form>
+}
+else
+{
+    <div class="mobile-menu-auth-actions" aria-label="Hesap işlemleri">
+        <a asp-controller="Account" asp-action="Login">Giriş Yap</a>
+        <a asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+    </div>
+}
+
+</nav>
+<button class="mobile-account-scrim" id="mobileAccountScrim" type="button" aria-label="Hesap panelini kapat"
+        tabindex="-1"></button>
+<section class="mobile-account-sheet" id="mobileAccountSheet" aria-label="Hesap seçenekleri" aria-hidden="true">
+    <button class="mobile-account-sheet-handle" id="mobileAccountClose" type="button"
+            aria-label="Hesap panelini kapat">
+        <span></span>
+    </button>
+    <div class="mobile-account-navigation-group">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="mobile-account-card">
+                <span class="mobile-account-avatar" aria-hidden="true">
+                    <img src="https://img.icons8.com/?size=100&amp;id=43942&amp;format=png&amp;color=000000" alt=""
+                         aria-hidden="true">
+                </span>
+                <span class="mobile-account-copy">
+                    <strong>@(User.FindFirst("rune:display_name")?.Value ?? User.Identity?.Name ?? "Rune")</strong>
+                    <small>Seviye 1</small>
+                </span>
             </div>
-            <div class="mobile-sheet-language">
-                <button class="language-picker-trigger" type="button" aria-expanded="false" aria-haspopup="listbox">
-                    <svg class="language-picker-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+            <div class="mobile-sheet-option-list">
+                <a href="#">Profilim</a>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="mobile-sheet-logout">Çıkış Yap</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="mobile-sheet-option-list">
+                <a asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                <a asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+            </div>
+        }
+        <div class="mobile-sheet-help">
+            <button id="mobileHelpToggle" type="button" aria-expanded="false" aria-controls="mobileHelpLinks">
+                <span>Yardım</span>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+            </button>
+            <div id="mobileHelpLinks" hidden>
+                <a asp-controller="Support" asp-action="Index">Destek Merkezi</a>
+                <a asp-controller="News" asp-action="Index">Duyurular</a>
+            </div>
+        </div>
+    </div>
+    <div class="mobile-sheet-language">
+        <button class="language-picker-trigger" type="button" aria-expanded="false" aria-haspopup="listbox">
+            <svg class="language-picker-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.6" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+            </svg>
+            <span class="language-picker-current">Türkçe</span>
+            <svg class="language-picker-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+            </svg>
+        </button>
+        <div class="language-picker-options" role="listbox" aria-label="Görüntüleme dili" hidden>
+            <button type="button" role="option" aria-selected="true" data-language="Türkçe">Türkçe</button>
+            <button type="button" role="option" aria-selected="false" data-language="English">English</button>
+            <button type="button" role="option" aria-selected="false" data-language="Deutsch">Deutsch</button>
+            <button type="button" role="option" aria-selected="false" data-language="Français">Français</button>
+        </div>
+    </div>
+</section>
+</header>
+
+<div class="container">
+    <main role="main" class="pb-3">
+        @RenderBody()
+    </main>
+</div>
+
+    
+<footer class="rune-footer">
+    <div class="rune-footer-header">
+        <h2 class="rune-store">Rune Games Store</h2>
+        <div class="rune-footer-socials">
+            <a href="https://discord.gg/6xXKfcKhHJ" aria-label="Discord" title="Discord">
+                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
+                     id="Discord--Streamline-Simple-Icons" height="24" width="24">
+                    <title>Discord</title>
+                    <path
+                    d="M20.317 4.3698a19.7913 19.7913 0 0 0 -4.8851 -1.5152 0.0741 0.0741 0 0 0 -0.0785 0.0371c-0.211 0.3753 -0.4447 0.8648 -0.6083 1.2495 -1.8447 -0.2762 -3.68 -0.2762 -5.4868 0 -0.1636 -0.3933 -0.4058 -0.8742 -0.6177 -1.2495a0.077 0.077 0 0 0 -0.0785 -0.037 19.7363 19.7363 0 0 0 -4.8852 1.515 0.0699 0.0699 0 0 0 -0.0321 0.0277C0.5334 9.0458 -0.319 13.5799 0.0992 18.0578a0.0824 0.0824 0 0 0 0.0312 0.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a0.0777 0.0777 0 0 0 0.0842 -0.0276c0.4616 -0.6304 0.8731 -1.2952 1.226 -1.9942a0.076 0.076 0 0 0 -0.0416 -0.1057c-0.6528 -0.2476 -1.2743 -0.5495 -1.8722 -0.8923a0.077 0.077 0 0 1 -0.0076 -0.1277c0.1258 -0.0943 0.2517 -0.1923 0.3718 -0.2914a0.0743 0.0743 0 0 1 0.0776 -0.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a0.0739 0.0739 0 0 1 0.0785 0.0095c0.1202 0.099 0.246 0.1981 0.3728 0.2924a0.077 0.077 0 0 1 -0.0066 0.1276 12.2986 12.2986 0 0 1 -1.873 0.8914 0.0766 0.0766 0 0 0 -0.0407 0.1067c0.3604 0.698 0.7719 1.3628 1.225 1.9932a0.076 0.076 0 0 0 0.0842 0.0286c1.961 -0.6067 3.9495 -1.5219 6.0023 -3.0294a0.077 0.077 0 0 0 0.0313 -0.0552c0.5004 -5.177 -0.8382 -9.6739 -3.5485 -13.6604a0.061 0.061 0 0 0 -0.0312 -0.0286zM8.02 15.3312c-1.1825 0 -2.1569 -1.0857 -2.1569 -2.419 0 -1.3332 0.9555 -2.4189 2.157 -2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332 -0.9555 2.4189 -2.1569 2.4189zm7.9748 0c-1.1825 0 -2.1569 -1.0857 -2.1569 -2.419 0 -1.3332 0.9554 -2.4189 2.1569 -2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332 -0.946 2.4189 -2.1568 2.4189Z"
+                    fill="#FFFFFF" stroke-width="1"></path>
+                </svg>
+            </a>
+            <a href="https://github.com/LerwyN/rune" aria-label="GitHub" title="GitHub">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                     id="Github-Logo-2--Streamline-Logos" height="24" width="24">
+                    <path fill="#FFFFFF"
+                          d="M11.996 1.284a10.986 10.986 0 0 0 -3.472 21.412c0.548 0.095 0.722 -0.227 0.722 -0.517 0 -0.263 0.006 -0.991 0 -1.91 -3.057 0.662 -3.688 -1.448 -3.688 -1.448a2.907 2.907 0 0 0 -1.22 -1.607c-0.997 -0.682 0.075 -0.669 0.075 -0.669a2.307 2.307 0 0 1 1.683 1.131 2.34 2.34 0 0 0 3.197 0.914 2.34 2.34 0 0 1 0.697 -1.464c-2.439 -0.279 -5.004 -1.22 -5.004 -5.432a4.248 4.248 0 0 1 1.132 -2.948 3.942 3.942 0 0 1 0.107 -2.907s0.924 -0.295 3.02 1.128a10.402 10.402 0 0 1 5.503 0c2.102 -1.422 3.018 -1.128 3.018 -1.128 0.405 0.92 0.444 1.96 0.109 2.907a4.243 4.243 0 0 1 1.13 2.95c0 4.223 -2.569 5.15 -5.016 5.42a2.604 2.604 0 0 1 0.752 2.026v3.041c0 0.294 0.177 0.619 0.735 0.512a10.986 10.986 0 0 0 -3.48 -21.411Z"
+                          stroke-width="1"></path>
+                </svg>
+            </a>
+            <a href="https://x.com/RuneGamesStore" aria-label="X" title="X">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                     stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"
+                     class="icon icon-tabler icons-tabler-outline icon-tabler-brand-x">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                    <path d="M4 4l11.733 16h4.267l-11.733 -16l-4.267 0" />
+                    <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
+                </svg>
+            </a>
+            <a href="https://www.instagram.com/runestoreofficial/" aria-label="Instagram" title="Instagram">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                     stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"
+                     class="icon icon-tabler icons-tabler-outline icon-tabler-brand-instagram">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                    <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10" />
+                    <path d="M8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 0 0 -7 0" />
+                    <path d="M17 7v.01" />
+                </svg>
+            </a>
+            <a href="https://youtube.com/@@runestoree?si=RTK1fZTM6eFtB2yQ" aria-label="YouTube" title="YouTube">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                     id="Youtube-Clip-Logo--Streamline-Logos" height="24" width="24">
+                    <path fill="#FFFFFF" fill-rule="evenodd"
+                          d="M1.172 7.693A55.991 55.991 0 0 0 1 12c0 1.632 0.08 3.167 0.182 4.44 0.146 1.817 1.531 3.206 3.318 3.33 1.794 0.125 4.305 0.23 7.5 0.23 3.195 0 5.706 -0.105 7.5 -0.23 1.787 -0.124 3.172 -1.513 3.318 -3.33 0.102 -1.273 0.182 -2.808 0.182 -4.44 0 -1.576 -0.074 -3.06 -0.172 -4.307a3.727 3.727 0 0 0 -3.46 -3.46C17.59 4.107 15.164 4 12 4c-3.164 0 -5.591 0.107 -7.368 0.233a3.727 3.727 0 0 0 -3.46 3.46ZM15.5 12 10 9v6l5.5 -3Z"
+                          clip-rule="evenodd" stroke-width="1"></path>
+                </svg>
+            </a>
+        </div>
+    </div>
+    <div class="rune-footer-main">
+        <div class="rune-footer-about">
+            <p>
+                Rune; bağımsız yapımlardan devasa bütçeli hitlere kadar binlerce oyunu tek bir çatı altında toplayan
+                yeni nesil dijital oyun platformudur. Kütüphaneni dilediğin gibi yönet, atölye desteğiyle oyunlarını
+                modla, arkadaşlarınla sesli sohbet et ve canlı topluluk pazaryerinde ticaret yap. Geliştiriciler
+                için adil bir pazar, oyuncular için kesintisiz bir deneyim sunuyoruz.
+            </p>
+        </div>
+        <div class="rune-footer-column">
+            <h3>Keşfet</h3>
+            <a asp-controller="Home" asp-action="Index" asp-fragment="all-games-heading">Popüler Oyunlar</a>
+            <a asp-controller="Home" asp-action="Index" asp-fragment="featured-games-heading">Öne Çıkanlar</a>
+            <a href="#">Çok Satanlar</a>
+            <a href="#">Yakında Gelecekler</a>
+            <a href="#">İndirimler &amp; Fırsatlar</a>
+            <a href="#">Ücretsiz Oyunlar</a>
+        </div>
+        <div class="rune-footer-column">
+            <h3>Topluluk</h3>
+            <a href="#">Forumlar & Tartışmalar</a>
+            <a href="#">Topluluk Pazarı</a>
+            <a href="#">Atölye</a>
+            <a href="#">Etkinlikler & Turnuvalar</a>
+            <a href="#">Canlı Yayınlar</a>
+        </div>
+        <div class="rune-footer-column">
+            <h3>Rune hakkında</h3>
+            <a asp-controller="Support" asp-action="Index">Destek Merkezi</a>
+            <a href="#">Sunucu Durumu</a>
+            <a href="#">Güvenlik & Hile Bildirimi</a>
+            <a href="#">Hakkımızda</a>
+            <a href="#">Kariyer</a>
+        </div>
+        <div class="rune-footer-column">
+            <h3>Yasal</h3>
+            <a asp-controller="Home" asp-action="Privacy">Gizlilik politikası</a>
+            <a href="#">Kullanım koşulları</a>
+            <a href="#">Çerez politikası</a>
+            <a href="#">KVKK</a>
+        </div>
+    </div>
+    <div class="rune-footer-bottom">
+        <p>
+            © 2026 Rune. Gösterilen tüm oyunlar, başlıklar ve ilgili görseller ilgili yayıncıların tescilli
+            markalarıdır.
+        </p>
+
+        <div class="rune-footer-bottom-right">
+            <a asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+            <a href="#">Koşullar</a>
+            <div class="footer-language-picker">
+                <button class="language-picker-trigger" type="button" aria-expanded="false"
+                        aria-haspopup="listbox" aria-label="Dil seç">
+                    <svg class="language-picker-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.6" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
                     </svg>
                     <span class="language-picker-current">Türkçe</span>
-                    <svg class="language-picker-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    <svg class="language-picker-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
                 </button>
                 <div class="language-picker-options" role="listbox" aria-label="Görüntüleme dili" hidden>
                     <button type="button" role="option" aria-selected="true" data-language="Türkçe">Türkçe</button>
@@ -351,235 +643,24 @@
                     <button type="button" role="option" aria-selected="false" data-language="Français">Français</button>
                 </div>
             </div>
-        </section>
-    </header>
 
-    <input class="settings-window-toggle" id="settingsWindowToggle" type="checkbox" aria-label="Ayarlar penceresini aç">
-    <div class="settings-window-overlay">
-        <label class="settings-window-scrim" for="settingsWindowToggle" aria-label="Ayarları kapat"></label>
-        <section class="settings-window" role="dialog" aria-modal="true" aria-labelledby="settingsWindowTitle">
-            <aside class="settings-window-sidebar">
-                <div class="settings-window-sidebar-heading">
-                    <span id="settingsWindowTitle">Ayarlar</span>
-                </div>
-                <div class="settings-window-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Ayarları ara...</span></div>
-                <span class="settings-window-group-title">KİŞİSEL</span>
-                <div class="settings-window-nav-item active"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><span>Profil</span></div>
-                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Bildirimler</span></div>
-                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l3-3a4 4 0 0 1 5.7 0M14 10.5 15.5 9a4 4 0 0 1 5.7 5.7l-3 3a4 4 0 0 1-5.7 0M8 12h8"/></svg><span>Bağlantılar</span></div>
-                <span class="settings-window-group-title">GENEL AYARLAR</span>
-                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg><span>Ses ve Görüntü</span></div>
-                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="5"/></svg><span>Görünüm</span></div>
-                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="8" r="1"/><path d="M12 11v5m-3 0h6"/></svg><span>Erişilebilirlik</span></div>
-                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h2m3 0h2m3 0h1M7 13h1m3 0h2m3 0h1"/></svg><span>Sistem</span></div>
-                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7m-7 5h5m-5 5h7m-7 4h5M15 5l5 14m-7-4h6"/></svg><span>Dil ve Zaman</span></div>
-                <span class="settings-window-group-title">OYUNLAR VE UYGULAMALAR</span>
-                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 3.8 5l-1 3a2 2 0 0 1-3.2 1l-2.4-2H8.8l-2.4 2a2 2 0 0 1-3.2-1l-1-3A4 4 0 0 1 6 9Z"/><path d="M7 12v4m-2-2h4m7-1h.01M18 15h.01"/></svg><span>Kayıtlı Oyunlar</span></div>
-                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0M18 4v4m-2-2h4"/></svg><span>Etkinlik Gizliliği</span></div>
-                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M9 20h6m-3-4v4"/></svg><span>Oyun Arayüzü</span></div>
-                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l3-3a4 4 0 0 1 5.7 0M14 10.5 15.5 9a4 4 0 0 1 5.7 5.7l-3 3a4 4 0 0 1-5.7 0M8 12h8"/></svg><span>Bağlı Uygulamalar</span></div>
-                <div class="settings-window-divider"></div>
-                <div class="settings-window-nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5-7 7 7 7m8-14 7 7-7 7"/></svg><span>Geliştirici</span></div>
-                <div class="settings-window-nav-item settings-window-logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Çıkış Yap</span></div>
-            </aside>
-            <label for="settingsWindowToggle" class="settings-window-close" aria-label="Kapat">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-            </label>
-            <div class="settings-window-content">
-                <div class="settings-window-content-heading">Profil</div>
-                <div class="settings-window-form">
-                    <div class="settings-window-field">
-                        <span>Görünen kullanıcı adı</span><div class="settings-window-placeholder">Görünen kullanıcı adınız</div>
-                    </div>
-                    <div class="settings-window-field">
-                        <span>Kullanıcı adı</span><div class="settings-window-placeholder">Kullanıcı adınız</div>
-                    </div>
-                    <div class="settings-window-field">
-                        <span>E-posta</span><div class="settings-window-placeholder">E-posta adresiniz</div>
-                    </div>
-                    <h3>Dil ve Bölge</h3>
-                    <div class="settings-window-field">
-                        <span>Dil</span><div>Türkçe <span>⌄</span></div>
-                    </div>
-                    <h3>Güvenlik ayarları</h3>
-                    <div class="settings-window-security-row">
-                        <div><strong>Şifre</strong><span>Oturum açma şifresi</span></div>
-                        <span class="settings-window-static-button">Şifreyi değiştir</span>
-                    </div>
-                    <div class="settings-window-security-row">
-                        <div><strong>İki aşamalı doğrulama</strong><span>Hesabına ek koruma sağlar</span></div>
-                        <span class="settings-window-static-switch" aria-hidden="true"></span>
-                    </div>
-                </div>
-            </div>
-            <div class="settings-mobile-view">
-                <div class="settings-mobile-header">
-                    <label for="settingsWindowToggle" class="settings-mobile-back" aria-label="Ayarları kapat">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-                    </label>
-                    <strong>Ayarlar</strong>
-                    <svg class="settings-mobile-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-                </div>
-                <div class="settings-mobile-groups">
-                    <section class="settings-mobile-group">
-                        <h3>Kişisel</h3>
-                        <div class="settings-mobile-card">
-                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><span>Profil</span><b>›</b></div>
-                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Bildirimler</span><b>›</b></div>
-                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l3-3a4 4 0 0 1 5.7 0M14 10.5 15.5 9a4 4 0 0 1 5.7 5.7l-3 3a4 4 0 0 1-5.7 0M8 12h8"/></svg><span>Bağlantılar</span><b>›</b></div>
-                        </div>
-                    </section>
-                    <section class="settings-mobile-group">
-                        <h3>Genel Ayarlar</h3>
-                        <div class="settings-mobile-card">
-                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg><span>Ses ve Görüntü</span><b>›</b></div>
-                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="5"/></svg><span>Görünüm</span><b>›</b></div>
-                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="8" r="1"/><path d="M12 11v5m-3 0h6"/></svg><span>Erişilebilirlik</span><b>›</b></div>
-                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h2m3 0h2m3 0h1M7 13h1m3 0h2m3 0h1"/></svg><span>Sistem</span><b>›</b></div>
-                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7m-7 5h5m-5 5h7m-7 4h5M15 5l5 14m-7-4h6"/></svg><span>Dil ve Zaman</span><b>›</b></div>
-                        </div>
-                    </section>
-                    <section class="settings-mobile-group">
-                        <h3>Oyunlar ve uygulamalar</h3>
-                        <div class="settings-mobile-card">
-                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 3.8 5l-1 3a2 2 0 0 1-3.2 1l-2.4-2H8.8l-2.4 2a2 2 0 0 1-3.2-1l-1-3A4 4 0 0 1 6 9Z"/><path d="M7 12v4m-2-2h4m7-1h.01M18 15h.01"/></svg><span>Kayıtlı Oyunlar</span><b>›</b></div>
-                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Etkinlik Gizliliği</span><b>›</b></div>
-                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M9 20h6m-3-4v4"/></svg><span>Oyun Arayüzü</span><b>›</b></div>
-                            <div class="settings-mobile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l3-3a4 4 0 0 1 5.7 0M14 10.5 15.5 9a4 4 0 0 1 5.7 5.7l-3 3a4 4 0 0 1-5.7 0M8 12h8"/></svg><span>Bağlı Uygulamalar</span><b>›</b></div>
-                        </div>
-                    </section>
-                    <div class="settings-mobile-row settings-mobile-logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Çıkış Yap</span><b>›</b></div>
-                </div>
-            </div>
-        </section>
-    </div>
-
-
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    
-    <footer class="rune-footer">
-        <div class="rune-footer-header">
-            <h2 class="rune-store">Rune Games Store</h2>
-            <div class="rune-footer-socials">
-                <a href="https://discord.gg/6xXKfcKhHJ" aria-label="Discord" title="Discord">
-                    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
-                         id="Discord--Streamline-Simple-Icons" height="24" width="24">
-                        <title>Discord</title>
-                        <path
-                        d="M20.317 4.3698a19.7913 19.7913 0 0 0 -4.8851 -1.5152 0.0741 0.0741 0 0 0 -0.0785 0.0371c-0.211 0.3753 -0.4447 0.8648 -0.6083 1.2495 -1.8447 -0.2762 -3.68 -0.2762 -5.4868 0 -0.1636 -0.3933 -0.4058 -0.8742 -0.6177 -1.2495a0.077 0.077 0 0 0 -0.0785 -0.037 19.7363 19.7363 0 0 0 -4.8852 1.515 0.0699 0.0699 0 0 0 -0.0321 0.0277C0.5334 9.0458 -0.319 13.5799 0.0992 18.0578a0.0824 0.0824 0 0 0 0.0312 0.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a0.0777 0.0777 0 0 0 0.0842 -0.0276c0.4616 -0.6304 0.8731 -1.2952 1.226 -1.9942a0.076 0.076 0 0 0 -0.0416 -0.1057c-0.6528 -0.2476 -1.2743 -0.5495 -1.8722 -0.8923a0.077 0.077 0 0 1 -0.0076 -0.1277c0.1258 -0.0943 0.2517 -0.1923 0.3718 -0.2914a0.0743 0.0743 0 0 1 0.0776 -0.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a0.0739 0.0739 0 0 1 0.0785 0.0095c0.1202 0.099 0.246 0.1981 0.3728 0.2924a0.077 0.077 0 0 1 -0.0066 0.1276 12.2986 12.2986 0 0 1 -1.873 0.8914 0.0766 0.0766 0 0 0 -0.0407 0.1067c0.3604 0.698 0.7719 1.3628 1.225 1.9932a0.076 0.076 0 0 0 0.0842 0.0286c1.961 -0.6067 3.9495 -1.5219 6.0023 -3.0294a0.077 0.077 0 0 0 0.0313 -0.0552c0.5004 -5.177 -0.8382 -9.6739 -3.5485 -13.6604a0.061 0.061 0 0 0 -0.0312 -0.0286zM8.02 15.3312c-1.1825 0 -2.1569 -1.0857 -2.1569 -2.419 0 -1.3332 0.9555 -2.4189 2.157 -2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332 -0.9555 2.4189 -2.1569 2.4189zm7.9748 0c-1.1825 0 -2.1569 -1.0857 -2.1569 -2.419 0 -1.3332 0.9554 -2.4189 2.1569 -2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332 -0.946 2.4189 -2.1568 2.4189Z"
-                        fill="#FFFFFF" stroke-width="1"></path>
-                    </svg>
-                </a>
-                <a href="https://github.com/LerwyN/rune" aria-label="GitHub" title="GitHub">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                         id="Github-Logo-2--Streamline-Logos" height="24" width="24">
-                        <path fill="#FFFFFF"
-                              d="M11.996 1.284a10.986 10.986 0 0 0 -3.472 21.412c0.548 0.095 0.722 -0.227 0.722 -0.517 0 -0.263 0.006 -0.991 0 -1.91 -3.057 0.662 -3.688 -1.448 -3.688 -1.448a2.907 2.907 0 0 0 -1.22 -1.607c-0.997 -0.682 0.075 -0.669 0.075 -0.669a2.307 2.307 0 0 1 1.683 1.131 2.34 2.34 0 0 0 3.197 0.914 2.34 2.34 0 0 1 0.697 -1.464c-2.439 -0.279 -5.004 -1.22 -5.004 -5.432a4.248 4.248 0 0 1 1.132 -2.948 3.942 3.942 0 0 1 0.107 -2.907s0.924 -0.295 3.02 1.128a10.402 10.402 0 0 1 5.503 0c2.102 -1.422 3.018 -1.128 3.018 -1.128 0.405 0.92 0.444 1.96 0.109 2.907a4.243 4.243 0 0 1 1.13 2.95c0 4.223 -2.569 5.15 -5.016 5.42a2.604 2.604 0 0 1 0.752 2.026v3.041c0 0.294 0.177 0.619 0.735 0.512a10.986 10.986 0 0 0 -3.48 -21.411Z"
-                              stroke-width="1"></path>
-                    </svg>
-                </a>
-                <a href="https://x.com/RuneGamesStore" aria-label="X" title="X">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                         stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"
-                         class="icon icon-tabler icons-tabler-outline icon-tabler-brand-x">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <path d="M4 4l11.733 16h4.267l-11.733 -16l-4.267 0" />
-                        <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
-                    </svg>
-                </a>
-                <a href="https://www.instagram.com/runestoreofficial/" aria-label="Instagram" title="Instagram">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                         stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"
-                         class="icon icon-tabler icons-tabler-outline icon-tabler-brand-instagram">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10" />
-                        <path d="M8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 0 0 -7 0" />
-                        <path d="M17 7v.01" />
-                    </svg>
-                </a>
-                <a href="https://youtube.com/@@runestoree?si=RTK1fZTM6eFtB2yQ" aria-label="YouTube" title="YouTube">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                         id="Youtube-Clip-Logo--Streamline-Logos" height="24" width="24">
-                        <path fill="#FFFFFF" fill-rule="evenodd"
-                              d="M1.172 7.693A55.991 55.991 0 0 0 1 12c0 1.632 0.08 3.167 0.182 4.44 0.146 1.817 1.531 3.206 3.318 3.33 1.794 0.125 4.305 0.23 7.5 0.23 3.195 0 5.706 -0.105 7.5 -0.23 1.787 -0.124 3.172 -1.513 3.318 -3.33 0.102 -1.273 0.182 -2.808 0.182 -4.44 0 -1.576 -0.074 -3.06 -0.172 -4.307a3.727 3.727 0 0 0 -3.46 -3.46C17.59 4.107 15.164 4 12 4c-3.164 0 -5.591 0.107 -7.368 0.233a3.727 3.727 0 0 0 -3.46 3.46ZM15.5 12 10 9v6l5.5 -3Z"
-                              clip-rule="evenodd" stroke-width="1"></path>
-                    </svg>
-                </a>
-            </div>
+            <button type="button" class="rune-back-to-top"
+                    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+                Yukarı çık
+            </button>
         </div>
-        <div class="rune-footer-main">
-            <div class="rune-footer-about">
-                <p>
-                    Rune; bağımsız yapımlardan devasa bütçeli hitlere kadar binlerce oyunu tek bir çatı altında toplayan
-                    yeni nesil dijital oyun platformudur. Kütüphaneni dilediğin gibi yönet, atölye desteğiyle oyunlarını
-                    modla, arkadaşlarınla sesli sohbet et ve canlı topluluk pazaryerinde ticaret yap. Geliştiriciler
-                    için adil bir pazar, oyuncular için kesintisiz bir deneyim sunuyoruz.
-                </p>
-            </div>
-            <div class="rune-footer-column">
-                <h3>Keşfet</h3>
-                <a asp-controller="Home" asp-action="Index" asp-fragment="all-games-heading">Popüler Oyunlar</a>
-                <a asp-controller="Home" asp-action="Index" asp-fragment="featured-games-heading">Öne Çıkanlar</a>
-                <a href="#">Çok Satanlar</a>
-                <a href="#">Yakında Gelecekler</a>
-                <a href="#">İndirimler & Fırsatlar</a>
-                <a href="#">Ücretsiz Oyunlar</a>
-            </div>
-            <div class="rune-footer-column">
-                <h3>Topluluk</h3>
-                <a href="#">Forumlar & Tartışmalar</a>
-                <a href="#">Topluluk Pazarı</a>
-                <a href="#">Atölye</a>
-                <a href="#">Etkinlikler & Turnuvalar</a>
-                <a href="#">Canlı Yayınlar</a>
-            </div>
-            <div class="rune-footer-column">
-                <h3>Rune hakkında</h3>
-                <a asp-controller="Support" asp-action="Index">Destek Merkezi</a>
-                <a href="#">Sunucu Durumu</a>
-                <a href="#">Güvenlik & Hile Bildirimi</a>
-                <a href="#">Hakkımızda</a>
-                <a href="#">Kariyer</a>
-            </div>
-            <div class="rune-footer-column">
-                <h3>Yasal</h3>
-                <a asp-controller="Home" asp-action="Privacy">Gizlilik politikası</a>
-                <a href="#">Kullanım koşulları</a>
-                <a href="#">Çerez politikası</a>
-                <a href="#">KVKK</a>
-            </div>
-        </div>
-        <div class="rune-footer-bottom">
-            <p>© 2026 Rune. Gösterilen tüm oyunlar, başlıklar ve ilgili görseller ilgili yayıncıların tescilli
-                markalarıdır.</p>
-
-                <div class="rune-footer-bottom-right">
-                    <a asp-controller="Home" asp-action="Privacy">Gizlilik</a>
-                    <a href="#">Koşullar</a>
-                    <span>TR · Türkiye</span>
-
-                    <button type="button" class="rune-back-to-top"
-                            onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
-                        Yukarı çık
-                    </button>
-                </div>
-            </div>
-        </footer>
+    </div>
+</footer>
 
 
 
-        @await Component.InvokeAsync("ReleaseNotes")
+@await Component.InvokeAsync("ReleaseNotes")
 
-        <script src="~/lib/jquery/dist/jquery.min.js"></script>
-        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="~/js/site.js" asp-append-version="true"></script>
-        @await RenderSectionAsync("Scripts", required: false)
-    </body>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
 
 </html>
 

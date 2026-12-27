@@ -56,7 +56,7 @@
 
         <div class="whats-new-main" id="whatsNewMain">
             <header class="whats-new-header">
-                <h2 id="whatsNewTitle">Sürüm notları</h2>
+                <h4 class="fw-bold" id="whatsNewTitle">Sürüm notları</h4>
                 <p id="whatsNewDescription">Yenilikler, güncellemeler, düzeltmeler ve kaldırılanlar.</p>
             </header>
 
@@ -86,22 +86,18 @@
                                 })
                                 {
                                     var categoryEntries = release.Entries.Where(note => note.Category == category.Value).ToList();
-                                    <section class="whats-new-category" data-update-category="@category.Key">
-                                        <h4><span class="whats-new-label">@category.Label</span></h4>
-                                        @if (categoryEntries.Count > 0)
-                                        {
+                                    if (categoryEntries.Count > 0)
+                                    {
+                                        <section class="whats-new-category" data-update-category="@category.Key">
+                                            <h4><span class="whats-new-label">@category.Label</span></h4>
                                             <ul>
                                                 @foreach (var entry in categoryEntries)
                                                 {
                                                     <li>@entry.Description</li>
                                                 }
                                             </ul>
-                                        }
-                                        else
-                                        {
-                                            <p class="whats-new-empty-category">Bu sürümde kayıt yok.</p>
-                                        }
-                                    </section>
+                                        </section>
+                                    }
                                 }
                             </div>
                         </article>

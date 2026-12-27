@@ -17,6 +17,9 @@ public sealed class CartService(ICartRepository cart, IGameRepository games) : I
         if (game is null)
             return;
 
+        if (game.ShowInUpcoming || (game.ReleaseDate.HasValue && game.ReleaseDate.Value.Date > DateTime.Today))
+            return;
+
         var purchaseOption = purchaseOptionId.HasValue
             ? game.PurchaseOptions.FirstOrDefault(option => option.Id == purchaseOptionId.Value && option.IsEnabled)
             : null;

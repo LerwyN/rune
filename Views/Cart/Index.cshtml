@@ -4,7 +4,19 @@
 @{
     ViewData["Title"] = "Alışveriş Sepeti";
     var tr = new CultureInfo("tr-TR");
-    var total = Model.Sum(i => i.PurchaseOption?.Price ?? (i.Game.Price == 0 || (i.Game.IsFreeGame && (!i.Game.FreeUntilUtc.HasValue || i.Game.FreeUntilUtc.Value > DateTimeOffset.UtcNow)) ? 0m : i.Game.Price));
+    var total = 0m;
+    var originalTotal = 0m;
+    foreach (var item in Model)
+    {
+        var isFree = item.Game.Price <= 0 || (item.Game.IsFreeGame && (!item.Game.FreeUntilUtc.HasValue || item.Game.FreeUntilUtc.Value > DateTimeOffset.UtcNow));
+        var itemPrice = item.PurchaseOption?.Price ?? (isFree ? 0m : item.Game.Price);
+        var itemOriginalPrice = item.PurchaseOption is not null ? item.PurchaseOption.OriginalPrice : item.Game.OriginalPrice;
+        total += itemPrice;
+        originalTotal += itemPrice > 0 && itemOriginalPrice is > 0 && itemOriginalPrice.Value > itemPrice
+            ? itemOriginalPrice.Value
+            : itemPrice;
+    }
+    var totalDiscount = Math.Max(0m, originalTotal - total);
 }
 
 
@@ -12,13 +24,6 @@
     <a asp-controller="Home" asp-action="Index">Mağaza</a>
     <span aria-hidden="true">></span>
     <span aria-current="page"> Alışveriş Sepetiniz<span> (@Model.Count öğe)</span></span>
-    <span class="search-new-badge" aria-label="Yeni">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8-1.8 5.7-1.8-5.7-5.7-1.8L10.2 9 12 3.5Z" />
-            <path d="m19 15.5.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z" />
-        </svg>
-        <span>Yeni</span>
-    </span>
 </nav>
 
 <div class="cart-page">
@@ -41,17 +46,45 @@
                 <div class="cart-items">
                     @foreach (var item in Model)
                     {
+                        var gameIsFree = item.Game.Price <= 0 || (item.Game.IsFreeGame && (!item.Game.FreeUntilUtc.HasValue || item.Game.FreeUntilUtc.Value > DateTimeOffset.UtcNow));
+                        var currentPrice = item.PurchaseOption?.Price ?? (gameIsFree ? 0m : item.Game.Price);
+                        var originalPrice = item.PurchaseOption is not null ? item.PurchaseOption.OriginalPrice : item.Game.OriginalPrice;
+                        var configuredDiscount = item.PurchaseOption?.DiscountPercentage ?? item.Game.DiscountPercentage;
+                        var hasDiscount = currentPrice > 0 && originalPrice is > 0 && originalPrice.Value > currentPrice;
+                        var discountPercentage = hasDiscount
+                            ? (configuredDiscount > 0
+                                ? configuredDiscount
+                                : (int)Math.Round((originalPrice!.Value - currentPrice) / originalPrice.Value * 100m, MidpointRounding.AwayFromZero))
+                            : 0;
                         <div class="cart-item">
-                            <img class="cart-item-cover" src="@item.Game.CoverImagePath" alt="@item.Game.Title" />
+                            <a asp-controller="Games" asp-action="Details" asp-route-id="@item.Game.Id">
+                                <img class="cart-item-cover" src="@item.Game.CoverImagePath" alt="@item.Game.Title" />
+                            </a>
 
                             <div class="cart-item-info">
                                 <div class="cart-item-top">
                                     <div>
-                                        <span class="cart-badge">@(item.PurchaseOption?.Name ?? "Ana Oyun")</span>
                                         <h2 class="cart-item-name">@item.Game.Title</h2>
+                                        
+                                        <span class="cart-badge">@(item.PurchaseOption?.Name ?? "Ana Oyun")</span>
                                     </div>
                                     <div class="cart-item-price">
-                                        @((item.PurchaseOption?.Price ?? (item.Game.Price == 0 || (item.Game.IsFreeGame && (!item.Game.FreeUntilUtc.HasValue || item.Game.FreeUntilUtc.Value > DateTimeOffset.UtcNow)) ? 0m : item.Game.Price)).ToString("C2", tr))
+                                        @if (currentPrice <= 0)
+                                        {
+                                            <strong>Ücretsiz</strong>
+                                        }
+                                        else if (hasDiscount)
+                                        {
+                                            <span class="cart-item-discount">-@discountPercentage%</span>
+                                            <span class="cart-item-price-stack">
+                                                <span class="cart-item-original-price">@originalPrice!.Value.ToString("C2", tr)</span>
+                                                <strong>@currentPrice.ToString("C2", tr)</strong>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <strong>@currentPrice.ToString("C2", tr)</strong>
+                                        }
                                     </div>
                                 </div>
 
@@ -87,7 +120,11 @@
 
                     <div class="cart-summary-row">
                         <span>Fiyat</span>
-                        <span>@total.ToString("C2", tr)</span>
+                        <span>@originalTotal.ToString("C2", tr)</span>
+                    </div>
+                    <div class="cart-summary-row">
+                        <span>İndirim</span>
+                        <span>@totalDiscount.ToString("C2", tr)</span>
                     </div>
                     <div class="cart-summary-row">
                         <span>Vergiler</span>
@@ -98,7 +135,7 @@
                         <span>@total.ToString("C2", tr)</span>
                     </div>
 
-                    <button type="button" class="cart-btn-primary">Ödeme Yap</button>
+                    <a class="cart-btn-primary" asp-controller="Cart" asp-action="Checkout">Ödeme Yap</a>
                 </aside>
             </div>
         }

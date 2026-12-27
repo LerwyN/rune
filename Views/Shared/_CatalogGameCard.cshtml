@@ -36,7 +36,7 @@ MidpointRounding.AwayFromZero))
             <input type="hidden" name="gameId" value="@Model.Id" />
             <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
             <button type="submit" class="catalog-game-wishlist-button" aria-label="İstek listesine ekle: @Model.Title"
-                    title="İstek listesine ekle">
+                    data-tooltip="İstek Listesi">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      stroke-width="1.5" aria-hidden="true">
                     <path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" />
@@ -48,7 +48,7 @@ MidpointRounding.AwayFromZero))
     {
         <a class="catalog-game-wishlist-button" asp-controller="Account" asp-action="Login"
            asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
-           aria-label="İstek listesine eklemek için giriş yap" title="İstek listesine eklemek için giriş yap">
+           aria-label="İstek listesine eklemek için giriş yap" data-tooltip="İstek Listesi">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                  aria-hidden="true">
                 <path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4Z" />
@@ -66,7 +66,7 @@ MidpointRounding.AwayFromZero))
             }
             else if (hasDiscount)
             {
-                <span class="catalog-game-discount-badge" aria-label="Yüzde @discountPercentage indirim">-%@discountPercentage</span>
+                <span class="catalog-game-discount-badge" aria-label="Yüzde @discountPercentage indirim">-@discountPercentage%</span>
                 <span class="catalog-game-price-stack">
                     <span class="catalog-game-original-price">@Model.OriginalPrice!.Value.ToString("C0", trCulture)</span>
                     <strong>@Model.Price.ToString("C0", trCulture)</strong>

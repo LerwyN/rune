@@ -16,6 +16,13 @@ namespace RUNE.Controllers
         [HttpGet]
         public async Task<IActionResult> Index() => View(await _cart.GetItemsAsync(UserId));
 
+        [HttpGet]
+        public async Task<IActionResult> Checkout()
+        {
+            var items = await _cart.GetItemsAsync(UserId);
+            return items.Count == 0 ? RedirectToAction(nameof(Index)) : View(items);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(int gameId, int? purchaseOptionId)

@@ -43,6 +43,20 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
             {
                 await context.Database.EnsureCreatedAsync();
 
+                var userColumns = await context.Database.SqlQueryRaw<string>(
+                    "SELECT name AS \"Value\" FROM pragma_table_info('AspNetUsers')"
+                ).ToListAsync();
+                if (!userColumns.Contains("DisplayName", StringComparer.OrdinalIgnoreCase))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"AspNetUsers\" ADD COLUMN \"DisplayName\" TEXT NULL");
+                if (!userColumns.Contains("Handle", StringComparer.OrdinalIgnoreCase))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"AspNetUsers\" ADD COLUMN \"Handle\" TEXT NULL");
+                if (!userColumns.Contains("NormalizedHandle", StringComparer.OrdinalIgnoreCase))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"AspNetUsers\" ADD COLUMN \"NormalizedHandle\" TEXT NULL");
+                if (!userColumns.Contains("IsHandleUnique", StringComparer.OrdinalIgnoreCase))
+                    await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"AspNetUsers\" ADD COLUMN \"IsHandleUnique\" INTEGER NOT NULL DEFAULT 1");
+                await context.Database.ExecuteSqlRawAsync("UPDATE \"AspNetUsers\" SET \"Handle\" = CASE WHEN substr(\"UserName\", 1, 1) = '@' THEN substr(\"UserName\", 2) ELSE \"UserName\" END, \"NormalizedHandle\" = upper(CASE WHEN substr(\"UserName\", 1, 1) = '@' THEN substr(\"UserName\", 2) ELSE \"UserName\" END), \"DisplayName\" = COALESCE(NULLIF(\"DisplayName\", ''), \"UserName\") WHERE \"Handle\" IS NULL");
+                await context.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS \"UserHandleIndex\" ON \"AspNetUsers\" (\"NormalizedHandle\") WHERE \"IsHandleUnique\" = 1 AND \"NormalizedHandle\" IS NOT NULL");
+
                 var gameColumns = await context.Database.SqlQueryRaw<string>(
                     "SELECT name AS \"Value\" FROM pragma_table_info('Games')"
                 ).ToListAsync();
@@ -299,8 +313,7 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
             // Kaynak kodundaki başlangıç kataloğunu yalnızca bir kez içe aktar.
             // Sonraki yönetim değişiklikleri veritabanında kalır ve uygulama açılışında ezilmez.
             await DevelopmentStoreSnapshotSeeder.SeedAsync(context);
-            if (!await context.Notes.AnyAsync())
-                await ReleaseNoteSeeder.SeedAsync(context, "Beta 0.1.2");
+            await ReleaseNoteSeeder.SeedAsync(context, "Beta 0.2.0");
 
             // Belirlenen yönetici hesabına Admin rolü ata.
             var adminEmail = _configuration["RUNE_ADMIN_EMAIL"];
@@ -327,6 +340,18 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
                         "Admin rolü atanamadı: "
                         + string.Join(", ", result.Errors.Select(e => e.Description))
                         );
+                    }
+                }
+
+                if (adminUser.IsHandleUnique)
+                {
+                    adminUser.IsHandleUnique = false;
+                    var updateResult = await userManager.UpdateAsync(adminUser);
+                    if (!updateResult.Succeeded)
+                    {
+                        throw new InvalidOperationException(
+                            "Rune yönetici hesabının kullanıcı adı istisnası kaydedilemedi: "
+                            + string.Join(", ", updateResult.Errors.Select(e => e.Description)));
                     }
                 }
             }

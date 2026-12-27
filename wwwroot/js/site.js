@@ -2,10 +2,15 @@
 
 const mobileMenuToggle = document.querySelector("#mobileMenuToggle");
 const mobileProfileToggle = document.querySelector("#mobileProfileToggle");
+const mobileSearchToggle = document.querySelector("#mobileSearchToggle");
+const storeSubnav = document.querySelector(".store-subnav");
+const storeSubnavToggle = document.querySelector(".store-subnav-toggle");
+const storeSubnavDesktopGroups = Array.from(document.querySelectorAll(".store-subnav-group"));
 const mobileMenu = document.querySelector("#mobileMenu");
 const mobileMenuClose = document.querySelector("#mobileMenuClose");
 const mobileMenuBackdrop = document.querySelector("#mobileMenuBackdrop");
 const mobileAccountSheet = document.querySelector("#mobileAccountSheet");
+const mobileMenuAccountToggle = document.querySelector("#mobileMenuAccountToggle");
 const mobileAccountScrim = document.querySelector("#mobileAccountScrim");
 const mobileAccountClose = document.querySelector("#mobileAccountClose");
 const mobileHelpToggle = document.querySelector("#mobileHelpToggle");
@@ -116,8 +121,14 @@ if (gameGalleryStage) {
   const galleryVideoMute = gameGalleryStage.querySelector("[data-gallery-video-mute]");
   const galleryVideoVolume = gameGalleryStage.querySelector("[data-gallery-video-volume]");
   const galleryVideoFullscreen = gameGalleryStage.querySelector("[data-gallery-video-fullscreen]");
+  const galleryVideoWindowed = gameGalleryStage.querySelector("[data-gallery-video-windowed]");
   const galleryImageFullscreen = gameGalleryStage.querySelector("[data-gallery-image-fullscreen]");
+  const galleryImageWindowed = gameGalleryStage.querySelector("[data-gallery-image-windowed]");
   const galleryThumbnails = Array.from(document.querySelectorAll("[data-gallery-select]"));
+  const galleryLightbox = document.querySelector("[data-gallery-lightbox]");
+  const galleryLightboxImage = galleryLightbox?.querySelector("[data-gallery-lightbox-image]");
+  const galleryLightboxVideo = galleryLightbox?.querySelector("[data-gallery-lightbox-video]");
+  const galleryLightboxThumbnails = galleryLightbox?.querySelector("[data-gallery-lightbox-thumbnails]");
   const previousGalleryButton = gameGalleryStage.querySelector("[data-gallery-prev]");
   const nextGalleryButton = gameGalleryStage.querySelector("[data-gallery-next]");
   let activeGalleryIndex = Math.max(
@@ -128,6 +139,77 @@ if (gameGalleryStage) {
   let galleryArrowHideTimeout = null;
   let galleryVideoControlsHideTimeout = null;
   let lastVideoVolume = galleryVideo?.volume || 1;
+
+  const syncGalleryLightbox = () => {
+    if (!galleryLightbox || galleryLightbox.hidden) return;
+    const activeThumbnail = galleryThumbnails[activeGalleryIndex];
+    if (!activeThumbnail) return;
+    const isVideo = activeThumbnail.dataset.galleryType === "video";
+    if (galleryLightboxImage) {
+      galleryLightboxImage.hidden = isVideo;
+      if (!isVideo) {
+        galleryLightboxImage.src = activeThumbnail.dataset.galleryImage;
+        galleryLightboxImage.alt = activeThumbnail.dataset.galleryAlt || "Oyun görseli";
+      }
+    }
+    if (galleryLightboxVideo) {
+      galleryLightboxVideo.hidden = !isVideo;
+      if (isVideo && galleryLightboxVideo.src !== new URL(activeThumbnail.dataset.galleryImage, location.href).href) {
+        galleryLightboxVideo.src = activeThumbnail.dataset.galleryImage;
+        galleryLightboxVideo.setAttribute("aria-label", activeThumbnail.dataset.galleryAlt || "Oyun fragmanı");
+        galleryLightboxVideo.load();
+      } else if (!isVideo) {
+        galleryLightboxVideo.pause();
+        galleryLightboxVideo.removeAttribute("src");
+        galleryLightboxVideo.load();
+      }
+    }
+    galleryLightboxThumbnails?.querySelectorAll("[data-lightbox-index]").forEach((thumbnail) => {
+      const isActive = Number(thumbnail.dataset.lightboxIndex) === activeGalleryIndex;
+      thumbnail.classList.toggle("active", isActive);
+      thumbnail.setAttribute("aria-pressed", String(isActive));
+    });
+  };
+
+  const openGalleryLightbox = () => {
+    if (!galleryLightbox) return;
+    galleryLightbox.hidden = false;
+    document.body.classList.add("has-gallery-lightbox");
+    syncGalleryLightbox();
+    galleryLightbox.querySelector("[data-gallery-lightbox-close]")?.focus({ preventScroll: true });
+  };
+
+  const closeGalleryLightbox = () => {
+    if (!galleryLightbox || galleryLightbox.hidden) return;
+    galleryLightbox.hidden = true;
+    document.body.classList.remove("has-gallery-lightbox");
+    galleryLightboxVideo?.pause();
+    galleryLightboxVideo?.removeAttribute("src");
+    galleryLightboxVideo?.load();
+    galleryImageWindowed?.focus({ preventScroll: true });
+  };
+
+  if (galleryLightboxThumbnails) {
+    galleryThumbnails.forEach((thumbnail, index) => {
+      const button = document.createElement("button");
+      button.className = "game-gallery-lightbox-thumbnail";
+      button.type = "button";
+      button.dataset.lightboxIndex = String(index);
+      button.setAttribute("aria-label", thumbnail.dataset.galleryAlt || thumbnail.getAttribute("aria-label") || `Görsel ${index + 1}`);
+      button.setAttribute("aria-pressed", String(index === activeGalleryIndex));
+      if (thumbnail.dataset.galleryType === "video") {
+        button.classList.add("is-video");
+        button.innerHTML = '<span aria-hidden="true">▶</span>';
+      } else {
+        const image = document.createElement("img");
+        image.src = thumbnail.dataset.galleryImage;
+        image.alt = "";
+        button.append(image);
+      }
+      button.addEventListener("click", () => showGalleryImage(index));
+      galleryLightboxThumbnails.append(button);
+    });
+  }
 
   const revealGalleryArrows = () => {
     gameGalleryStage.classList.remove("is-arrows-hidden");
@@ -194,6 +276,7 @@ if (gameGalleryStage) {
       if (galleryVideoControls) galleryVideoControls.hidden = false;
       if (galleryVideoOverlayPlay) galleryVideoOverlayPlay.hidden = false;
       if (galleryImageFullscreen) galleryImageFullscreen.hidden = true;
+      if (galleryImageWindowed) galleryImageWindowed.hidden = true;
       galleryVideo.load();
       galleryVideo.play().catch(() => {});
     } else if (galleryImage) {
@@ -212,6 +295,7 @@ if (gameGalleryStage) {
       galleryImage.src = activeThumbnail.dataset.galleryImage;
       galleryImage.alt = activeThumbnail.dataset.galleryAlt || "Oyun görseli";
       if (galleryImageFullscreen) galleryImageFullscreen.hidden = false;
+      if (galleryImageWindowed) galleryImageWindowed.hidden = false;
     }
 
     galleryThumbnails.forEach((thumbnail, thumbnailIndex) => {
@@ -219,6 +303,7 @@ if (gameGalleryStage) {
       thumbnail.classList.toggle("active", isActive);
       thumbnail.setAttribute("aria-pressed", String(isActive));
     });
+    syncGalleryLightbox();
   };
 
   galleryThumbnails.forEach((thumbnail, index) => {
@@ -278,13 +363,26 @@ if (gameGalleryStage) {
   });
   galleryVideoFullscreen?.addEventListener("click", () => {
     if (!galleryVideo) return;
-    if (document.fullscreenElement) document.exitFullscreen?.();
-    else gameGalleryStage.requestFullscreen?.();
+    if (!document.fullscreenElement) gameGalleryStage.requestFullscreen?.();
   });
   galleryImageFullscreen?.addEventListener("click", () => {
-    if (document.fullscreenElement) document.exitFullscreen?.();
-    else gameGalleryStage.requestFullscreen?.();
+    if (!document.fullscreenElement) gameGalleryStage.requestFullscreen?.();
   });
+  galleryVideoWindowed?.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    openGalleryLightbox();
+  });
+  galleryImageWindowed?.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    openGalleryLightbox();
+  });
+  galleryLightbox?.querySelectorAll("[data-gallery-lightbox-close]").forEach((button) => {
+    button.addEventListener("click", closeGalleryLightbox);
+  });
+  galleryLightbox?.querySelector("[data-gallery-lightbox-prev]")?.addEventListener("click", () => showGalleryImage(activeGalleryIndex - 1));
+  galleryLightbox?.querySelector("[data-gallery-lightbox-next]")?.addEventListener("click", () => showGalleryImage(activeGalleryIndex + 1));
+  galleryImage?.addEventListener("click", openGalleryLightbox);
+  galleryVideo?.addEventListener("dblclick", openGalleryLightbox);
   gameGalleryStage.addEventListener("click", (event) => {
     if (!galleryVideo || galleryVideo.hidden || event.target.closest("button, input")) return;
     if (galleryVideo.paused) galleryVideo.play().catch(() => {});
@@ -335,6 +433,19 @@ if (gameGalleryStage) {
       showGalleryImage(activeGalleryIndex + 1);
     }
   });
+  document.addEventListener("keydown", (event) => {
+    if (!galleryLightbox || galleryLightbox.hidden) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeGalleryLightbox();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      showGalleryImage(activeGalleryIndex - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      showGalleryImage(activeGalleryIndex + 1);
+    }
+  });
 }
 
 document
@@ -375,6 +486,9 @@ document
   });
 
 carouselButtonsByScroller.forEach((buttons, scroller) => {
+  const carouselWrap = scroller.closest(".catalog-games-wrap");
+  let scrollActivityTimeout = null;
+
   const updateScrollButtons = () => {
     const maxScrollLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
     const isAtStart = scroller.scrollLeft <= 1;
@@ -384,6 +498,15 @@ carouselButtonsByScroller.forEach((buttons, scroller) => {
       const direction = Number(button.dataset.catalogScroll);
       button.disabled = direction < 0 ? isAtStart : isAtEnd;
     });
+  };
+
+  const revealButtonsWhileScrolling = () => {
+    if (!carouselWrap || !window.matchMedia("(max-width: 767.98px)").matches) return;
+    carouselWrap.classList.add("is-scrolling");
+    window.clearTimeout(scrollActivityTimeout);
+    scrollActivityTimeout = window.setTimeout(() => {
+      carouselWrap.classList.remove("is-scrolling");
+    }, 650);
   };
 
   buttons.forEach((button) => {
@@ -401,55 +524,65 @@ carouselButtonsByScroller.forEach((buttons, scroller) => {
     });
   });
 
-  scroller.addEventListener("scroll", updateScrollButtons, { passive: true });
+  scroller.addEventListener("scroll", () => {
+    updateScrollButtons();
+    revealButtonsWhileScrolling();
+  }, { passive: true });
   window.addEventListener("resize", updateScrollButtons, { passive: true });
   updateScrollButtons();
 });
 
 document.querySelectorAll(".catalog-games").forEach((scroller) => {
-  if (window.matchMedia("(min-width: 1201px)").matches) return;
-
-  let mouseDown = false;
+  let activePointerId = null;
   let startX = 0;
+  let startY = 0;
   let startScrollLeft = 0;
   let didDrag = false;
   let suppressClickUntil = 0;
 
-  const finishDrag = () => {
-    if (!mouseDown) return;
-    mouseDown = false;
+  const finishDrag = (event) => {
+    if (activePointerId === null || (event && event.pointerId !== activePointerId)) return;
+    activePointerId = null;
     scroller.classList.remove("is-dragging");
 
     if (didDrag) {
       suppressClickUntil = Date.now() + 500;
     }
+    didDrag = false;
   };
 
-  scroller.addEventListener("mousedown", (event) => {
-    if (event.button !== 0) return;
+  scroller.addEventListener("pointerdown", (event) => {
+    if ((event.pointerType === "mouse" && event.button !== 0)
+      || event.target.closest("button, input, select, textarea, .catalog-game-wishlist-button")) return;
 
-    mouseDown = true;
+    activePointerId = event.pointerId;
     startX = event.clientX;
+    startY = event.clientY;
     startScrollLeft = scroller.scrollLeft;
     didDrag = false;
   });
 
-  window.addEventListener("mousemove", (event) => {
-    if (!mouseDown) return;
+  scroller.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== activePointerId) return;
 
-    const distance = event.clientX - startX;
-    if (Math.abs(distance) > 5 && !didDrag) {
+    const distanceX = event.clientX - startX;
+    const distanceY = event.clientY - startY;
+    if (Math.abs(distanceX) > 10 && Math.abs(distanceX) > Math.abs(distanceY) * 1.1 && !didDrag) {
       didDrag = true;
       scroller.classList.add("is-dragging");
+      scroller.setPointerCapture?.(event.pointerId);
     }
     if (!didDrag) return;
 
-    scroller.scrollLeft = startScrollLeft - distance;
+    scroller.scrollLeft = startScrollLeft - distanceX;
     event.preventDefault();
-  }, true);
+  });
 
-  window.addEventListener("mouseup", finishDrag, true);
-  window.addEventListener("blur", finishDrag);
+  scroller.addEventListener("pointerup", finishDrag);
+  scroller.addEventListener("pointercancel", finishDrag);
+  document.addEventListener("pointerup", finishDrag);
+  document.addEventListener("pointercancel", finishDrag);
+  window.addEventListener("blur", () => finishDrag());
   scroller.addEventListener("click", (event) => {
     if (Date.now() > suppressClickUntil) return;
     event.preventDefault();
@@ -461,8 +594,134 @@ document.querySelectorAll(".catalog-games").forEach((scroller) => {
 
 const storeSearch = document.querySelector("#storeSearch");
 const storeSearchButton = document.querySelector("#storeSearchButton");
+const storeSearchClear = document.querySelector("#storeSearchClear");
 const catalogCards = Array.from(document.querySelectorAll(".catalog-game-card"));
-const storeSearchEmpty = document.querySelector("#storeSearchEmpty");
+const storeSearchSuggestions = document.querySelector("#storeSearchSuggestions");
+const storeSearchSuggestionList = document.querySelector("#storeSearchSuggestionList");
+const storeSearchNoResults = document.querySelector("#storeSearchNoResults");
+const storeSearchCatalog = Array.from(
+  document.querySelectorAll("#storeSearchCatalogSource [data-search-title]"),
+);
+
+function normalizeStoreSearch(value) {
+  return value
+    .toLocaleLowerCase("tr-TR")
+    .replaceAll("ı", "i")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function storeSearchEditDistance(left, right) {
+  const row = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
+    let previous = row[0];
+    row[0] = leftIndex;
+    for (let rightIndex = 1; rightIndex <= right.length; rightIndex += 1) {
+      const above = row[rightIndex];
+      const replacementCost = left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1;
+      row[rightIndex] = Math.min(
+        row[rightIndex] + 1,
+        row[rightIndex - 1] + 1,
+        previous + replacementCost,
+      );
+      previous = above;
+    }
+  }
+  return row[right.length];
+}
+
+function storeSearchTokenScore(query, token) {
+  if (!query || !token) return 0;
+  if (token === query) return 1;
+  if (token.startsWith(query)) return 0.98;
+  if (token.includes(query)) return 0.92;
+
+  let best = 0;
+  const minimumLength = Math.max(1, query.length - 1);
+  const maximumLength = Math.min(token.length, query.length + 1);
+  for (let length = minimumLength; length <= maximumLength; length += 1) {
+    for (let start = 0; start <= token.length - length; start += 1) {
+      const part = token.slice(start, start + length);
+      const distance = storeSearchEditDistance(query, part);
+      best = Math.max(best, 1 - distance / Math.max(query.length, part.length));
+    }
+  }
+  return best;
+}
+
+function storeSearchScore(title, query) {
+  if (title === query) return 2;
+  if (title.startsWith(query)) return 1.8;
+  if (title.includes(query)) return 1.6;
+
+  const queryWords = query.split(/\s+/).filter(Boolean);
+  const titleWords = title.split(/[^a-z0-9]+/).filter(Boolean);
+  if (!queryWords.length || !titleWords.length) return 0;
+
+  const wordScores = queryWords.map((queryWord) =>
+    Math.max(...titleWords.map((titleWord) => storeSearchTokenScore(queryWord, titleWord))),
+  );
+  return wordScores.reduce((sum, score) => sum + score, 0) / wordScores.length;
+}
+
+function formatStoreSearchPrice(value) {
+  const price = Number(value);
+  return new Intl.NumberFormat("tr-TR", {
+    style: "currency",
+    currency: "TRY",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number.isFinite(price) ? price : 0);
+}
+
+function createStoreSearchSuggestion(game) {
+  const link = document.createElement("a");
+  link.className = "store-search-suggestion";
+  link.href = game.href;
+  link.setAttribute("role", "option");
+  link.setAttribute("aria-label", game.title);
+
+  if (game.cover) {
+    const image = document.createElement("img");
+    image.className = "store-search-suggestion-cover";
+    image.src = game.cover;
+    image.alt = "";
+    image.loading = "eager";
+    image.decoding = "async";
+    link.appendChild(image);
+  }
+
+  const details = document.createElement("span");
+  details.className = "store-search-suggestion-details";
+  const title = document.createElement("strong");
+  title.className = "store-search-suggestion-title";
+  title.textContent = game.title;
+  details.appendChild(title);
+
+  const priceRow = document.createElement("span");
+  priceRow.className = "store-search-suggestion-price";
+  if (game.free) {
+    const freeLabel = document.createElement("strong");
+    freeLabel.textContent = "Ücretsiz";
+    priceRow.appendChild(freeLabel);
+  } else {
+    if (game.discount > 0 && game.originalPrice > game.price) {
+      const discount = document.createElement("span");
+      discount.className = "store-search-suggestion-discount";
+      discount.textContent = `-${game.discount}%`;
+      const original = document.createElement("del");
+      original.textContent = formatStoreSearchPrice(game.originalPrice);
+      priceRow.append(discount, original);
+    }
+    const current = document.createElement("strong");
+    current.textContent = game.price > 0 ? formatStoreSearchPrice(game.price) : "Fiyat yakında";
+    priceRow.appendChild(current);
+  }
+  details.appendChild(priceRow);
+  link.appendChild(details);
+  return link;
+}
 
 if (catalogCards.length) {
   const gameHoverPreview = document.createElement("aside");
@@ -561,40 +820,206 @@ if (catalogCards.length) {
   });
 }
 
-function filterStoreGames() {
-  if (!storeSearch) return;
+let storeSearchCloseTimer = 0;
 
-  const query = storeSearch.value.trim().toLocaleLowerCase("tr-TR");
-  let visibleCount = 0;
+function openStoreSearchSuggestions() {
+  if (!storeSearchSuggestions || !storeSearch) return;
+  window.clearTimeout(storeSearchCloseTimer);
+  const wasHidden = storeSearchSuggestions.hidden;
+  storeSearchSuggestions.hidden = false;
+  storeSearchSuggestions.classList.remove("is-closing");
+  if (wasHidden) {
+    storeSearchSuggestions.classList.remove("is-open");
+    requestAnimationFrame(() => storeSearchSuggestions.classList.add("is-open"));
+  } else {
+    storeSearchSuggestions.classList.add("is-open");
+  }
+  document.body.classList.add("store-search-open");
+  storeSearch.setAttribute("aria-expanded", "true");
+}
 
-  catalogCards.forEach((card) => {
-    const title = card.querySelector("h3")?.textContent || "";
-    const isVisible = title.toLocaleLowerCase("tr-TR").includes(query);
-    card.hidden = !isVisible;
-    if (isVisible) visibleCount += 1;
+function closeStoreSearchSuggestions() {
+  if (!storeSearchSuggestions || storeSearchSuggestions.hidden) return;
+  window.clearTimeout(storeSearchCloseTimer);
+  storeSearchSuggestions.classList.remove("is-open");
+  storeSearchSuggestions.classList.add("is-closing");
+  document.body.classList.remove("store-search-open");
+  storeSearch?.setAttribute("aria-expanded", "false");
+  storeSearchCloseTimer = window.setTimeout(() => {
+    if (!storeSearchSuggestions.classList.contains("is-open")) {
+      storeSearchSuggestions.hidden = true;
+      storeSearchSuggestions.classList.remove("is-closing");
+    }
+  }, 300);
+}
+
+
+storeSubnavToggle?.addEventListener("click", () => {
+  const isOpen = storeSubnavToggle.getAttribute("aria-expanded") !== "true";
+  storeSubnavToggle.setAttribute("aria-expanded", String(isOpen));
+  storeSubnav?.classList.toggle("is-open", isOpen);
+});
+
+storeSubnavDesktopGroups.forEach((group) => {
+  const toggle = group.querySelector(".store-subnav-group-toggle");
+  const menu = group.querySelector(".store-subnav-dropdown");
+  if (!toggle || !menu) return;
+
+  toggle.addEventListener("click", () => {
+    const isOpen = toggle.getAttribute("aria-expanded") !== "true";
+    storeSubnavDesktopGroups.forEach((otherGroup) => {
+      const otherToggle = otherGroup.querySelector(".store-subnav-group-toggle");
+      const otherMenu = otherGroup.querySelector(".store-subnav-dropdown");
+      const keepOpen = otherGroup === group && isOpen;
+      otherToggle?.setAttribute("aria-expanded", String(keepOpen));
+      if (otherMenu) otherMenu.hidden = !keepOpen;
+    });
   });
 
-  if (storeSearchEmpty) {
-    storeSearchEmpty.hidden = query.length === 0 || visibleCount > 0;
-  }
+  menu.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    });
+  });
+});
 
-  window.dispatchEvent(new Event("resize"));
+document.addEventListener("pointerdown", (event) => {
+  if (!storeSubnav?.contains(event.target)) {
+    storeSubnav?.classList.remove("is-open");
+    storeSubnavToggle?.setAttribute("aria-expanded", "false");
+  }
+  storeSubnavDesktopGroups.forEach((group) => {
+    if (group.contains(event.target)) return;
+    group.querySelector(".store-subnav-dropdown")?.setAttribute("hidden", "");
+    group.querySelector(".store-subnav-group-toggle")?.setAttribute("aria-expanded", "false");
+  });
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (storeSubnav?.classList.contains("is-open")) {
+    storeSubnav.classList.remove("is-open");
+    storeSubnavToggle?.setAttribute("aria-expanded", "false");
+    storeSubnavToggle?.focus();
+  }
+  storeSubnavDesktopGroups.forEach((group) => {
+    group.querySelector(".store-subnav-dropdown")?.setAttribute("hidden", "");
+    group.querySelector(".store-subnav-group-toggle")?.setAttribute("aria-expanded", "false");
+  });
+});
+mobileSearchToggle?.addEventListener("click", () => {
+  const isOpen = !document.body.classList.contains("mobile-search-open");
+  document.body.classList.toggle("mobile-search-open", isOpen);
+  mobileSearchToggle.setAttribute("aria-expanded", String(isOpen));
+  if (isOpen) {
+    requestAnimationFrame(() => storeSearch?.focus());
+  } else {
+    closeStoreSearchSuggestions();
+  }
+});
+
+document.addEventListener("pointerdown", (event) => {
+  if (!document.body.classList.contains("mobile-search-open")) return;
+  if (event.target.closest("#mobileSearchToggle, .search-container")) return;
+  document.body.classList.remove("mobile-search-open");
+  mobileSearchToggle?.setAttribute("aria-expanded", "false");
+  closeStoreSearchSuggestions();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !document.body.classList.contains("mobile-search-open")) return;
+  document.body.classList.remove("mobile-search-open");
+  mobileSearchToggle?.setAttribute("aria-expanded", "false");
+  closeStoreSearchSuggestions();
+  mobileSearchToggle?.focus();
+});
+function filterStoreGames() {
+  if (!storeSearch || !storeSearchSuggestions || !storeSearchSuggestionList) return;
+
+  const query = normalizeStoreSearch(storeSearch.value);
+  if (storeSearchClear) storeSearchClear.hidden = query.length === 0;
+  storeSearchSuggestionList.replaceChildren();
+  const shouldShowSuggestions = query.length > 0;
+  if (storeSearchNoResults) storeSearchNoResults.hidden = true;
+  if (!shouldShowSuggestions || storeSearchCatalog.length === 0) {
+    closeStoreSearchSuggestions();
+    return;
+  }
+  openStoreSearchSuggestions();
+
+  const rankedGames = storeSearchCatalog
+    .map((source) => {
+      const title = source.dataset.searchTitle || "";
+      return {
+        title,
+        normalizedTitle: normalizeStoreSearch(title),
+        href: source.href,
+        cover: source.dataset.searchImage || "",
+        price: Number(source.dataset.searchPrice),
+        originalPrice: Number(source.dataset.searchOriginalPrice),
+        discount: Number(source.dataset.searchDiscount) || 0,
+        free: source.dataset.searchFree === "True" || source.dataset.searchFree === "true",
+      };
+    })
+    .map((game) => ({ ...game, score: storeSearchScore(game.normalizedTitle, query) }))
+    .sort((left, right) => right.score - left.score || left.title.localeCompare(right.title, "tr-TR"))
+    .filter((game) => game.score >= 0.76)
+    .slice(0, 4);
+
+  rankedGames.forEach((game) => {
+    storeSearchSuggestionList.appendChild(createStoreSearchSuggestion(game));
+  });
+  if (storeSearchNoResults) storeSearchNoResults.hidden = rankedGames.length > 0;
 }
 
 storeSearch?.addEventListener("input", filterStoreGames);
-storeSearchButton?.addEventListener("click", () => {
+storeSearchClear?.addEventListener("click", () => {
+  if (!storeSearch) return;
+  storeSearch.value = "";
+  storeSearch.focus();
   filterStoreGames();
+});
+storeSearchButton?.addEventListener("click", () => {
   storeSearch?.focus();
-  document.querySelector("#featuredGamesScroller")?.scrollIntoView({
-    behavior: "smooth",
-    block: "center",
-  });
+  filterStoreGames();
 });
 storeSearch?.addEventListener("keydown", (event) => {
-  if (event.key !== "Enter") return;
+  if (event.key === "Escape") {
+    closeStoreSearchSuggestions();
+    return;
+  }
+  if (event.key === "ArrowDown" && storeSearchSuggestionList?.firstElementChild) {
+    event.preventDefault();
+    storeSearchSuggestionList.firstElementChild.focus();
+    return;
+  }
+  if (event.key === "Enter" && storeSearchSuggestionList?.firstElementChild) {
+    event.preventDefault();
+    window.location.assign(storeSearchSuggestionList.firstElementChild.href);
+  }
+});
+
+storeSearchSuggestionList?.addEventListener("keydown", (event) => {
+  const suggestions = Array.from(storeSearchSuggestionList.querySelectorAll(".store-search-suggestion"));
+  const currentIndex = suggestions.indexOf(document.activeElement);
+  if (event.key === "Escape") {
+    event.preventDefault();
+    storeSearch?.focus();
+    closeStoreSearchSuggestions();
+    return;
+  }
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
   event.preventDefault();
-  storeSearchButton?.click();
-  if (!storeSearchButton) filterStoreGames();
+  const nextIndex = event.key === "ArrowDown"
+    ? Math.min(suggestions.length - 1, currentIndex + 1)
+    : Math.max(0, currentIndex - 1);
+  suggestions[nextIndex]?.focus();
+});
+
+storeSearch?.addEventListener("focus", filterStoreGames);
+document.addEventListener("pointerdown", (event) => {
+  if (!(event.target instanceof Element) || event.target.closest(".search-container")) return;
+  closeStoreSearchSuggestions();
 });
 
 document.querySelectorAll("[data-free-games-toggle]").forEach((button) => {
@@ -606,6 +1031,40 @@ document.querySelectorAll("[data-free-games-toggle]").forEach((button) => {
     });
     button.textContent = expanded ? "Daha Az Göster" : "Daha Fazlası";
   });
+});
+
+const notificationsToggles = document.querySelectorAll("#navbarNotifications");
+const notificationsPanel = document.querySelector("#runeNotificationsPanel");
+if (notificationsToggles.length && notificationsPanel) {
+  const setNotificationsOpen = (isOpen) => {
+    notificationsPanel.hidden = !isOpen;
+    notificationsToggles.forEach((toggle) => toggle.setAttribute("aria-expanded", String(isOpen)));
+  };
+
+  notificationsToggles.forEach((toggle) => {
+    toggle.addEventListener("click", () => setNotificationsOpen(notificationsPanel.hidden));
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("#navbarNotifications, #runeNotificationsPanel")) return;
+    setNotificationsOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || notificationsPanel.hidden) return;
+    setNotificationsOpen(false);
+    document.querySelector("#navbarNotifications")?.focus({ preventScroll: true });
+  });
+}
+
+document.querySelectorAll("[data-notification-age]").forEach((element) => {
+  const createdAt = Number(element.dataset.notificationAge) * 1000;
+  if (!Number.isFinite(createdAt)) return;
+  const updateAge = () => {
+    const minutes = Math.max(1, Math.floor((Date.now() - createdAt) / 60000));
+    element.textContent = minutes < 60 ? `${minutes} dk` : `${Math.floor(minutes / 60)} sa`;
+  };
+  updateAge();
+  window.setInterval(updateAge, 60000);
 });
 
 const updateFreeGameCountdowns = () => {
@@ -637,10 +1096,7 @@ if (siteHeader) {
   let lastHeaderScrollY = window.scrollY;
   const updateHeaderTransparency = () => {
     const currentScrollY = window.scrollY;
-    const scrollProgress = Math.min(Math.max(currentScrollY, 0) / 220, 1);
-    const alpha = 0.92 - scrollProgress * 0.64;
-
-    siteHeader.style.setProperty("--navbar-background-alpha", alpha.toFixed(3));
+    siteHeader.style.setProperty("--navbar-background-alpha", "1");
 
     if (currentScrollY <= 12 || document.body.classList.contains("mobile-menu-open")) {
       siteHeader.classList.remove("is-hidden");
@@ -657,7 +1113,7 @@ if (siteHeader) {
   window.addEventListener("scroll", updateHeaderTransparency, { passive: true });
 }
 
-document.querySelectorAll(".profile-dropdown-language, .mobile-sheet-language").forEach((picker) => {
+document.querySelectorAll(".profile-dropdown-language, .mobile-sheet-language, .footer-language-picker").forEach((picker) => {
   const trigger = picker.querySelector(".language-picker-trigger");
   const options = picker.querySelector(".language-picker-options");
   const currentLanguage = picker.querySelector(".language-picker-current");
@@ -669,9 +1125,11 @@ document.querySelectorAll(".profile-dropdown-language, .mobile-sheet-language").
       otherTrigger.setAttribute("aria-expanded", "false");
       const otherOptions = otherTrigger.parentElement?.querySelector(".language-picker-options");
       if (otherOptions) otherOptions.hidden = true;
+      otherTrigger.closest(".profile-dropdown-language, .mobile-sheet-language, .footer-language-picker")?.classList.remove("is-open");
     });
     trigger.setAttribute("aria-expanded", String(shouldOpen));
     options.hidden = !shouldOpen;
+    picker.classList.toggle("is-open", shouldOpen);
   });
 
   options.querySelectorAll('[role="option"]').forEach((option) => {
@@ -687,18 +1145,20 @@ document.querySelectorAll(".profile-dropdown-language, .mobile-sheet-language").
 });
 
 document.addEventListener("click", (event) => {
-  document.querySelectorAll(".profile-dropdown-language, .mobile-sheet-language").forEach((picker) => {
+  document.querySelectorAll(".profile-dropdown-language, .mobile-sheet-language, .footer-language-picker").forEach((picker) => {
     if (picker.contains(event.target)) return;
     picker.querySelector(".language-picker-options")?.setAttribute("hidden", "");
     picker.querySelector(".language-picker-trigger")?.setAttribute("aria-expanded", "false");
+    picker.classList.remove("is-open");
   });
 });
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
-  document.querySelectorAll(".profile-dropdown-language, .mobile-sheet-language").forEach((picker) => {
+  document.querySelectorAll(".profile-dropdown-language, .mobile-sheet-language, .footer-language-picker").forEach((picker) => {
     picker.querySelector(".language-picker-options")?.setAttribute("hidden", "");
     picker.querySelector(".language-picker-trigger")?.setAttribute("aria-expanded", "false");
+    picker.classList.remove("is-open");
   });
 });
 
@@ -778,20 +1238,25 @@ if (mobileMenuToggle && mobileMenu) {
   });
 }
 
-if (mobileProfileToggle && mobileAccountSheet) {
+if (mobileAccountSheet) {
   setMobileAccountOpen = (isOpen) => {
     mobileAccountSheet.classList.toggle("show", isOpen);
     mobileAccountScrim?.classList.toggle("show", isOpen);
     mobileAccountSheet.setAttribute("aria-hidden", String(!isOpen));
-    mobileProfileToggle.setAttribute("aria-expanded", String(isOpen));
-    mobileProfileToggle.setAttribute(
+    mobileProfileToggle?.setAttribute("aria-expanded", String(isOpen));
+    mobileMenuAccountToggle?.setAttribute("aria-expanded", String(isOpen));
+    mobileProfileToggle?.setAttribute(
       "aria-label",
       isOpen ? "Hesap menüsünü kapat" : "Hesap menüsünü aç",
     );
     document.body.classList.toggle("mobile-account-open", isOpen);
   };
 
-  mobileProfileToggle.addEventListener("click", () => {
+  mobileProfileToggle?.addEventListener("click", () => {
+    if (mobileMenu?.classList.contains("show")) setMobileMenuOpen(false);
+    setMobileAccountOpen(!mobileAccountSheet.classList.contains("show"));
+  });
+  mobileMenuAccountToggle?.addEventListener("click", () => {
     if (mobileMenu?.classList.contains("show")) setMobileMenuOpen(false);
     setMobileAccountOpen(!mobileAccountSheet.classList.contains("show"));
   });
@@ -882,27 +1347,137 @@ const featuredGames = featuredOptions.map((option) => ({
   image: option.dataset.featuredImage || "",
   secondaryAction: option.dataset.featuredAction || "None",
   isFree: option.dataset.featuredFree === "true",
+  price: option.dataset.featuredPrice === "" ? null : Number(option.dataset.featuredPrice),
+  originalPrice: Number(option.dataset.featuredOriginalPrice || 0),
+  discount: Number(option.dataset.featuredDiscount || 0),
 }));
 
 const featuredBanner = document.querySelector("#featuredBanner");
 const bannerSlides = featuredGames;
+const featuredShowcase = featuredBanner?.closest(".featured-showcase");
+const featuredDots = Array.from(document.querySelectorAll(".featured-mobile-pagination-dot"));
+const featuredImagePromises = new Map();
+let currentFeaturedBannerLayer = null;
 
-bannerSlides.forEach((game) => {
-  if (!game.image) return;
+function setFeaturedBannerImage(source, direction = 1) {
+  if (!featuredBanner || !source) return;
 
-  const img = new Image();
-  img.src = game.image;
-});
+  if (window.matchMedia("(max-width: 700px)").matches) {
+    featuredBanner.querySelectorAll(".banner-image-layer").forEach((layer) => layer.remove());
+    currentFeaturedBannerLayer = null;
+    featuredBanner.style.backgroundImage = `linear-gradient(to right, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.35) 50%, rgba(0, 0, 0, 0) 100%), url("${source}")`;
+    return;
+  }
+
+  const nextLayer = document.createElement("div");
+  nextLayer.className = "banner-image-layer";
+  nextLayer.style.backgroundImage = `linear-gradient(to right, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.35) 50%, rgba(0, 0, 0, 0) 100%), url("${source}")`;
+
+  const previousLayer = currentFeaturedBannerLayer;
+  if (previousLayer) {
+    nextLayer.classList.add(direction >= 0 ? "is-entering" : "is-entering-from-left");
+  }
+  const bannerContent = featuredBanner.querySelector(".banner-content");
+  featuredBanner.insertBefore(nextLayer, bannerContent || null);
+  currentFeaturedBannerLayer = nextLayer;
+
+  if (!previousLayer) return;
+
+  // Let the incoming photo paint at the right edge before both layers move.
+  void nextLayer.offsetWidth;
+  requestAnimationFrame(() => {
+    nextLayer.classList.remove("is-entering", "is-entering-from-left");
+    previousLayer.classList.add(direction >= 0 ? "is-leaving" : "is-leaving-to-right");
+  });
+  window.setTimeout(() => previousLayer.remove(), 900);
+}
+
+function preloadFeaturedImage(source) {
+  if (!source) return Promise.resolve();
+  if (featuredImagePromises.has(source)) return featuredImagePromises.get(source);
+
+  const image = new Image();
+  image.decoding = "async";
+  const loaded = new Promise((resolve) => {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (typeof image.decode === "function") {
+        image.decode().catch(() => {}).finally(resolve);
+      } else {
+        resolve();
+      }
+    };
+
+    image.onload = finish;
+    image.onerror = resolve;
+    image.src = source;
+    if (image.complete && image.naturalWidth > 0) finish();
+  });
+
+  featuredImagePromises.set(source, loaded);
+  return loaded;
+}
+
+bannerSlides.forEach((game) => preloadFeaturedImage(game.image));
 
 let currentGameIndex = 0;
+let suppressBannerClickUntil = 0;
+let suppressFeaturedOptionClickUntil = 0;
 const bannerTitle = document.querySelector("#bannerTitle");
 const bannerDescription = document.querySelector("#bannerDescription");
+const bannerPrice = document.querySelector("#bannerPrice");
 const detailsButton = document.querySelector("#detailsButton");
-const bannerProgressFill = document.querySelector(".banner-progress-fill");
 let bannerInterval;
+let featuredRenderId = 0;
 let bannerTransitionTimeout;
 
-function showFeaturedGame() {
+function syncMobileFeaturedCarousel() {
+  if (!featuredShowcase || bannerSlides.length < 2) return;
+
+  const previousIndex = (currentGameIndex - 1 + bannerSlides.length) % bannerSlides.length;
+  const nextIndex = (currentGameIndex + 1) % bannerSlides.length;
+  const isMobile = window.matchMedia("(max-width: 700px)").matches;
+
+  featuredOptions.forEach((option, index) => {
+    const isNeighbor = index === previousIndex || index === nextIndex;
+    option.classList.toggle("mobile-hidden", !isNeighbor);
+    option.classList.toggle("mobile-previous", isMobile && index === previousIndex);
+    option.classList.toggle("mobile-next", isMobile && index === nextIndex);
+  });
+
+  featuredDots.forEach((dot, index) => {
+    const isActive = index === currentGameIndex;
+    dot.classList.toggle("active", isActive);
+    dot.setAttribute("aria-pressed", String(isActive));
+  });
+
+}
+
+function startFeaturedCardProgress() {
+  const progressFills = document.querySelectorAll(".featured-game-option-progress-fill");
+  progressFills.forEach((fill) => {
+    fill.style.transition = "none";
+    fill.style.width = "0%";
+  });
+
+  if (bannerSlides.length < 2) return;
+
+  const activeFill = featuredOptions[currentGameIndex]?.querySelector(
+    ".featured-game-option-progress-fill",
+  );
+  if (!activeFill) return;
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      activeFill.style.transition = "width 5s linear";
+      activeFill.style.width = "100%";
+    });
+  });
+}
+
+function showFeaturedGame(direction = 1) {
   if (!featuredBanner || !bannerTitle || !bannerDescription) {
     return;
   }
@@ -911,13 +1486,44 @@ function showFeaturedGame() {
 
   if (!game) return;
 
+  if (bannerPrice) {
+    const discountElement = bannerPrice.querySelector("#bannerPriceDiscount");
+    const originalPriceElement = bannerPrice.querySelector("#bannerPriceOriginal");
+    const currentPriceElement = bannerPrice.querySelector("#bannerPriceCurrent");
+    const hasPrice = game.gameId && game.price !== null && Number.isFinite(game.price);
+    bannerPrice.style.display = hasPrice ? "flex" : "none";
+
+    if (hasPrice && currentPriceElement) {
+      const hasDiscount = game.discount > 0 && game.originalPrice > game.price;
+      const formatPrice = (price) => new Intl.NumberFormat("tr-TR", {
+        style: "currency",
+        currency: "TRY",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(price);
+
+      if (discountElement) {
+        discountElement.textContent = hasDiscount ? `-${game.discount}%` : "";
+        discountElement.style.display = hasDiscount ? "inline-flex" : "none";
+      }
+      if (originalPriceElement) {
+        originalPriceElement.textContent = hasDiscount ? formatPrice(game.originalPrice) : "";
+        originalPriceElement.style.display = hasDiscount ? "inline" : "none";
+      }
+      currentPriceElement.textContent = game.isFree ? "Ücretsiz" : formatPrice(game.price);
+    }
+  }
+
   featuredOptions.forEach((option, index) => {
     const isActive = index === currentGameIndex;
     option.classList.toggle("active", isActive);
     option.setAttribute("aria-pressed", String(isActive));
   });
+  syncMobileFeaturedCarousel();
+  startFeaturedCardProgress();
 
   const detailsUrl = game.url || (game.gameId ? `/Games/Details/${game.gameId}` : "/");
+  featuredBanner.setAttribute("aria-label", `${game.title} oyun detaylarını aç`);
 
   if (detailsButton) {
     detailsButton.textContent = game.buttonText;
@@ -947,33 +1553,61 @@ function showFeaturedGame() {
     giftButton.href = detailsUrl;
     giftButton.setAttribute("aria-label", `Hediye et: ${game.title}`);
   }
-  
-clearTimeout(bannerTransitionTimeout);
-  featuredBanner.classList.add("banner-entering");
-
-  bannerTransitionTimeout = setTimeout(() => {
+  if (window.matchMedia("(max-width: 700px)").matches) {
     bannerTitle.textContent = game.title;
     bannerDescription.textContent = game.description;
+    setFeaturedBannerImage(game.image, direction);
+    featuredBanner.classList.remove("banner-entering");
+    return;
+  }
 
-    if (game.image) {
-      featuredBanner.style.setProperty(
-        "--banner-image",
-        `linear-gradient(to right, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.35) 50%, rgba(0, 0, 0, 0) 100%), url("${game.image}")`,
-      );
-    }
+  const renderId = ++featuredRenderId;
+  clearTimeout(bannerTransitionTimeout);
+  preloadFeaturedImage(game.image).then(() => {
+    if (renderId !== featuredRenderId) return;
 
-    requestAnimationFrame(() => {
-      featuredBanner.classList.remove("banner-entering");
-    });
-  }, 250);
+    featuredBanner.classList.add("banner-entering");
+    bannerTransitionTimeout = setTimeout(() => {
+      if (renderId !== featuredRenderId) return;
+
+      bannerTitle.textContent = game.title;
+      bannerDescription.textContent = game.description;
+
+      setFeaturedBannerImage(game.image, direction);
+
+      requestAnimationFrame(() => {
+        if (renderId === featuredRenderId) {
+          featuredBanner.classList.remove("banner-entering");
+        }
+      });
+    }, 220);
+  });
 }
 
 function advanceFeaturedGame() {
   if (bannerSlides.length < 2) return;
 
   currentGameIndex = (currentGameIndex + 1) % bannerSlides.length;
-  showFeaturedGame();
-  resetBannerProgress();
+  showFeaturedGame(1);
+}
+
+function previousFeaturedGame() {
+  if (bannerSlides.length < 2) return;
+
+  currentGameIndex = (currentGameIndex - 1 + bannerSlides.length) % bannerSlides.length;
+  showFeaturedGame(-1);
+}
+
+function animateMobileFeaturedSwipe(direction) {
+  if (!featuredShowcase || !window.matchMedia("(max-width: 700px)").matches) return;
+
+  const card = featuredShowcase.querySelector(".featured-game");
+  if (!card) return;
+
+  card.classList.remove("mobile-swipe-next", "mobile-swipe-previous");
+  void card.offsetWidth;
+  card.classList.add(direction >= 0 ? "mobile-swipe-next" : "mobile-swipe-previous");
+  window.setTimeout(() => card.classList.remove("mobile-swipe-next", "mobile-swipe-previous"), 300);
 }
 
 function restartBannerInterval() {
@@ -984,33 +1618,112 @@ function restartBannerInterval() {
   }
 }
 
-function resetBannerProgress() {
-  if (!bannerProgressFill) return;
-
-  bannerProgressFill.style.transition = "none";
-  bannerProgressFill.style.width = "0%";
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      bannerProgressFill.style.transition = "width 5s linear";
-      bannerProgressFill.style.width = "100%";
-    });
-  });
-}
-
 // Banner otomatik geçişi
 if (bannerSlides.length > 0 && featuredBanner) {
   showFeaturedGame();
-  resetBannerProgress();
   restartBannerInterval();
 
   featuredOptions.forEach((option, index) => {
     option.addEventListener("click", () => {
+      if (performance.now() < suppressFeaturedOptionClickUntil) return;
+      const direction = index >= currentGameIndex ? 1 : -1;
       currentGameIndex = index;
-      showFeaturedGame();
-      resetBannerProgress();
+      showFeaturedGame(direction);
       restartBannerInterval();
     });
+  });
+
+  featuredDots.forEach((dot, index) => {
+    dot.addEventListener("click", () => {
+      if (index === currentGameIndex) return;
+      const direction = index > currentGameIndex ? 1 : -1;
+      currentGameIndex = index;
+      showFeaturedGame(direction);
+      restartBannerInterval();
+    });
+  });
+
+  let featuredPointerStart = null;
+  let featuredPointerMoved = false;
+  const featuredSwipeSettleDuration = 420;
+  const settleFeaturedSwipe = () => {
+    if (!featuredShowcase) return;
+    featuredShowcase.classList.remove("is-manually-swiping");
+    featuredShowcase.classList.add("is-settling");
+    featuredShowcase.style.setProperty("--featured-swipe-offset", "0px");
+    window.setTimeout(() => featuredShowcase.classList.remove("is-settling"), featuredSwipeSettleDuration);
+  };
+  const commitMobileFeaturedSwipe = (direction) => {
+    if (!featuredShowcase) return;
+    const card = featuredShowcase.querySelector(".featured-game");
+    const cardWidth = card?.getBoundingClientRect().width || 270;
+    const exitOffset = direction > 0 ? -(cardWidth + 16) : cardWidth + 16;
+    featuredShowcase.classList.remove("is-manually-swiping");
+    featuredShowcase.classList.add("is-settling");
+    featuredShowcase.style.setProperty("--featured-swipe-offset", `${exitOffset}px`);
+
+    window.setTimeout(() => {
+      currentGameIndex = (currentGameIndex + direction + bannerSlides.length) % bannerSlides.length;
+      showFeaturedGame(direction);
+      featuredShowcase.classList.remove("is-settling");
+      featuredShowcase.classList.add("is-manually-swiping");
+      featuredShowcase.style.setProperty("--featured-swipe-offset", `${-exitOffset}px`);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        featuredShowcase.classList.remove("is-manually-swiping");
+        featuredShowcase.classList.add("is-settling");
+        featuredShowcase.style.setProperty("--featured-swipe-offset", "0px");
+        window.setTimeout(() => featuredShowcase.classList.remove("is-settling"), featuredSwipeSettleDuration);
+      }));
+      restartBannerInterval();
+    }, featuredSwipeSettleDuration);
+  };
+  featuredShowcase?.addEventListener("pointerdown", (event) => {
+    if (!window.matchMedia("(max-width: 700px)").matches || event.button !== 0 || featuredShowcase.classList.contains("is-settling")) return;
+    const interactiveTarget = event.target.closest("a, button, input, select, textarea");
+    if (interactiveTarget && interactiveTarget !== featuredBanner) return;
+    featuredPointerStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+    featuredPointerMoved = false;
+    featuredShowcase.style.setProperty("--featured-swipe-offset", "0px");
+    featuredShowcase.setPointerCapture?.(event.pointerId);
+  });
+  featuredShowcase?.addEventListener("pointermove", (event) => {
+    if (!featuredPointerStart || event.pointerId !== featuredPointerStart.pointerId) return;
+    const deltaX = event.clientX - featuredPointerStart.x;
+    const deltaY = event.clientY - featuredPointerStart.y;
+    if (Math.abs(deltaX) > 12 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      featuredPointerMoved = true;
+      featuredShowcase.classList.add("is-manually-swiping");
+      featuredShowcase.style.setProperty("--featured-swipe-offset", `${Math.max(-220, Math.min(220, deltaX))}px`);
+      suppressBannerClickUntil = performance.now() + 700;
+      suppressFeaturedOptionClickUntil = performance.now() + 700;
+    }
+  });
+  featuredShowcase?.addEventListener("pointerup", (event) => {
+    if (!featuredPointerStart || event.pointerId !== featuredPointerStart.pointerId) return;
+    const deltaX = event.clientX - featuredPointerStart.x;
+    const deltaY = event.clientY - featuredPointerStart.y;
+    const didMove = featuredPointerMoved;
+    featuredPointerStart = null;
+    featuredPointerMoved = false;
+    const swipeThreshold = Math.max(42, Math.min(84, featuredShowcase.clientWidth * 0.18));
+    if (Math.abs(deltaX) < swipeThreshold || Math.abs(deltaX) <= Math.abs(deltaY) * 1.2) {
+      if (didMove) {
+        suppressBannerClickUntil = performance.now() + 700;
+        suppressFeaturedOptionClickUntil = performance.now() + 700;
+      }
+      settleFeaturedSwipe();
+      return;
+    }
+
+    suppressBannerClickUntil = performance.now() + 900;
+    suppressFeaturedOptionClickUntil = performance.now() + 900;
+    const direction = deltaX < 0 ? 1 : -1;
+    commitMobileFeaturedSwipe(direction);
+  });
+  featuredShowcase?.addEventListener("pointercancel", () => {
+    featuredPointerStart = null;
+    featuredPointerMoved = false;
+    settleFeaturedSwipe();
   });
 }
 
@@ -1123,6 +1836,12 @@ if (whatsNewOverlay && whatsNewDialog && whatsNewClose) {
     whatsNewLastFocus = document.activeElement;
     whatsNewOverlay.hidden = false;
     document.body.classList.add("whats-new-open");
+    if (window.matchMedia("(max-width: 680px)").matches) {
+      const historyToggle = document.querySelector("#whatsNewHistoryToggle");
+      const historyList = document.querySelector("#whatsNewHistoryList");
+      historyToggle?.setAttribute("aria-expanded", "false");
+      if (historyList) historyList.hidden = true;
+    }
     requestAnimationFrame(() => whatsNewClose.focus({ preventScroll: true }));
   };
 
@@ -1178,10 +1897,119 @@ document.addEventListener("keydown", (event) => {
 });
 
 if (featuredBanner && detailsButton) {
-  featuredBanner.addEventListener("click", function (e) {
-    if (e.target.closest("a, button")) return;
+  const openFeaturedGame = (event) => {
+    if (performance.now() < suppressBannerClickUntil) return;
+    if (event.target.closest("a, button, input, select, textarea")) return;
+    const target = featuredBanner.dataset.detailsUrl || detailsButton.href;
+    if (target) window.location.assign(target);
+  };
 
-    window.location.href = detailsButton.href;
+  featuredBanner.addEventListener("click", openFeaturedGame);
+  featuredBanner.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openFeaturedGame(event);
   });
 }
+
+const runeTooltip = document.createElement("div");
+runeTooltip.className = "rune-hover-tooltip";
+runeTooltip.id = "runeHoverTooltip";
+runeTooltip.setAttribute("role", "tooltip");
+document.body.appendChild(runeTooltip);
+
+let runeTooltipTarget = null;
+
+function positionRuneTooltip() {
+  if (!runeTooltipTarget) return;
+
+  const rect = runeTooltipTarget.getBoundingClientRect();
+  const tooltipWidth = runeTooltip.offsetWidth;
+  const tooltipHeight = runeTooltip.offsetHeight;
+  const centerX = rect.left + rect.width / 2;
+  const left = Math.min(window.innerWidth - tooltipWidth / 2 - 8, Math.max(tooltipWidth / 2 + 8, centerX));
+  const top = rect.bottom + tooltipHeight + 9 <= window.innerHeight
+    ? rect.bottom + 9
+    : Math.max(8, rect.top - tooltipHeight - 9);
+
+  runeTooltip.style.left = `${left}px`;
+  runeTooltip.style.top = `${top}px`;
+}
+
+function showRuneTooltip(target) {
+  runeTooltipTarget?.removeAttribute("aria-describedby");
+  runeTooltipTarget = target;
+  runeTooltip.textContent = target.dataset.tooltip || "";
+  target.setAttribute("aria-describedby", runeTooltip.id);
+  runeTooltip.classList.add("is-visible");
+  positionRuneTooltip();
+}
+
+function hideRuneTooltip(target) {
+  if (runeTooltipTarget !== target) return;
+  target.removeAttribute("aria-describedby");
+  runeTooltipTarget = null;
+  runeTooltip.classList.remove("is-visible");
+}
+
+function getRuneTooltipTarget(event) {
+  const target = event.target.closest?.([
+    "[data-tooltip]",
+    ".catalog-game-wishlist-button",
+    ".store-banner-action",
+    ".navbar-notifications",
+    ".game-gallery-image-expand",
+    ".game-gallery-windowed",
+    ".game-gallery-video-icon-button",
+    ".game-gallery-lightbox-close",
+    ".game-gallery-lightbox-arrow",
+  ].join(", "));
+  if (!target) return null;
+  if (!target.dataset.tooltip) {
+    const label = target.getAttribute("aria-label") || "";
+    if (/istek list/i.test(label)) target.dataset.tooltip = "İstek Listesi";
+    else if (/sepete ekle|sepet/i.test(label)) target.dataset.tooltip = "Sepete Ekle";
+    else if (/hediye/i.test(label)) target.dataset.tooltip = "Hediye Et";
+    else target.dataset.tooltip = label;
+  }
+  return target;
+}
+
+document.addEventListener("pointerover", (event) => {
+  const target = getRuneTooltipTarget(event);
+  if (target && target !== runeTooltipTarget) showRuneTooltip(target);
+});
+
+document.addEventListener("pointerout", (event) => {
+  const target = getRuneTooltipTarget(event);
+  if (target && !target.contains(event.relatedTarget)) hideRuneTooltip(target);
+});
+
+document.addEventListener("focusin", (event) => {
+  const target = getRuneTooltipTarget(event);
+  if (target) showRuneTooltip(target);
+});
+
+document.addEventListener("focusout", (event) => {
+  const target = getRuneTooltipTarget(event);
+  if (target && !target.contains(event.relatedTarget)) hideRuneTooltip(target);
+});
+
+function syncGalleryFullscreenTooltip() {
+  const isFullscreen = Boolean(document.fullscreenElement);
+  document.querySelectorAll("[data-gallery-image-fullscreen], [data-gallery-video-fullscreen], [data-gallery-image-windowed], [data-gallery-video-windowed]").forEach((button) => {
+    const isWindowedButton = button.matches("[data-gallery-image-windowed], [data-gallery-video-windowed]");
+    const label = isWindowedButton ? "Pencereli Mod" : "Tam Ekran";
+    button.dataset.tooltip = label;
+    button.setAttribute("aria-label", label);
+    button.setAttribute("aria-pressed", String(isWindowedButton ? !isFullscreen : isFullscreen));
+    if (runeTooltipTarget === button) showRuneTooltip(button);
+  });
+}
+
+document.addEventListener("fullscreenchange", syncGalleryFullscreenTooltip);
+syncGalleryFullscreenTooltip();
+
+window.addEventListener("resize", positionRuneTooltip);
+window.addEventListener("scroll", positionRuneTooltip, true);
 

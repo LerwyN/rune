@@ -1,0 +1,128 @@
+@using System.Globalization
+@using RUNE.Models.Entities
+@model List<CartItem>
+@{
+    ViewData["Title"] = "Ödeme Seçenekleri";
+    var tr = new CultureInfo("tr-TR");
+    decimal GetItemPrice(CartItem item)
+    {
+        var gameIsFree = item.Game.Price <= 0 || (item.Game.IsFreeGame && (!item.Game.FreeUntilUtc.HasValue || item.Game.FreeUntilUtc.Value > DateTimeOffset.UtcNow));
+        return item.PurchaseOption?.Price ?? (gameIsFree ? 0m : item.Game.Price);
+    }
+    decimal GetItemOriginalPrice(CartItem item)
+    {
+        var currentPrice = GetItemPrice(item);
+        var originalPrice = item.PurchaseOption is not null ? item.PurchaseOption.OriginalPrice : item.Game.OriginalPrice;
+        return currentPrice > 0 && originalPrice is > 0 && originalPrice.Value > currentPrice ? originalPrice.Value : currentPrice;
+    }
+    var total = Model.Sum(GetItemPrice);
+    var originalTotal = Model.Sum(GetItemOriginalPrice);
+    var totalDiscount = originalTotal - total;
+}
+
+<main class="checkout-dialog checkout-page" aria-labelledby="checkoutPaymentTitle">
+    <div class="checkout-dialog-shell">
+        <div class="checkout-dialog-content">
+            <section class="checkout-payment-preview" aria-labelledby="checkoutPaymentTitle">
+                <header class="checkout-pane-header">
+                    <h4 class="fw-bold" id="checkoutPaymentTitle">Ödeme işlemleri</h4>
+                </header>
+
+                <h3 class="checkout-section-heading">Ödeme yöntemi</h3>
+                <div class="checkout-method-options" aria-label="Ödeme yöntemi tasarım seçenekleri">
+                    <div class="checkout-method-option"><span class="checkout-card-radio" aria-hidden="true"></span><span class="checkout-provider-icon paypal" aria-hidden="true">P</span><span>PayPal</span></div>
+                    <div class="checkout-method-option selected"><span class="checkout-card-radio" aria-hidden="true"></span><span class="checkout-provider-icon mastercard" aria-hidden="true"></span><span>Mastercard</span></div>
+                </div>
+
+                <h3 class="checkout-section-heading">Kart bilgileri</h3>
+                <div class="checkout-preview-field checkout-card-number-field" aria-hidden="true">
+                    <span>Kart numarası</span>
+                    <strong>0000 0000 0000 0000</strong>
+                </div>
+                <div class="checkout-preview-field-row">
+                    <div class="checkout-preview-field" aria-hidden="true">
+                        <span>Son kullanma tarihi</span>
+                        <strong>AA / YY</strong>
+                    </div>
+                    <div class="checkout-preview-field" aria-hidden="true">
+                        <span>Güvenlik kodu</span>
+                        <strong>000</strong>
+                    </div>
+                </div>
+
+                <h3 class="checkout-section-heading checkout-billing-heading">Fatura bilgileri</h3>
+                <div class="checkout-billing-grid" aria-hidden="true">
+                    <div class="checkout-preview-field"><span>Ad</span><strong>Adınız</strong></div>
+                    <div class="checkout-preview-field"><span>Soyad</span><strong>Soyadınız</strong></div>
+                    <div class="checkout-preview-field checkout-billing-address"><span>Fatura adresi</span><strong>Sokak ve bina numarası</strong></div>
+                    <div class="checkout-preview-field"><span>Şehir</span><strong>Şehir</strong></div>
+                    <div class="checkout-preview-field"><span>Posta kodu</span><strong>Posta kodu</strong></div>
+                    <div class="checkout-preview-field"><span>Ülke</span><strong>Türkiye</strong></div>
+                </div>
+
+                <p class="checkout-preview-notice">Bu yalnızca ödeme ekranı tasarımıdır. Gerçek ödeme alınmaz ve kart bilgisi girilmez ya da saklanmaz.</p>
+            </section>
+
+            <aside class="checkout-order-summary" aria-labelledby="checkoutSummaryTitle">
+                <h3 id="checkoutSummaryTitle">Sipariş özeti <span>@Model.Count oyun</span></h3>
+                <div class="checkout-order-items">
+                    @foreach (var item in Model.Take(3))
+                    {
+                        var itemPrice = GetItemPrice(item);
+                        var originalPrice = GetItemOriginalPrice(item);
+                        var hasDiscount = originalPrice > itemPrice;
+                        var configuredDiscount = item.PurchaseOption?.DiscountPercentage ?? item.Game.DiscountPercentage;
+                        var discountPercentage = hasDiscount
+                            ? (configuredDiscount > 0
+                                ? configuredDiscount
+                                : (int)Math.Round((originalPrice - itemPrice) / originalPrice * 100m, MidpointRounding.AwayFromZero))
+                            : 0;
+                        <article class="checkout-order-item">
+                            <img src="@item.Game.CoverImagePath" alt="" />
+                            <div>
+                                <strong>@item.Game.Title</strong>
+
+                                <span class="cart-badge-two">@(item.PurchaseOption?.Name ?? "Ana Oyun")</span>
+                                @if (hasDiscount)
+                                {
+                                    <div class="checkout-order-price-line">
+                                        <span class="checkout-order-discount">-@discountPercentage%</span>
+                                        <span class="checkout-order-price-stack">
+                                            <del>@originalPrice.ToString("C2", tr)</del>
+                                            <strong>@itemPrice.ToString("C2", tr)</strong>
+                                        </span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="checkout-order-current-price">@(itemPrice == 0 ? "Ücretsiz" : itemPrice.ToString("C2", tr))</span>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+                @if (Model.Count > 3)
+                {
+                    <p class="checkout-more-items">+@(Model.Count - 3) oyun daha siparişinize dahil.</p>
+                }
+                <div class="checkout-summary-row">
+                    <span>Fiyat</span>
+                    <strong>@originalTotal.ToString("C2", tr)</strong>
+                </div>
+                <div class="checkout-summary-row">
+                    <span>İndirim</span>
+                    <strong>@totalDiscount.ToString("C2", tr)</strong>
+                </div>
+                <div class="checkout-summary-row checkout-tax-row">
+                    <span>Vergiler</span>
+                    <span>Ödeme altyapısı bağlanınca hesaplanır</span>
+                </div>
+                <div class="checkout-summary-total">
+                    <span>Toplam</span>
+                    <strong>@total.ToString("C2", tr)</strong>
+                </div>
+                <button class="checkout-preview-submit" type="button" disabled>Siparişi tamamla</button>
+            </aside>
+        </div>
+    </div>
+</main>

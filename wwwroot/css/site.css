@@ -1436,6 +1436,12 @@ body>.container {
   touch-action: pan-y;
 }
 
+@media (max-width: 700px) {
+  .catalog-games {
+    touch-action: pan-x pan-y;
+  }
+}
+
 .catalog-games.is-dragging {
   cursor: grabbing;
   scroll-behavior: auto;
@@ -8298,6 +8304,7 @@ body:has(#accountModal.show) .modal-backdrop.show {
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .cart-btn-primary:hover {

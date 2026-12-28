@@ -552,6 +552,7 @@ document.querySelectorAll(".catalog-games").forEach((scroller) => {
   };
 
   scroller.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "touch" && window.matchMedia("(max-width: 700px)").matches) return;
     if ((event.pointerType === "mouse" && event.button !== 0)
       || event.target.closest("button, input, select, textarea, .catalog-game-wishlist-button")) return;
 

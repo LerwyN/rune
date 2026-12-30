@@ -4,7 +4,7 @@ namespace RUNE.Controllers
 {
     public class CommunityController : Controller
     {
-        // GET: CommunityController
+        // Topluluk denetleyicisinin GET işlemleri
         public ActionResult Index()
         {
             return View();

@@ -14,7 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews(options =>
     options.ModelMetadataDetailsProviders.Add(new GameSystemRequirementValidationMetadataProvider()));
 
-// Database
+// Veritabanı
 builder.Services.AddRuneDatabase(builder.Configuration, builder.Environment);
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -23,14 +23,14 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, ApplicationUserClaimsPrincipalFactory>();
 builder.Services.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
 
-// Repository
+// Depolar
 builder.Services.AddScoped<IGameRepository, GameRepository>();
 builder.Services.AddScoped<ICatalogRepository, CatalogRepository>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<IWishlistRepository, WishlistRepository>();
 builder.Services.AddScoped<IStorefrontRepository, StorefrontRepository>();
 
-// Service
+// Servisler
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IHomeCatalogService, HomeCatalogService>();
 builder.Services.AddScoped<IGameQueryService, GameQueryService>();
@@ -61,6 +61,20 @@ if (!string.IsNullOrWhiteSpace(endpoint)
 
 
 var app = builder.Build();
+
+if (args.Contains("--export-storefront-snapshot", StringComparer.Ordinal))
+{
+    using var scope = app.Services.CreateScope();
+    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    var snapshotPath = Path.Combine(
+        app.Environment.ContentRootPath,
+        "Database",
+        "SeedData",
+        "development-storefront.json");
+    await DevelopmentStoreSnapshotExporter.ExportAsync(context, snapshotPath);
+    return;
+}
+
 await app.Services.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
 
 if (!app.Environment.IsDevelopment())

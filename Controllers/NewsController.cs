@@ -4,7 +4,7 @@ namespace RUNE.Controllers
 {
     public class NewsController : Controller
     {
-        // GET: NewsController
+        // Haberler denetleyicisinin GET işlemleri
         public ActionResult Index()
         {
             return View();

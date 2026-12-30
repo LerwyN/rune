@@ -11,7 +11,7 @@ public static class ReleaseNoteSeeder
 {
     public static async Task SeedAsync(ApplicationDbContext context, string currentVersion)
     {
-        // Keep the previous release dated Dec 11 and publish today's notes as the current version.
+        // 11 Aralık tarihli önceki sürümü koru ve bugünün notlarını geçerli sürüm olarak yayımla.
         var previousVersion = "Beta 0.1.1";
         var previousReleaseDate = new DateOnly(2026, 12, 11);
         const string decemberVersion = "Beta 0.1.2";

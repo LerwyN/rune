@@ -4,7 +4,7 @@ namespace RUNE.Controllers
 {
     public class SupportController : Controller
     {
-        // GET: SupportController
+        // Destek denetleyicisinin GET işlemleri
         public ActionResult Index()
         {
             return View();

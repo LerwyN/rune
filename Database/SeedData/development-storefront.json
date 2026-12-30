@@ -1,14 +1,14 @@
 {
-  "Version": 2,
+  "Version": 3,
   "Games": [
     {
       "Title": "Red Dead Redemption II",
-      "Description": "1899 yılında Amerika'nın vahşi batısında geçen oyun, Arthur Morgan ve Van der Linde çetesinin hayatta kalma mücadelesini konu alır. Değişen dünyada özgürlük, sadakat ve geçmişle yüzleşme üzerine unutulmaz bir hikâye sunar.",
-      "Price": "574.75",
+      "Description": "1899 y\u0131l\u0131nda Amerika\u0027n\u0131n vah\u015Fi bat\u0131s\u0131nda ge\u00E7en oyun, Arthur Morgan ve Van der Linde \u00E7etesinin hayatta kalma m\u00FCcadelesini konu al\u0131r. De\u011Fi\u015Fen d\u00FCnyada \u00F6zg\u00FCrl\u00FCk, sadakat ve ge\u00E7mi\u015Fle y\u00FCzle\u015Fme \u00FCzerine unutulmaz bir hik\u00E2ye sunar.",
+      "Price": 574.75,
       "Slug": null,
       "Developer": "Rockstar Games",
       "Publisher": "Rockstar Games",
-      "ReleaseDate": "2018-10-18 00:00:00",
+      "ReleaseDate": "2018-10-18T00:00:00.0000000",
       "CoverImagePath": "/uploads/games/66c0d170637f42689c24941674929cc0.png",
       "BannerImagePath": "/uploads/games/7b89537d26b4474ab14c16b5a8a6569b.jpg",
       "IsPublished": true,
@@ -26,12 +26,12 @@
       "DisplayOrder": 0,
       "Genres": [
         "Aksiyon",
-        "Açık Dünya",
+        "A\u00E7\u0131k D\u00FCnya",
         "Macera"
       ],
       "Tags": [
-        "Hikâye Odaklı",
-        "Serbest Keşif",
+        "Hik\u00E2ye Odakl\u0131",
+        "Serbest Ke\u015Fif",
         "Tek Oyunculu"
       ],
       "Images": [
@@ -71,14 +71,14 @@
           "DisplayOrder": 0,
           "VideoType": "Trailer",
           "VideoUrl": "/videos/uploads/ef7db076bc3048019ee8b3a32098aebc.mp4",
-          "Title": "Oyun fragmanı",
+          "Title": "Oyun fragman\u0131",
           "MediaSource": "Upload"
         },
         {
           "DisplayOrder": 0,
           "VideoType": "Trailer",
           "VideoUrl": "/videos/rdr2-trailer-720p.mp4",
-          "Title": "Red Dead Redemption 2 Fragmanı",
+          "Title": "Red Dead Redemption 2 Fragman\u0131",
           "MediaSource": "Upload"
         }
       ],
@@ -98,12 +98,12 @@
     },
     {
       "Title": "Grand Theft Auto VI",
-      "Description": "Leonida'nın güneşli sokaklarında geçen oyun, Jason Duval ve Lucia Caminos'un suç, para ve özgürlük dolu hikâyesini konu alır. Vice City'den başlayarak geniş bir dünyada geçen macera, suç dünyasının karanlık yüzünü keşfetmenizi sağlar.",
-      "Price": "3999.0",
+      "Description": "Leonida\u0027n\u0131n g\u00FCne\u015Fli sokaklar\u0131nda ge\u00E7en oyun, Jason Duval ve Lucia Caminos\u0027un su\u00E7, para ve \u00F6zg\u00FCrl\u00FCk dolu hik\u00E2yesini konu al\u0131r. Vice City\u0027den ba\u015Flayarak geni\u015F bir d\u00FCnyada ge\u00E7en macera, su\u00E7 d\u00FCnyas\u0131n\u0131n karanl\u0131k y\u00FCz\u00FCn\u00FC ke\u015Ffetmenizi sa\u011Flar.",
+      "Price": 3999.0,
       "Slug": "grand-theft-auto-vi",
       "Developer": "Rockstar Games",
       "Publisher": "Rockstar Games",
-      "ReleaseDate": "2026-11-19 00:00:00",
+      "ReleaseDate": "2026-11-19T00:00:00.0000000",
       "CoverImagePath": "/uploads/games/f0f2eacb3c774fa2b6cf67d5e97fb6ef.png",
       "BannerImagePath": "/uploads/games/128c16a303164861b947c255dadb06d2.jpg",
       "IsPublished": true,
@@ -121,13 +121,13 @@
       "DisplayOrder": 0,
       "Genres": [
         "Aksiyon",
-        "Açık Dünya",
+        "A\u00E7\u0131k D\u00FCnya",
         "Macera"
       ],
       "Tags": [
-        "Hikâye Odaklı",
-        "Kontrolcü Desteği",
-        "Serbest Keşif",
+        "Hik\u00E2ye Odakl\u0131",
+        "Kontrolc\u00FC Deste\u011Fi",
+        "Serbest Ke\u015Fif",
         "Tek Oyunculu"
       ],
       "Images": [
@@ -171,8 +171,8 @@
       "Videos": [],
       "PurchaseOptions": [
         {
-          "Name": "Grand Theft Auto VI: Standart Edition Satın Al",
-          "Description": "Standart Edition ile suç, ihanet ve tutku dolu yepyeni bir maceraya adım at. Neon ışıklı Vice City sokaklarından Leonida eyaletinin uçsuz bucaksız bataklıklarına uzanan devasa açık dünyada Jason ve Lucia'nın nefes kesen hikâyesine ortak ol. Şimdiye kadarki en sürükleyici ve dinamik Grand Theft Auto",
+          "Name": "Grand Theft Auto VI: Standart Edition",
+          "Description": "Standart Edition ile su\u00E7, ihanet ve tutku dolu yepyeni bir maceraya ad\u0131m at. Neon \u0131\u015F\u0131kl\u0131 Vice City sokaklar\u0131ndan Leonida eyaletinin u\u00E7suz bucaks\u0131z batakl\u0131klar\u0131na uzanan devasa a\u00E7\u0131k d\u00FCnyada Jason ve Lucia\u0027n\u0131n nefes kesen hik\u00E2yesine ortak ol. \u015Eimdiye kadarki en s\u00FCr\u00FCkleyici ve dinamik Grand Theft Auto",
           "Price": 3999,
           "OriginalPrice": null,
           "DiscountPercentage": 0,
@@ -180,8 +180,26 @@
           "IsEnabled": true
         },
         {
-          "Name": "Grand Theft Auto VI: Ultimate Edition Satın Al",
-          "Description": "Ultimate Edition ile Leonida eyaletindeki deneyimini zirveye taşı. Ana oyuna ek olarak; özel spor ve arazi araçları, kişiselleştirilmiş gravürlü silahlar, 2 özel yan görev, karakterlere özel kıyafet paketleri ve yalnızca Ultimate sahiplerine açık 5 özel modifiye, giyim ve dövme mağazasıyla Vice City",
+          "Name": "Grand Theft Auto VI: Standart Edition Sat\u0131n Al",
+          "Description": "Standart Edition ile su\u00E7, ihanet ve tutku dolu yepyeni bir maceraya ad\u0131m at. Neon \u0131\u015F\u0131kl\u0131 Vice City sokaklar\u0131ndan Leonida eyaletinin u\u00E7suz bucaks\u0131z batakl\u0131klar\u0131na uzanan devasa a\u00E7\u0131k d\u00FCnyada Jason ve Lucia\u0027n\u0131n nefes kesen hik\u00E2yesine ortak ol. \u015Eimdiye kadarki en s\u00FCr\u00FCkleyici ve dinamik Grand Theft Auto",
+          "Price": 3999,
+          "OriginalPrice": null,
+          "DiscountPercentage": 0,
+          "DisplayOrder": 0,
+          "IsEnabled": true
+        },
+        {
+          "Name": "Grand Theft Auto VI: Ultimate Edition",
+          "Description": "Ultimate Edition ile Leonida eyaletindeki deneyimini zirveye ta\u015F\u0131. Ana oyuna ek olarak; \u00F6zel spor ve arazi ara\u00E7lar\u0131, ki\u015Fiselle\u015Ftirilmi\u015F grav\u00FCrl\u00FC silahlar, 2 \u00F6zel yan g\u00F6rev, karakterlere \u00F6zel k\u0131yafet paketleri ve yaln\u0131zca Ultimate sahiplerine a\u00E7\u0131k 5 \u00F6zel modifiye, giyim ve d\u00F6vme ma\u011Fazas\u0131yla Vice City",
+          "Price": 4999,
+          "OriginalPrice": null,
+          "DiscountPercentage": 0,
+          "DisplayOrder": 1,
+          "IsEnabled": true
+        },
+        {
+          "Name": "Grand Theft Auto VI: Ultimate Edition Sat\u0131n Al",
+          "Description": "Ultimate Edition ile Leonida eyaletindeki deneyimini zirveye ta\u015F\u0131. Ana oyuna ek olarak; \u00F6zel spor ve arazi ara\u00E7lar\u0131, ki\u015Fiselle\u015Ftirilmi\u015F grav\u00FCrl\u00FC silahlar, 2 \u00F6zel yan g\u00F6rev, karakterlere \u00F6zel k\u0131yafet paketleri ve yaln\u0131zca Ultimate sahiplerine a\u00E7\u0131k 5 \u00F6zel modifiye, giyim ve d\u00F6vme ma\u011Fazas\u0131yla Vice City",
           "Price": 4999,
           "OriginalPrice": null,
           "DiscountPercentage": 0,
@@ -204,8 +222,8 @@
     },
     {
       "Title": "S.T.A.L.K.E.R. 2: Heart of Chornobyl",
-      "Description": "Çernobil'in tehlikeli ve gizemlerle dolu yasak bölgesinde geçen oyun, oyuncuları mutantlar, ölümcül anomaliler ve düşman gruplarla dolu acımasız bir hayatta kalma mücadelesine sürükler. Değerli eserleri keşfederken bölgenin karanlık sırlarını ortaya çıkarın.",
-      "Price": "3055.0",
+      "Description": "\u00C7ernobil\u0027in tehlikeli ve gizemlerle dolu yasak b\u00F6lgesinde ge\u00E7en oyun, oyuncular\u0131 mutantlar, \u00F6l\u00FCmc\u00FCl anomaliler ve d\u00FC\u015Fman gruplarla dolu ac\u0131mas\u0131z bir hayatta kalma m\u00FCcadelesine s\u00FCr\u00FCkler. De\u011Ferli eserleri ke\u015Ffederken b\u00F6lgenin karanl\u0131k s\u0131rlar\u0131n\u0131 ortaya \u00E7\u0131kar\u0131n.",
+      "Price": 3055.0,
       "Slug": null,
       "Developer": "GSC Game World",
       "Publisher": "GSC Game World",
@@ -213,17 +231,17 @@
       "CoverImagePath": "/uploads/games/d283899de8e64d7e8820f513e880bf55.jpg",
       "BannerImagePath": "/uploads/games/06229207eaa24f1cae26c3ee79d4bd8e.jpg",
       "IsPublished": true,
-      "IsBestSeller": false,
+      "IsBestSeller": true,
       "IsFreeGame": false,
       "OriginalPrice": null,
       "FreeGameImagePath": null,
       "FreeUntilUtc": null,
-      "ShowInPopular": false,
+      "ShowInPopular": true,
       "ShowInFeatured": true,
       "ShowInUpcoming": false,
       "ShowInDeals": false,
       "ShowInFreeToPlay": false,
-      "ShowInNewReleases": true,
+      "ShowInNewReleases": false,
       "DisplayOrder": 0,
       "Genres": [],
       "Tags": [],
@@ -245,8 +263,8 @@
     },
     {
       "Title": "Black Myth: Wukong",
-      "Description": "Çin mitolojisinden esinlenen oyun, Efsanevi Maymun Kral Sun Wukong'un hikâyesinden yola çıkarak oyuncuları tehlikeli yaratıklar ve güçlü düşmanlarla dolu fantastik bir yolculuğa çıkarır. Geçmişin sırlarını keşfederken zorlu savaşlarda kaderinizi belirleyin.",
-      "Price": "749.7",
+      "Description": "\u00C7in mitolojisinden esinlenen oyun, Efsanevi Maymun Kral Sun Wukong\u0027un hik\u00E2yesinden yola \u00E7\u0131karak oyuncular\u0131 tehlikeli yarat\u0131klar ve g\u00FC\u00E7l\u00FC d\u00FC\u015Fmanlarla dolu fantastik bir yolculu\u011Fa \u00E7\u0131kar\u0131r. Ge\u00E7mi\u015Fin s\u0131rlar\u0131n\u0131 ke\u015Ffederken zorlu sava\u015Flarda kaderinizi belirleyin.",
+      "Price": 749.7,
       "Slug": null,
       "Developer": "Game Science",
       "Publisher": "Game Science",
@@ -286,8 +304,8 @@
     },
     {
       "Title": "Rise of the Tomb Raider",
-      "Description": "Lara Croft, Sibirya'nın dondurucu topraklarında ölümsüzlüğün sırrını barındırdığı söylenen kayıp bir şehri aramaya koyulur. Tehlikeli düşmanlar, zorlu doğa koşulları ve kadim sırlarla dolu bu macerada hayatta kalmak için mücadele eder.",
-      "Price": "761.0",
+      "Description": "Lara Croft, Sibirya\u0027n\u0131n dondurucu topraklar\u0131nda \u00F6l\u00FCms\u00FCzl\u00FC\u011F\u00FCn s\u0131rr\u0131n\u0131 bar\u0131nd\u0131rd\u0131\u011F\u0131 s\u00F6ylenen kay\u0131p bir \u015Fehri aramaya koyulur. Tehlikeli d\u00FC\u015Fmanlar, zorlu do\u011Fa ko\u015Fullar\u0131 ve kadim s\u0131rlarla dolu bu macerada hayatta kalmak i\u00E7in m\u00FCcadele eder.",
+      "Price": 761.0,
       "Slug": null,
       "Developer": "Crystal Dynamics",
       "Publisher": "Square Enix",
@@ -327,8 +345,8 @@
     },
     {
       "Title": "Dying Light: The Beast",
-      "Description": "Kyle Crane, yıllarca süren deneylerin ardından kendisini yarı insana yarı canavara dönüştürenlerden intikam almak için geri döner. Zombilerle dolu Castor Woods bölgesinde hayatta kalmaya çalışırken içindeki canavarın gücünü keşfeder.",
-      "Price": "2269.0",
+      "Description": "Kyle Crane, y\u0131llarca s\u00FCren deneylerin ard\u0131ndan kendisini yar\u0131 insana yar\u0131 canavara d\u00F6n\u00FC\u015Ft\u00FCrenlerden intikam almak i\u00E7in geri d\u00F6ner. Zombilerle dolu Castor Woods b\u00F6lgesinde hayatta kalmaya \u00E7al\u0131\u015F\u0131rken i\u00E7indeki canavar\u0131n g\u00FCc\u00FCn\u00FC ke\u015Ffeder.",
+      "Price": 2269.0,
       "Slug": null,
       "Developer": "Techland",
       "Publisher": "Techland",
@@ -368,12 +386,12 @@
     },
     {
       "Title": "Counter Strike 2",
-      "Description": "Source 2 motoruyla baştan yaratılan Counter-Strike 2, efsanevi taktiksel nişancı deneyimini yeni nesil grafikler, dinamik sis fizikleri ve milisaniyelik tepki süresi sunan sub-tick mimarisiyle bir üst seviyeye taşır. Terörist ve Anti-Terörist takımlarının strateji ve refleks odaklı mücadelesinde her raund yeni bir taktik savaşıdır.",
-      "Price": "0.0",
+      "Description": "Source 2 motoruyla ba\u015Ftan yarat\u0131lan Counter-Strike 2, efsanevi taktiksel ni\u015Fanc\u0131 deneyimini yeni nesil grafikler, dinamik sis fizikleri ve milisaniyelik tepki s\u00FCresi sunan sub-tick mimarisiyle bir \u00FCst seviyeye ta\u015F\u0131r. Ter\u00F6rist ve Anti-Ter\u00F6rist tak\u0131mlar\u0131n\u0131n strateji ve refleks odakl\u0131 m\u00FCcadelesinde her raund yeni bir taktik sava\u015F\u0131d\u0131r.",
+      "Price": 0.0,
       "Slug": null,
       "Developer": "Valve",
       "Publisher": "Valve",
-      "ReleaseDate": "2023-09-27 00:00:00",
+      "ReleaseDate": "2023-09-27T00:00:00.0000000",
       "CoverImagePath": "/uploads/games/b29d5fedc4ff43ef9e3a7ac6ec74ba3b.png",
       "BannerImagePath": "/uploads/games/60f1b8d1aafc4d4ba91c4fc5be319b14.jpg",
       "IsPublished": true,
@@ -392,12 +410,12 @@
       "Genres": [
         "Aksiyon",
         "FPS",
-        "Taktiksel Nişancı"
+        "Taktiksel Ni\u015Fanc\u0131"
       ],
       "Tags": [
         "Dereceli",
-        "Rekabetçi",
-        "Çok Oyunculu"
+        "Rekabet\u00E7i",
+        "\u00C7ok Oyunculu"
       ],
       "Images": [],
       "Videos": [],
@@ -417,12 +435,12 @@
     },
     {
       "Title": "Cyberpunk 2077",
-      "Description": "Güç, gösteriş ve vücut modifikasyonu çılgınlığına kapılmış dev metropol Night City'de geçen açık dünya aksiyon-macera RPG oyunu. Kanun kaçağı paralı asker V olarak ölümsüzlüğün anahtarı olan benzersiz bir implantın peşine düşerken, yapacağınız seçimler hem hikâyenin gidişatını hem de etrafınızdaki dünyanın kaderini şekillendirir.",
-      "Price": "2300.0",
+      "Description": "G\u00FC\u00E7, g\u00F6steri\u015F ve v\u00FCcut modifikasyonu \u00E7\u0131lg\u0131nl\u0131\u011F\u0131na kap\u0131lm\u0131\u015F dev metropol Night City\u0027de ge\u00E7en a\u00E7\u0131k d\u00FCnya aksiyon-macera RPG oyunu. Kanun ka\u00E7a\u011F\u0131 paral\u0131 asker V olarak \u00F6l\u00FCms\u00FCzl\u00FC\u011F\u00FCn anahtar\u0131 olan benzersiz bir implant\u0131n pe\u015Fine d\u00FC\u015Ferken, yapaca\u011F\u0131n\u0131z se\u00E7imler hem hik\u00E2yenin gidi\u015Fat\u0131n\u0131 hem de etraf\u0131n\u0131zdaki d\u00FCnyan\u0131n kaderini \u015Fekillendirir.",
+      "Price": 2300.0,
       "Slug": null,
       "Developer": "CD PROJEKT RED",
       "Publisher": "CD PROJEKT RED",
-      "ReleaseDate": "2020-12-10 00:00:00",
+      "ReleaseDate": "2020-12-10T00:00:00.0000000",
       "CoverImagePath": "/uploads/games/110fc12395f14b299ed0e1cc9dd99324.png",
       "BannerImagePath": "/uploads/games/7789cd4d715a4152ae538d6b930c4d37.jpg",
       "IsPublished": true,
@@ -440,12 +458,12 @@
       "DisplayOrder": 0,
       "Genres": [
         "Aksiyon",
-        "Açık Dünya",
+        "A\u00E7\u0131k D\u00FCnya",
         "Macera",
         "RPG"
       ],
       "Tags": [
-        "Hikâye Odaklı",
+        "Hik\u00E2ye Odakl\u0131",
         "Tek Oyunculu"
       ],
       "Images": [
@@ -484,7 +502,7 @@
       "PurchaseOptions": [
         {
           "Name": "Cyberpunk 2077 Standart Edition",
-          "Description": "Night City'nin tehlikeli sokaklarında geçen temel hikâye deneyimi ve tüm ücretsiz güncelleme içeriklerini (2.0 ve sonrası) kapsayan ana oyun sürümü",
+          "Description": "Night City\u0027nin tehlikeli sokaklar\u0131nda ge\u00E7en temel hik\u00E2ye deneyimi ve t\u00FCm \u00FCcretsiz g\u00FCncelleme i\u00E7eriklerini (2.0 ve sonras\u0131) kapsayan ana oyun s\u00FCr\u00FCm\u00FC",
           "Price": 1840,
           "OriginalPrice": 2300,
           "DiscountPercentage": 20,
@@ -493,7 +511,7 @@
         },
         {
           "Name": "Cyberpunk 2077: Ultimate Edition",
-          "Description": "Ana oyunun yanı sıra casusluk-gerilim temalı genişleme paketi Phantom Liberty'yi ve oyuna eklenen tüm dijital bonus içerikleri tek pakette sunan eksiksiz sürüm.",
+          "Description": "Ana oyunun yan\u0131 s\u0131ra casusluk-gerilim temal\u0131 geni\u015Fleme paketi Phantom Liberty\u0027yi ve oyuna eklenen t\u00FCm dijital bonus i\u00E7erikleri tek pakette sunan eksiksiz s\u00FCr\u00FCm.",
           "Price": 2764,
           "OriginalPrice": 3455,
           "DiscountPercentage": 20,
@@ -516,8 +534,8 @@
     },
     {
       "Title": "Tomb Raider: Legacy of Atlantis",
-      "Description": "1996 yapımı efsanevi ilk oyunun Unreal Engine 5 ile baştan yaratılan modern uyarlamasında Lara Croft'un ilk büyük macerasına tanıklık edin. Peru'nun balta girmemiş ormanlarından Yunanistan'ın antik harabelerine ve Mısır çöllerine uzanan bu tehlikeli yolculukta kadim bulmacaları çözün, ölümcül tuzakları aşın ve kayıp Atlantis uygarlığının sırrını barındıran Scion eserinin peşine düşün.",
-      "Price": "3071.0",
+      "Description": "1996 yap\u0131m\u0131 efsanevi ilk oyunun Unreal Engine 5 ile ba\u015Ftan yarat\u0131lan modern uyarlamas\u0131nda Lara Croft\u0027un ilk b\u00FCy\u00FCk maceras\u0131na tan\u0131kl\u0131k edin. Peru\u0027nun balta girmemi\u015F ormanlar\u0131ndan Yunanistan\u0027\u0131n antik harabelerine ve M\u0131s\u0131r \u00E7\u00F6llerine uzanan bu tehlikeli yolculukta kadim bulmacalar\u0131 \u00E7\u00F6z\u00FCn, \u00F6l\u00FCmc\u00FCl tuzaklar\u0131 a\u015F\u0131n ve kay\u0131p Atlantis uygarl\u0131\u011F\u0131n\u0131n s\u0131rr\u0131n\u0131 bar\u0131nd\u0131ran Scion eserinin pe\u015Fine d\u00FC\u015F\u00FCn.",
+      "Price": 3071.0,
       "Slug": null,
       "Developer": "Crystal Dynamics, Flying Wild Hog",
       "Publisher": "Amazon Game Studios",
@@ -543,7 +561,7 @@
         "Macera"
       ],
       "Tags": [
-        "Hikâye Odaklı",
+        "Hik\u00E2ye Odakl\u0131",
         "Tek Oyunculu"
       ],
       "Images": [
@@ -595,12 +613,12 @@
     },
     {
       "Title": "VALORANT",
-      "Description": "Hassas nişancılığın benzersiz ajan yetenekleriyle buluştuğu 5'e 5 karakter tabanlı taktiksel nişancı oyunu. Her biri farklı stratejik yeteneklere sahip ajanlardan birini seçin, Spike'ı yerleştirmek veya etkisiz hale getirmek için takımınızla kusursuz bir koordinasyon kurun ve 13 raundluk rekabette rakiplerinize üstünlük sağlayın.",
-      "Price": "0.0",
+      "Description": "Hassas ni\u015Fanc\u0131l\u0131\u011F\u0131n benzersiz ajan yetenekleriyle bulu\u015Ftu\u011Fu 5\u0027e 5 karakter tabanl\u0131 taktiksel ni\u015Fanc\u0131 oyunu. Her biri farkl\u0131 stratejik yeteneklere sahip ajanlardan birini se\u00E7in, Spike\u0027\u0131 yerle\u015Ftirmek veya etkisiz hale getirmek i\u00E7in tak\u0131m\u0131n\u0131zla kusursuz bir koordinasyon kurun ve 13 raundluk rekabette rakiplerinize \u00FCst\u00FCnl\u00FCk sa\u011Flay\u0131n.",
+      "Price": 0.0,
       "Slug": null,
       "Developer": "Riot Games",
       "Publisher": "Riot Games",
-      "ReleaseDate": "2020-06-02 00:00:00",
+      "ReleaseDate": "2020-06-02T00:00:00.0000000",
       "CoverImagePath": "/uploads/games/33c646babe944a0586f2853b0ff32733.png",
       "BannerImagePath": "/uploads/games/d1761e5f8bf64c0a9149e0119273f75b.png",
       "IsPublished": true,
@@ -619,10 +637,10 @@
       "Genres": [
         "Aksiyon",
         "FPS",
-        "Taktiksel Nişancı"
+        "Taktiksel Ni\u015Fanc\u0131"
       ],
       "Tags": [
-        "Çok Oyunculu"
+        "\u00C7ok Oyunculu"
       ],
       "Images": [],
       "Videos": [],
@@ -641,13 +659,54 @@
       }
     },
     {
-      "Title": "God Of War Ragnarök ",
-      "Description": "Fimbulvetr'in dondurucu soğuğunda Kratos ve Atreus, Dokuz Diyar'ın dört bir yanında cevaplar ararken Asgard kuvvetleri dünyayı sona erdirecek kehanet edilen savaşa hazırlanıyor. İskandinav tanrıları ve efsanevi canavarlarla dolu bu nefes kesici macerada baba ve oğul, kendi güvenlikleri ile diyarların kaderi arasında zorlu bir seçim yapmak zorunda kalır.",
-      "Price": "674.55",
+      "Title": "The Witcher 4 ",
+      "Description": "The Witcher 3: Wild Hunt\u0027\u0131n birka\u00E7 y\u0131l sonras\u0131nda ge\u00E7en ve yeni bir \u00FC\u00E7lemenin ba\u015Flang\u0131c\u0131n\u0131 olu\u015Fturan a\u00E7\u0131k d\u00FCnya aksiyon-RPG oyunu. Geralt\u0027\u0131n yerini alan Ciri, bu kez kendi ba\u015F\u0131na bir witcher olarak Cintra ve Kovir gibi b\u00F6lgelerde d\u00FCnyalar aras\u0131ndaki \u00E7arp\u0131\u015Fmaya ve \u00F6l\u00FCmc\u00FCl canavarlara kar\u015F\u0131 amans\u0131z bir m\u00FCcadeleye at\u0131l\u0131yor.",
+      "Price": 2290.0,
+      "Slug": null,
+      "Developer": "CD PROJEKT RED",
+      "Publisher": "CD PROJEKT RED",
+      "ReleaseDate": null,
+      "CoverImagePath": "/uploads/games/c8ee7599cde54c129d9b7027263d68bc.jpg",
+      "BannerImagePath": "/uploads/games/779cf8038eb34733b16d5375240155c6.jpg",
+      "IsPublished": true,
+      "IsBestSeller": false,
+      "IsFreeGame": false,
+      "OriginalPrice": null,
+      "FreeGameImagePath": null,
+      "FreeUntilUtc": null,
+      "ShowInPopular": false,
+      "ShowInFeatured": false,
+      "ShowInUpcoming": true,
+      "ShowInDeals": false,
+      "ShowInFreeToPlay": false,
+      "ShowInNewReleases": false,
+      "DisplayOrder": 0,
+      "Genres": [],
+      "Tags": [],
+      "Images": [],
+      "Videos": [],
+      "PurchaseOptions": [],
+      "SystemRequirements": {
+        "MinimumOS": null,
+        "MinimumProcessor": null,
+        "MinimumMemory": null,
+        "MinimumGraphics": null,
+        "MinimumStorage": null,
+        "RecommendedOS": null,
+        "RecommendedProcessor": null,
+        "RecommendedMemory": null,
+        "RecommendedGraphics": null,
+        "RecommendedStorage": null
+      }
+    },
+    {
+      "Title": "God Of War Ragnar\u00F6k ",
+      "Description": "Fimbulvetr\u0027in dondurucu so\u011Fu\u011Funda Kratos ve Atreus, Dokuz Diyar\u0027\u0131n d\u00F6rt bir yan\u0131nda cevaplar ararken Asgard kuvvetleri d\u00FCnyay\u0131 sona erdirecek kehanet edilen sava\u015Fa haz\u0131rlan\u0131yor. \u0130skandinav tanr\u0131lar\u0131 ve efsanevi canavarlarla dolu bu nefes kesici macerada baba ve o\u011Ful, kendi g\u00FCvenlikleri ile diyarlar\u0131n kaderi aras\u0131nda zorlu bir se\u00E7im yapmak zorunda kal\u0131r.",
+      "Price": 674.55,
       "Slug": null,
       "Developer": "Santa Monica Studio, Jetpack Interactive",
       "Publisher": "PlayStation Publishing LLC",
-      "ReleaseDate": "2024-09-19 00:00:00",
+      "ReleaseDate": "2024-09-19T00:00:00.0000000",
       "CoverImagePath": "/uploads/games/3bff4d2e46f54e3a9a18bf166d8af5fe.png",
       "BannerImagePath": "/uploads/games/7870c57b363a4711998fd459d0411d2d.jpg",
       "IsPublished": true,
@@ -669,7 +728,7 @@
         "RPG"
       ],
       "Tags": [
-        "Hikâye Odaklı",
+        "Hik\u00E2ye Odakl\u0131",
         "Tek Oyunculu"
       ],
       "Images": [],
@@ -690,12 +749,12 @@
     },
     {
       "Title": "Minecraft",
-      "Description": "Hayal gücünüzün tek sınır olduğu, bloklardan oluşan sonsuz bir dünyada geçen efsanevi açık dünya sandbox oyunu. İster Hayatta Kalma modunda kaynak toplayıp zırhlar üreterek gece ortaya çıkan tehlikelere karşı savaşın, ister Yaratıcı modda sınırsız kaynaklarla devasa yapılar inşa edin; kendi maceranızı tek başınıza veya arkadaşlarınızla şekillendirin.",
-      "Price": "1700.0",
+      "Description": "Hayal g\u00FCc\u00FCn\u00FCz\u00FCn tek s\u0131n\u0131r oldu\u011Fu, bloklardan olu\u015Fan sonsuz bir d\u00FCnyada ge\u00E7en efsanevi a\u00E7\u0131k d\u00FCnya sandbox oyunu. \u0130ster Hayatta Kalma modunda kaynak toplay\u0131p z\u0131rhlar \u00FCreterek gece ortaya \u00E7\u0131kan tehlikelere kar\u015F\u0131 sava\u015F\u0131n, ister Yarat\u0131c\u0131 modda s\u0131n\u0131rs\u0131z kaynaklarla devasa yap\u0131lar in\u015Fa edin; kendi maceran\u0131z\u0131 tek ba\u015F\u0131n\u0131za veya arkada\u015Flar\u0131n\u0131zla \u015Fekillendirin.",
+      "Price": 1700.0,
       "Slug": null,
       "Developer": "Mojang Studios",
       "Publisher": "Xbox Game Studios",
-      "ReleaseDate": "2018-11-18 00:00:00",
+      "ReleaseDate": "2018-11-18T00:00:00.0000000",
       "CoverImagePath": "/uploads/games/56d440eaa5ba4a2bba532e95d906e0ed.png",
       "BannerImagePath": "/uploads/games/64b1d2e4ff584fba99805ddf23f570e0.jpg",
       "IsPublished": true,
@@ -712,12 +771,12 @@
       "ShowInNewReleases": false,
       "DisplayOrder": 2,
       "Genres": [
-        "Açık Dünya",
+        "A\u00E7\u0131k D\u00FCnya",
         "Hayatta Kalma",
         "Sandbox"
       ],
       "Tags": [
-        "Çok Oyunculu"
+        "\u00C7ok Oyunculu"
       ],
       "Images": [],
       "Videos": [],
@@ -739,10 +798,10 @@
   "BannerSlides": [
     {
       "Position": 1,
-      "GameTitle": "God Of War Ragnarök ",
-      "Title": "God Of War Ragnarök",
-      "Description": "Fimbulvetr'in dondurucu soğuğunda Kratos ve Atreus, Dokuz Diyar'ın dört bir yanında cevaplar ararken Asgard kuvvetleri dünyayı sona erdirecek kehanet edilen savaşa hazırlanıyor. İskandinav tanrıları ve efsanevi canavarlarla dolu bu nefes kesici macerada baba ve oğul, kendi güvenlikleri ile diyarların kaderi arasında zorlu bir seçim yapmak zorunda kalır.",
-      "ButtonText": "Satın Al",
+      "GameTitle": "God Of War Ragnar\u00F6k ",
+      "Title": "God Of War Ragnar\u00F6k",
+      "Description": "Fimbulvetr\u0027in dondurucu so\u011Fu\u011Funda Kratos ve Atreus, Dokuz Diyar\u0027\u0131n d\u00F6rt bir yan\u0131nda cevaplar ararken Asgard kuvvetleri d\u00FCnyay\u0131 sona erdirecek kehanet edilen sava\u015Fa haz\u0131rlan\u0131yor. \u0130skandinav tanr\u0131lar\u0131 ve efsanevi canavarlarla dolu bu nefes kesici macerada baba ve o\u011Ful, kendi g\u00FCvenlikleri ile diyarlar\u0131n kaderi aras\u0131nda zorlu bir se\u00E7im yapmak zorunda kal\u0131r.",
+      "ButtonText": "Sat\u0131n Al",
       "TargetUrl": "/Admin/Games/Details/10",
       "ImagePath": "/uploads/games/7870c57b363a4711998fd459d0411d2d.jpg",
       "CoverImagePath": "/uploads/games/3bff4d2e46f54e3a9a18bf166d8af5fe.png",
@@ -753,8 +812,8 @@
       "Position": 2,
       "GameTitle": "Red Dead Redemption II",
       "Title": "Red Dead Redemption II",
-      "Description": "1899 yılında Amerika'nın vahşi batısında geçen oyun, Arthur Morgan ve Van der Linde çetesinin hayatta kalma mücadelesini konu alır. Değişen dünyada özgürlük, sadakat ve geçmişle yüzleşme üzerine unutulmaz bir hikâye sunar.",
-      "ButtonText": "Satın Al",
+      "Description": "1899 y\u0131l\u0131nda Amerika\u0027n\u0131n vah\u015Fi bat\u0131s\u0131nda ge\u00E7en oyun, Arthur Morgan ve Van der Linde \u00E7etesinin hayatta kalma m\u00FCcadelesini konu al\u0131r. De\u011Fi\u015Fen d\u00FCnyada \u00F6zg\u00FCrl\u00FCk, sadakat ve ge\u00E7mi\u015Fle y\u00FCzle\u015Fme \u00FCzerine unutulmaz bir hik\u00E2ye sunar.",
+      "ButtonText": "Sat\u0131n Al",
       "TargetUrl": "/Admin/Games/Details/1",
       "ImagePath": "/uploads/games/7b89537d26b4474ab14c16b5a8a6569b.jpg",
       "CoverImagePath": "/uploads/games/66c0d170637f42689c24941674929cc0.png",
@@ -765,8 +824,8 @@
       "Position": 3,
       "GameTitle": "VALORANT",
       "Title": "VALORANT",
-      "Description": "Hassas nişancılığın benzersiz ajan yetenekleriyle buluştuğu 5'e 5 karakter tabanlı taktiksel nişancı oyunu. Her biri farklı stratejik yeteneklere sahip ajanlardan birini seçin, Spike'ı yerleştirmek veya etkisiz hale getirmek için takımınızla kusursuz bir koordinasyon kurun ve 13 raundluk rekabette rakiplerinize üstünlük sağlayın.",
-      "ButtonText": "Ücretsiz",
+      "Description": "Hassas ni\u015Fanc\u0131l\u0131\u011F\u0131n benzersiz ajan yetenekleriyle bulu\u015Ftu\u011Fu 5\u0027e 5 karakter tabanl\u0131 taktiksel ni\u015Fanc\u0131 oyunu. Her biri farkl\u0131 stratejik yeteneklere sahip ajanlardan birini se\u00E7in, Spike\u0027\u0131 yerle\u015Ftirmek veya etkisiz hale getirmek i\u00E7in tak\u0131m\u0131n\u0131zla kusursuz bir koordinasyon kurun ve 13 raundluk rekabette rakiplerinize \u00FCst\u00FCnl\u00FCk sa\u011Flay\u0131n.",
+      "ButtonText": "\u00DCcretsiz",
       "TargetUrl": "/Admin/Games/Details/11",
       "ImagePath": "/uploads/games/d1761e5f8bf64c0a9149e0119273f75b.png",
       "CoverImagePath": "/uploads/games/33c646babe944a0586f2853b0ff32733.png",
@@ -777,8 +836,8 @@
       "Position": 4,
       "GameTitle": "Dying Light: The Beast",
       "Title": "Dying Light: The Beast",
-      "Description": "Kyle Crane, yıllarca süren deneylerin ardından kendisini yarı insana yarı canavara dönüştürenlerden intikam almak için geri döner. Zombilerle dolu Castor Woods bölgesinde hayatta kalmaya çalışırken içindeki canavarın gücünü keşfeder.",
-      "ButtonText": "Satın Al",
+      "Description": "Kyle Crane, y\u0131llarca s\u00FCren deneylerin ard\u0131ndan kendisini yar\u0131 insana yar\u0131 canavara d\u00F6n\u00FC\u015Ft\u00FCrenlerden intikam almak i\u00E7in geri d\u00F6ner. Zombilerle dolu Castor Woods b\u00F6lgesinde hayatta kalmaya \u00E7al\u0131\u015F\u0131rken i\u00E7indeki canavar\u0131n g\u00FCc\u00FCn\u00FC ke\u015Ffeder.",
+      "ButtonText": "Sat\u0131n Al",
       "TargetUrl": "/Admin/Games/Details/6",
       "ImagePath": "/uploads/games/2090cc174fe543a09ab3e3977e8660b8.jpg",
       "CoverImagePath": "/uploads/games/ae32fd707b3a4a46bf04105e99be5795.jpg",
@@ -789,7 +848,7 @@
       "Position": 5,
       "GameTitle": "Grand Theft Auto VI",
       "Title": "Grand Theft Auto VI",
-      "Description": "Leonida'nın güneşli sokaklarında geçen oyun, Jason Duval ve Lucia Caminos'un suç, para ve özgürlük dolu hikâyesini konu alır. Vice City'den başlayarak geniş bir dünyada geçen macera, suç dünyasının karanlık yüzünü keşfetmenizi sağlar.",
+      "Description": "Leonida\u0027n\u0131n g\u00FCne\u015Fli sokaklar\u0131nda ge\u00E7en oyun, Jason Duval ve Lucia Caminos\u0027un su\u00E7, para ve \u00F6zg\u00FCrl\u00FCk dolu hik\u00E2yesini konu al\u0131r. Vice City\u0027den ba\u015Flayarak geni\u015F bir d\u00FCnyada ge\u00E7en macera, su\u00E7 d\u00FCnyas\u0131n\u0131n karanl\u0131k y\u00FCz\u00FCn\u00FC ke\u015Ffetmenizi sa\u011Flar.",
       "ButtonText": "Hemen Al",
       "TargetUrl": "/Admin/Games/Details/2",
       "ImagePath": "/uploads/games/128c16a303164861b947c255dadb06d2.jpg",
@@ -801,7 +860,7 @@
       "Position": 6,
       "GameTitle": "Minecraft",
       "Title": "Minecraft",
-      "Description": "Hayal gücünüzün tek sınır olduğu, bloklardan oluşan sonsuz bir dünyada geçen efsanevi açık dünya sandbox oyunu. İster Hayatta Kalma modunda kaynak toplayıp zırhlar üreterek gece ortaya çıkan tehlikelere karşı savaşın, ister Yaratıcı modda sınırsız kaynaklarla devasa yapılar inşa edin; kendi maceranızı tek başınıza veya arkadaşlarınızla şekillendirin.",
+      "Description": "Hayal g\u00FCc\u00FCn\u00FCz\u00FCn tek s\u0131n\u0131r oldu\u011Fu, bloklardan olu\u015Fan sonsuz bir d\u00FCnyada ge\u00E7en efsanevi a\u00E7\u0131k d\u00FCnya sandbox oyunu. \u0130ster Hayatta Kalma modunda kaynak toplay\u0131p z\u0131rhlar \u00FCreterek gece ortaya \u00E7\u0131kan tehlikelere kar\u015F\u0131 sava\u015F\u0131n, ister Yarat\u0131c\u0131 modda s\u0131n\u0131rs\u0131z kaynaklarla devasa yap\u0131lar in\u015Fa edin; kendi maceran\u0131z\u0131 tek ba\u015F\u0131n\u0131za veya arkada\u015Flar\u0131n\u0131zla \u015Fekillendirin.",
       "ButtonText": "Hemen Al",
       "TargetUrl": "/Admin/Games/Details/12",
       "ImagePath": "/uploads/games/64b1d2e4ff584fba99805ddf23f570e0.jpg",
@@ -814,12 +873,12 @@
     {
       "Position": 1,
       "GameTitle": null,
-      "Title": "Son Günler",
+      "Title": "Son G\u00FCnler",
       "Description": "",
       "ImagePath": "/uploads/games/d343597828444b38b6c7bc1c56e05caa.jpg",
-      "ButtonText": "Daha Fazlası",
+      "ButtonText": "Daha Fazlas\u0131",
       "TargetUrl": "/",
-      "FreeUntilUtc": "2027-01-05 09:00:00+00:00",
+      "FreeUntilUtc": "2027-01-05T09:00:00.0000000\u002B00:00",
       "IsActive": true
     },
     {
@@ -828,7 +887,7 @@
       "Title": "",
       "Description": "",
       "ImagePath": null,
-      "ButtonText": "Oyunu İncele",
+      "ButtonText": "Oyunu \u0130ncele",
       "TargetUrl": "/",
       "FreeUntilUtc": null,
       "IsActive": false
@@ -839,7 +898,7 @@
       "Title": "",
       "Description": "",
       "ImagePath": null,
-      "ButtonText": "Oyunu İncele",
+      "ButtonText": "Oyunu \u0130ncele",
       "TargetUrl": "/",
       "FreeUntilUtc": null,
       "IsActive": false
@@ -850,7 +909,7 @@
       "Title": "",
       "Description": "",
       "ImagePath": null,
-      "ButtonText": "Oyunu İncele",
+      "ButtonText": "Oyunu \u0130ncele",
       "TargetUrl": "/",
       "FreeUntilUtc": null,
       "IsActive": false
@@ -861,7 +920,7 @@
       "Title": "",
       "Description": "",
       "ImagePath": null,
-      "ButtonText": "Oyunu İncele",
+      "ButtonText": "Oyunu \u0130ncele",
       "TargetUrl": "/",
       "FreeUntilUtc": null,
       "IsActive": false
@@ -872,9 +931,9 @@
       "Title": "",
       "Description": "",
       "ImagePath": null,
-      "ButtonText": "Oyunu İncele",
+      "ButtonText": "Oyunu \u0130ncele",
       "TargetUrl": "/",
-      "FreeUntilUtc": "2026-12-10 20:51:00+00:00",
+      "FreeUntilUtc": "2026-12-10T20:51:00.0000000\u002B00:00",
       "IsActive": false
     }
   ]

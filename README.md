@@ -1,45 +1,58 @@
-# Rune
+# 🎮 Rune
 
-**Rune**, oyuncuların dijital oyunları keşfedebileceği, inceleyebileceği ve kütüphanelerine ekleyebileceği bir oyun platformudur.
+**Rune**, oyun tutkunları için tasarlanmış modern bir dijital oyun mağazası platformudur.
 
-Modern ve kullanıcı odaklı bir deneyim sunmak amacıyla geliştirilen Rune, oyun mağazası ve dijital oyun ekosistemini tek bir platformda bir araya getirmeyi hedefler.
-
-## Özellikler
-
-- **Oyun Mağazası:** Oyunları keşfetme ve inceleme.
-- **Oyun Detayları:** Açıklamalar, görseller, videolar ve sistem gereksinimleri.
-- **Kullanıcı Hesapları:** Kayıt olma, giriş yapma ve hesap yönetimi.
-- **Alışveriş Sepeti:** Oyunları sepete ekleme ve satın alma akışı.
-- **Kütüphane:** Kullanıcının oyunlarını görüntüleyebileceği alan.
-- **Yönetim Paneli:** Oyun ekleme, düzenleme ve silme işlemleri.
-- **Kategoriler:** Oyunları türlerine göre keşfetme.
-
-## Teknolojiler
-
-- C#
-- ASP.NET Core MVC
-- Entity Framework Core
-- ASP.NET Core Identity
-- PostgreSQL
-- HTML5
-- CSS3
-- JavaScript
-- Bootstrap
-- Git & GitHub
-
-## Proje Durumu
-
-**Beta Development**
-
-Rune aktif olarak geliştirilmektedir. Yeni özellikler, iyileştirmeler ve hata düzeltmeleri üzerinde çalışılmaktadır.
-
-
-## Geliştirici
-
-**LerwyN**
-
-GitHub: https://github.com/LerwyN
+Popüler oyunları keşfet, yeni çıkan yapımları incele, indirimleri takip et ve oyun koleksiyonunu oluştur. Rune, oyun dünyasını tek bir platformda bir araya getirir.
 
 ---
 
-*Rune is built for players.*
+## ✨ Özellikler
+
+- 🛒 **Mağaza:** Oyunları keşfet ve incele.
+- 🔍 **Oyun Arama:** İstediğin oyuna kolayca ulaş.
+- 🔥 **Popüler Oyunlar:** En çok ilgi gören oyunları keşfet.
+- ⭐ **Öne Çıkan Oyunlar:** Seçili oyunları görüntüle.
+- 🏷️ **İndirimler ve Fırsatlar:** Avantajlı oyun fırsatlarını takip et.
+- 📅 **Yakında Çıkacaklar:** Gelecek oyunları keşfet.
+- ❤️ **İstek Listesi:** Beğendiğin oyunları kaydet.
+- 🛍️ **Sepet:** Satın almak istediğin oyunları listele.
+- 🎨 **Atölye:** Oyun içeriklerini keşfet.
+- 👥 **Topluluk:** Oyuncularla etkileşim kur.
+- 📰 **Haberler:** Oyun dünyasındaki gelişmeleri takip et.
+
+---
+
+## 🛠️ Kullanılan Teknolojiler
+
+| Teknoloji | Açıklama |
+|---|---|
+| C# | Ana programlama dili |
+| ASP.NET Core MVC | Web uygulaması altyapısı |
+| Entity Framework Core | ORM ve veritabanı işlemleri |
+| SQLite | Veritabanı yönetimi |
+| Bootstrap | Responsive arayüz tasarımı |
+| HTML5 & CSS3 | Sayfa yapısı ve stillendirme |
+| JavaScript | İstemci tarafı etkileşimleri |
+
+---
+
+## 🗄️ Veritabanı
+
+Rune, veritabanı yönetimi için **SQLite** kullanır.
+
+Entity Framework Core aracılığıyla veritabanı işlemleri gerçekleştirilir.
+
+---
+
+## 🎨 Tasarım
+
+Rune, kullanıcı deneyimini ön planda tutan modern ve koyu temalı bir arayüze sahiptir.
+
+- Dark Theme tasarımı
+- Responsive yapı
+- Bootstrap tabanlı arayüz
+- Modern oyun kartları
+- Kolay gezinme deneyimi
+- Mobil ve masaüstü uyumluluğu
+
+---

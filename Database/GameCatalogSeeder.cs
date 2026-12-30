@@ -5,8 +5,8 @@ using RUNE.Models.Entities;
 namespace RUNE.Database;
 
 /// <summary>
-/// Keeps the published starter catalog in source control so a separate production
-/// database receives the same games as local development.
+/// Yayındaki başlangıç kataloğunu kaynak denetiminde tutar; böylece ayrı üretim
+/// veritabanına yerel geliştirme ortamındaki oyunlarla aynı oyunlar eklenir.
 /// </summary>
 public static class GameCatalogSeeder
 {

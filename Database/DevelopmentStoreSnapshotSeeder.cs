@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -9,13 +10,13 @@ using RUNE.Models.Entities;
 namespace RUNE.Database;
 
 /// <summary>
-/// Applies a safe, source-controlled snapshot of public development store data
-/// once per snapshot version. Identity, cart, wishlist, and order data are excluded.
+/// Her anlık görüntü sürümünde, geliştirme mağazasının herkese açık verilerini
+/// kaynak denetimindeki güvenli anlık görüntüden uygular. Hesap, sepet, istek
+/// listesi ve sipariş verileri bu aktarımın dışındadır.
 /// </summary>
 public static class DevelopmentStoreSnapshotSeeder
 {
     private const string ResourceSuffix = "Database.SeedData.development-storefront.json";
-    private const string MarkerKey = "development-storefront:initial-v2";
 
     public static async Task SeedAsync(ApplicationDbContext context, CancellationToken cancellationToken = default)
     {
@@ -34,10 +35,11 @@ public static class DevelopmentStoreSnapshotSeeder
         using var buffer = new MemoryStream();
         await resource.CopyToAsync(buffer, cancellationToken);
         var snapshotBytes = buffer.ToArray();
+        var markerKey = $"development-storefront:{Convert.ToHexString(SHA256.HashData(snapshotBytes))}";
 
         var alreadyApplied = await context.Database.SqlQueryRaw<int>(
             "SELECT COUNT(*) AS \"Value\" FROM \"AppDataSeedMarkers\" WHERE \"Key\" = {0}",
-            MarkerKey).SingleAsync(cancellationToken);
+            markerKey).SingleAsync(cancellationToken);
         if (alreadyApplied > 0)
             return;
 
@@ -106,6 +108,31 @@ public static class DevelopmentStoreSnapshotSeeder
             gamesByTitle[item.Title] = game;
         }
 
+        // Geliştirme anlık görüntüsünden çıkarılan oyunları yayındaki katalogdan
+        // kaldır; kullanıcıların sepet ve istek listesi kayıtlarını silme.
+        var snapshotTitles = snapshot.Games
+            .Select(item => item.Title)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var snapshotSlugs = snapshot.Games
+            .Where(item => !string.IsNullOrWhiteSpace(item.Slug))
+            .Select(item => item.Slug!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var gamesMissingFromSnapshot = await context.Games.ToListAsync(cancellationToken);
+        foreach (var game in gamesMissingFromSnapshot)
+        {
+            if (snapshotTitles.Contains(game.Title)
+                || (!string.IsNullOrWhiteSpace(game.Slug) && snapshotSlugs.Contains(game.Slug)))
+                continue;
+
+            game.IsPublished = false;
+            game.ShowInPopular = false;
+            game.ShowInFeatured = false;
+            game.ShowInUpcoming = false;
+            game.ShowInDeals = false;
+            game.ShowInFreeToPlay = false;
+            game.ShowInNewReleases = false;
+        }
+
         await context.SaveChangesAsync(cancellationToken);
 
         var existingSlides = await context.StoreBannerSlides.ToListAsync(cancellationToken);
@@ -146,7 +173,7 @@ public static class DevelopmentStoreSnapshotSeeder
         await context.SaveChangesAsync(cancellationToken);
         var appliedAtUtc = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO \"AppDataSeedMarkers\" (\"Key\", \"AppliedAtUtc\") VALUES ({MarkerKey}, {appliedAtUtc})",
+            $"INSERT INTO \"AppDataSeedMarkers\" (\"Key\", \"AppliedAtUtc\") VALUES ({markerKey}, {appliedAtUtc})",
             cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }

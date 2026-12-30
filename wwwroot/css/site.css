@@ -66,7 +66,7 @@ body>.container {
   text-align: start;
 }
 
-/* navbar */
+/* gezinme çubuğu */
 .site-header {
   position: sticky;
   top: 0;
@@ -119,7 +119,7 @@ body>.container {
   cursor: default;
 }
 
-/* orta menu */
+/* orta menü */
 .navbar-middle {
   grid-column: 2;
   grid-row: 1;
@@ -183,7 +183,7 @@ body>.container {
   margin: 4px;
 }
 
-/* çoklu navbar görev çubuğu */
+/* çoklu gezinme çubuğu */
 
 .nav-dropdown {
   position: relative;
@@ -638,7 +638,7 @@ body>.container {
   object-fit: contain;
 }
 
-/* profile  */
+/* profil */
 .profile-card {
   display: flex;
   align-items: center;
@@ -1223,7 +1223,7 @@ body>.container {
   background-color: #292929;
 }
 
-/* filter bölümü */
+/* filtre bölümü */
 .filter-panel {
   background-color: #1b1b1b;
   border: 1px solid #383838;
@@ -2912,7 +2912,7 @@ body>.container {
   color: #ffffff;
 }
 
-/* profile panel */
+/* profil paneli */
 
 .profile-card {
   position: relative;
@@ -3635,7 +3635,7 @@ body>.container {
 
 @media (max-width: 1200px) {
 
-  /* navbar */
+  /* gezinme çubuğu */
   .navbar-container {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
@@ -3762,7 +3762,7 @@ body>.container {
     font-size: 12px;
   }
 
-  /* hamburger drawer */
+  /* hamburger menüsü paneli */
   .mobile-menu {
     position: fixed;
     inset: 0 0 0 auto;
@@ -4475,7 +4475,7 @@ body>.container {
     transform 0.3s ease;
 }
 
-/* footer */
+/* alt bilgi */
 .rune-footer {
   width: 100%;
   padding: 40px 3.7% 28px;
@@ -5836,7 +5836,6 @@ body.whats-new-open {
 
 .game-gallery-image-expand:hover,
 .game-gallery-windowed:hover {
-  transform: scale(1.06);
   background: rgb(15 15 18 / 94%);
 }
 
@@ -6460,7 +6459,7 @@ body.has-gallery-lightbox .store-subnav {
   }
 }
 
-/* Keep the wide auth card comfortably inset from the viewport edges. */
+/* Geniş oturum açma kartını pencere kenarlarından rahatça içeride tut. */
 .rune-auth-page {
   padding: 48px clamp(24px, 5vw, 64px);
   box-sizing: border-box;
@@ -6552,7 +6551,7 @@ body.has-gallery-lightbox .store-subnav {
   box-shadow: 0 16px 36px rgb(0 0 0 / 20%);
 }
 
-/* Detail page purchase strip sits directly below the screenshot gallery. */
+/* Oyun detayındaki satın alma şeridi, ekran görüntüsü galerisinin hemen altında yer alır. */
 .game-offer-bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -7339,7 +7338,7 @@ body.has-gallery-lightbox .store-subnav {
   }
 }
 
-/* Rune account modal and sign-in controls */
+/* Rune hesap penceresi ve oturum açma denetimleri */
 .rune-auth-modal-dialog {
   max-width: 460px;
   padding: 12px;
@@ -7638,7 +7637,7 @@ body:has(#accountModal.show) .modal-backdrop.show {
   }
 }
 
-/* hamburger menu ve notlar */
+/* hamburger menüsü ve notlar */
 .mobile-menu .mobile-menu-whats-new {
   width: 100%;
   min-height: 58px;
@@ -8885,7 +8884,7 @@ body:has(#accountModal.show) .modal-backdrop.show {
   color: #111;
 }
 
-/* Authenticated profile menu now holds cart, wishlist and gifting links. */
+/* Oturum açmış profil menüsünde sepet, istek listesi ve hediye bağlantıları bulunur. */
 .profile-card-auth {
   display: block;
   padding: 0;
@@ -9822,7 +9821,7 @@ body:has(#accountModal.show) .modal-backdrop.show {
   }
 }
 
-/* Horizontal account forms: fields on the left, sign-in options on the right. */
+/* Yatay hesap formları: solda alanlar, sağda oturum açma seçenekleri. */
 .rune-auth-page-card {
   display: block;
   width: min(100%, 1060px);
@@ -9942,7 +9941,7 @@ body:has(#accountModal.show) .modal-backdrop.show {
   }
 }
 
-/* Minimal black-and-white sign-in screen */
+/* Sade siyah beyaz oturum açma ekranı */
 .rune-auth-page-shell:has(.rune-auth-simple) {
   color: #fff;
   background: #101010;
@@ -10352,7 +10351,7 @@ body:has(#accountModal.show) .modal-backdrop.show {
   }
 }
 
-/* Checkout önizlemesini geniş, iki sütunlu ödeme ekranı olarak düzenle. */
+/* Ödeme önizlemesini geniş, iki sütunlu ödeme ekranı olarak düzenle. */
 .checkout-dialog {
   width: min(1450px, calc(100vw - 40px));
   max-height: calc(100dvh - 24px);
@@ -10725,7 +10724,7 @@ body:has(#accountModal.show) .modal-backdrop.show {
   }
 }
 
-/* Keep native page and dialog scrollbars within Rune's dark theme. */
+/* Sayfa ve iletişim kutusu kaydırma çubuklarını Rune'un koyu temasıyla uyumlu tut. */
 html,
 body,
 * {
@@ -10752,7 +10751,7 @@ body,
   background: #606068;
 }
 
-/* Expand desktop language choices like the Help accordion; keep mobile choices above the trigger. */
+/* Masaüstü dil seçeneklerini Yardım akordiyonu gibi genişlet; mobilde seçenekleri düğmenin üstünde tut. */
 .profile-dropdown-language.is-open {
   display: block;
   overflow: hidden;
@@ -10826,7 +10825,7 @@ body,
   border-radius: 0;
   background: transparent;
 }
-/* Compact mobile store bar: browse on the left, account shortcuts on the right. */
+/* Kompakt mobil mağaza çubuğu: solda gezinme, sağda hesap kısayolları. */
 @media (max-width: 700px) {
   .search-filter-row {
     align-items: center;
@@ -10976,7 +10975,7 @@ body,
   .store-subnav-menu {
     position: absolute;
     top: calc(100% + 5px);
-    left: -12px;
+    left: -1px;
     z-index: 1202;
     display: none;
     width: min(230px, calc(100vw - 36px));

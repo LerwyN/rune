@@ -53,7 +53,7 @@ if (gameStorePage) {
         const rgb = dominantColor.split(",").map((bucket) => Math.min(255, Number(bucket) * 32 + 16));
         gameStorePage.style.setProperty("--game-cover-dominant", rgb.join(" "));
       } catch {
-        // Keep the subtle fallback glow if the image cannot be sampled.
+        // Görselden renk alınamazsa hafif yedek parıltıyı koru.
       }
     };
     coverColorImage.src = coverColorSource;
@@ -1384,7 +1384,7 @@ function setFeaturedBannerImage(source, direction = 1) {
 
   if (!previousLayer) return;
 
-  // Let the incoming photo paint at the right edge before both layers move.
+  // İki katman hareket etmeden önce gelen fotoğrafın sağ kenarda görünmesini sağla.
   void nextLayer.offsetWidth;
   requestAnimationFrame(() => {
     nextLayer.classList.remove("is-entering", "is-entering-from-left");
